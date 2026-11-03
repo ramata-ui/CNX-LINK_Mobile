@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../noyau/api/exceptions_reseau.dart';
 import '../../noyau/api/resultat.dart';
+import '../../noyau/fichiers/classement_document.dart';
 import '../../noyau/fichiers/gestion_fichiers.dart';
 import '../../noyau/format/texte_html.dart';
 import '../../noyau/fournisseurs_noyau.dart';
@@ -52,10 +51,11 @@ class DepotSupport {
       });
 
   // Un fichier seul : son nom sert de texte (le serveur exige une description).
-  Future<Resultat<void>> envoyerCommentaire(int id, String texte, {File? fichier}) => appelerApi(() async {
-        final contenu = texte.trim().isNotEmpty ? texte.trim() : (fichier?.uri.pathSegments.last ?? '');
-        final donnees = FormData.fromMap({'description': contenu});
-        if (fichier != null) donnees.files.add(MapEntry('attachment', await versEnvoi(fichier)));
+  // Le fichier part avec son classement (catégorie, sous-catégorie, type de document).
+  Future<Resultat<void>> envoyerCommentaire(int id, String texte, {FichierClasse? fichier}) => appelerApi(() async {
+        final contenu = texte.trim().isNotEmpty ? texte.trim() : (fichier?.nom ?? '');
+        final donnees = FormData.fromMap({'description': contenu, ...?fichier?.classement.champs('attachment')});
+        if (fichier != null) donnees.files.add(MapEntry('attachment', await versEnvoi(fichier.fichier)));
         await _dio.post<dynamic>('/requests/$id/comments', data: donnees);
       });
 
@@ -88,7 +88,7 @@ class DepotSupport {
     required String priorite,
     required String description,
     int? idProjet,
-    File? fichier,
+    FichierClasse? fichier,
   }) =>
       appelerApi(() async {
         final donnees = FormData.fromMap({
@@ -97,8 +97,9 @@ class DepotSupport {
           'priority': priorite,
           if (description.trim().isNotEmpty) 'description': texteVersHtml(description),
           if (idProjet != null) 'project_id': '$idProjet',
+          ...?fichier?.classement.champs('attachment'),
         });
-        if (fichier != null) donnees.files.add(MapEntry('attachment', await versEnvoi(fichier)));
+        if (fichier != null) donnees.files.add(MapEntry('attachment', await versEnvoi(fichier.fichier)));
         await _dio.post<dynamic>('/requests', data: donnees);
       });
 

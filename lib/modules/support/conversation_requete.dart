@@ -1,11 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
-import '../../noyau/fichiers/gestion_fichiers.dart';
+import '../../noyau/fichiers/classement_document.dart';
 import '../../noyau/format/format_cnx.dart';
 import '../../noyau/theme/couleurs.dart';
 import 'depot_support.dart';
@@ -13,7 +11,7 @@ import 'modeles_support.dart';
 
 // Éléments de la conversation d'une requête, partagés par le détail et la messagerie.
 
-// Saisie d'un commentaire, avec une pièce jointe selon le droit.
+// Saisie d'un commentaire, avec une pièce jointe classée selon le droit.
 class ZoneSaisieRequete extends ConsumerStatefulWidget {
   const ZoneSaisieRequete({super.key, required this.idRequete, required this.peutJoindre});
 
@@ -26,7 +24,7 @@ class ZoneSaisieRequete extends ConsumerStatefulWidget {
 
 class _ZoneSaisieRequeteState extends ConsumerState<ZoneSaisieRequete> {
   final _saisie = TextEditingController();
-  File? _fichier;
+  FichierClasse? _fichier;
   bool _envoiEnCours = false;
 
   @override
@@ -36,8 +34,8 @@ class _ZoneSaisieRequeteState extends ConsumerState<ZoneSaisieRequete> {
   }
 
   Future<void> _joindre() async {
-    final choisis = await ref.read(gestionFichiersProvider).choisir();
-    if (choisis.isNotEmpty && mounted) setState(() => _fichier = choisis.first);
+    final fichier = await choisirFichierClasse(context, ref, module: 'support');
+    if (fichier != null && mounted) setState(() => _fichier = fichier);
   }
 
   Future<void> _envoyer() async {
@@ -72,7 +70,7 @@ class _ZoneSaisieRequeteState extends ConsumerState<ZoneSaisieRequete> {
           children: [
             if (_fichier != null)
               InputChip(
-                label: Text(_fichier!.uri.pathSegments.last, overflow: TextOverflow.ellipsis),
+                label: Text(_fichier!.libelle, overflow: TextOverflow.ellipsis),
                 avatar: const Icon(Icons.attach_file_rounded, size: 16),
                 onDeleted: _envoiEnCours ? null : () => setState(() => _fichier = null),
               ),

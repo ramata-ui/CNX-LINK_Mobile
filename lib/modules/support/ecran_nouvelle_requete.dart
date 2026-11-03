@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +8,7 @@ import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
-import '../../noyau/fichiers/gestion_fichiers.dart';
+import '../../noyau/fichiers/classement_document.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
@@ -41,7 +39,7 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
   TypeSupport? _type;
   String? _priorite;
   late int? _idProjet = widget.idProjetInitial;
-  File? _fichier;
+  FichierClasse? _fichier;
   bool _envoiEnCours = false;
   bool _touche = false;
   String? _erreur;
@@ -190,8 +188,8 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
   }
 
   Future<void> _choisirFichier() async {
-    final choisis = await ref.read(gestionFichiersProvider).choisir();
-    if (choisis.isNotEmpty && mounted) setState(() => _fichier = choisis.first);
+    final fichier = await choisirFichierClasse(context, ref, module: 'support');
+    if (fichier != null && mounted) setState(() => _fichier = fichier);
   }
 
   Future<void> _soumettre(List<AffairePipeline> projets, bool descriptionFacultative) async {
@@ -276,7 +274,7 @@ class _Liste<T> extends StatelessWidget {
 class _PieceJointe extends StatelessWidget {
   const _PieceJointe({required this.fichier, required this.surChoix, required this.surRetrait});
 
-  final File? fichier;
+  final FichierClasse? fichier;
   final VoidCallback? surChoix;
   final VoidCallback? surRetrait;
 
@@ -303,7 +301,7 @@ class _PieceJointe extends StatelessWidget {
         else
           InputChip(
             avatar: const Icon(Icons.insert_drive_file_outlined, size: 18),
-            label: Text(fichier!.uri.pathSegments.last, overflow: TextOverflow.ellipsis),
+            label: Text(fichier!.libelle, overflow: TextOverflow.ellipsis),
             onDeleted: surRetrait,
           ),
       ],
