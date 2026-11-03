@@ -110,11 +110,7 @@ class _OngletCentral extends StatelessWidget {
               child: Container(
                 width: 52,
                 height: 52,
-                decoration: BoxDecoration(
-                  color: CouleursCnx.primaire,
-                  borderRadius: BorderRadius.circular(17),
-                  boxShadow: const [BoxShadow(color: Color(0x52099955), blurRadius: 18, offset: Offset(0, 8))],
-                ),
+                decoration: BoxDecoration(color: CouleursCnx.primaire, borderRadius: BorderRadius.circular(17)),
                 child: Icon(icone, size: 24, color: Colors.white),
               ),
             ),

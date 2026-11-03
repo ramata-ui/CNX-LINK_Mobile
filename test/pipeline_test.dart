@@ -1,0 +1,79 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:cnx_mobile/modules/pipeline/modeles_pipeline.dart';
+import 'package:cnx_mobile/modules/pipeline/regles_pipeline.dart';
+
+void main() {
+  AffairePipeline affaire(Map<String, dynamic> champs) => AffairePipeline.depuisJson({'id': 1, 'name': 'Portail', ...champs});
+
+  test('étape d\'une affaire selon son statut', () {
+    expect(etapeDe(affaire({'status': 'opportunite'})), EtapePipeline.opportunite);
+    expect(etapeDe(affaire({'status': 'evaluation'})), EtapePipeline.offre);
+    expect(etapeDe(affaire({'status': 'realisation'})), EtapePipeline.projet);
+    expect(etapeDe(affaire({'status': 'Rex'})), EtapePipeline.projet);
+  });
+
+  test('montant lisible en K et M FCFA', () {
+    expect(montant(150000), '150 K FCFA');
+    expect(montant('5800000'), '5,8 M FCFA');
+    expect(montant(2000000), '2 M FCFA');
+    expect(montant(null), '—');
+  });
+
+  test('membres mis en avant : filtrés seulement si le serveur le précise', () {
+    final avecDrapeau = affaire({
+      'users': [
+        {'id': 1, 'full_name': 'Awa Diallo', 'pivot': {'is_featured': 1}},
+        {'id': 2, 'full_name': 'Marc Obame', 'pivot': {'is_featured': 0}},
+      ],
+    });
+    expect(membresMisEnAvant(avecDrapeau.membres).map((m) => m.nom), ['Awa Diallo']);
+    final sansDrapeau = affaire({
+      'users': [
+        {'id': 1, 'full_name': 'Awa Diallo'},
+        {'id': 2, 'first_name': 'Marc', 'last_name': 'Obame'},
+      ],
+    });
+    expect(membresMisEnAvant(sansDrapeau.membres).map((m) => m.nom), ['Awa Diallo', 'Marc Obame']);
+  });
+
+  test('dates du cycle : date affichée prioritaire, sinon historique', () {
+    final dates = datesDuCycle(affaire({
+      'status': 'realisation',
+      'created_at': '2026-01-05T10:00:00Z',
+      'status_history': [
+        {'status': 'initialisation', 'changed_at': '2026-03-01T10:00:00Z'},
+        {'status': 'realisation', 'changed_at': '2026-05-01T10:00:00Z'},
+      ],
+      'pipeline_stage_dates': [
+        {'stage': 'realisation', 'display_date': '2026-04-15'},
+      ],
+    }));
+    expect(dates['opportunite']!.month, 1);
+    expect(dates['initialisation']!.month, 3);
+    expect(dates['realisation']!.month, 4);
+    expect(indexEtapeActuelle('realisation'), 3);
+  });
+
+  test('avancement : celui du serveur, sinon la part de sprints terminés', () {
+    const sprints = [
+      SprintProjet(id: 1, nom: 'S1', ordre: 1, statut: 'termine'),
+      SprintProjet(id: 2, nom: 'S2', ordre: 2, statut: 'en_cours'),
+    ];
+    expect(avancement(affaire({'project_percentage': 45}), sprints), 45);
+    expect(avancement(affaire({}), sprints), 50);
+    expect(avancement(affaire({}), const []), isNull);
+  });
+
+  test('message : balises HTML retirées', () {
+    final message = MessageProjet.depuisJson({
+      'id': 3,
+      'content': '<p>Bonjour &amp; merci</p><p>À demain</p>',
+      'sender_id': 9,
+      'sender': {'id': 9, 'full_name': 'Kevin'},
+      'created_at': '2026-11-03T09:00:00Z',
+    });
+    expect(message.contenu, 'Bonjour & merci\nÀ demain');
+    expect(message.nomAuteur, 'Kevin');
+  });
+}

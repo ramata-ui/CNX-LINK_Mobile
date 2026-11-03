@@ -8,4 +8,11 @@ abstract final class Environnement {
     'URL_API',
     defaultValue: 'https://cnxlinkapidoc.cnx4-0.com/api/v1',
   );
+
+  // Fichiers déposés (photos, images de projet, pièces jointes) : même serveur, /storage/ au lieu de /api/v1.
+  static String get urlStockage => Uri.parse(urlApi).replace(path: '/storage/').toString();
+
+  // Adresse complète d'un fichier à partir du chemin renvoyé par l'API.
+  static String urlFichier(String chemin) =>
+      chemin.startsWith('http') ? chemin : '$urlStockage${chemin.replaceFirst(RegExp('^/?(storage/)?'), '')}';
 }

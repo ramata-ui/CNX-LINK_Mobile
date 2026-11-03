@@ -24,6 +24,11 @@ const _anciennesPermissions = {
   'client.pipeline.exchanges.send': 'client.projects.write',
 };
 
+// Privilèges réservés, dans l'ancien modèle, à une permission globale (ou au super-admin).
+const _permissionsGlobales = {
+  'client.pipeline.general.budget': 'projects.view-budget',
+};
+
 extension PrivilegesUtilisateur on Utilisateur {
   bool get estMembreEntreprise =>
       (roleEntreprise != null && idEntreprise != null) || roles.any(_rolesEntreprise.contains);
@@ -34,6 +39,8 @@ extension PrivilegesUtilisateur on Utilisateur {
     if (estMembreEntreprise && _aDesDroitsDetailles) {
       return _lignage(privilege).every(permissions.contains);
     }
+    final globale = _permissionsGlobales[privilege];
+    if (globale != null) return roles.contains('super-admin') || permissions.contains(globale);
     final ancienne = _anciennesPermissions[privilege];
     return ancienne == null || !estMembreEntreprise || permissions.contains(ancienne);
   }

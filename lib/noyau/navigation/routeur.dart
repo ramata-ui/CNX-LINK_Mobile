@@ -10,6 +10,8 @@ import '../../modules/authentification/ecran_double_authentification.dart';
 import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
 import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
+import '../../modules/pipeline/ecran_fiche_projet.dart';
+import '../../modules/pipeline/ecran_pipeline.dart';
 import '../session/session.dart';
 import 'coquille_principale.dart';
 import 'routes.dart';
@@ -54,7 +56,7 @@ final routeurProvider = Provider<GoRouter>((ref) {
             path: Routes.tableauDeBord,
             pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()),
           ),
-          _onglet(Routes.pipeline, 'Pipeline'),
+          GoRoute(path: Routes.pipeline, pageBuilder: (_, _) => const NoTransitionPage(child: EcranPipeline())),
           _onglet(Routes.rendezVous, 'Rendez-vous'),
           _onglet(Routes.documents, 'Documents'),
           _onglet(Routes.profil, 'Profil'),
@@ -63,7 +65,10 @@ final routeurProvider = Provider<GoRouter>((ref) {
 
       // Les routes fixes passent avant les routes à paramètre (/requetes/nouvelle avant /requetes/:id).
       _page(Routes.prendreRendezVous, 'Prendre un rendez-vous'),
-      _page(Routes.ficheProjet, 'Fiche projet'),
+      GoRoute(
+        path: Routes.ficheProjet,
+        builder: (_, etat) => EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+      ),
       _page(Routes.requetes, 'Requêtes'),
       _page(Routes.nouvelleRequete, 'Nouvelle requête'),
       _page(Routes.conversation, 'Conversation'),
