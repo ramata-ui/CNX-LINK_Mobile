@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../composants/messages.dart';
 import '../../../composants/pastille_statut.dart';
+import '../../../noyau/api/resultat.dart';
 import '../../../noyau/format/format_cnx.dart';
 import '../../../noyau/theme/couleurs.dart';
 import '../depot_pipeline.dart';
@@ -12,11 +14,18 @@ import 'bloc_fiche.dart';
 // Onglet « Informations générales » : étape et statut, client, montant,
 // avancement et phases, équipe mise en avant, description.
 class OngletInformations extends ConsumerWidget {
-  const OngletInformations({super.key, required this.affaire, required this.voitBudget, required this.voitPhases});
+  const OngletInformations({
+    super.key,
+    required this.affaire,
+    required this.voitBudget,
+    required this.voitPhases,
+    required this.peutValiderOffre,
+  });
 
   final AffairePipeline affaire;
   final bool voitBudget;
   final bool voitPhases;
+  final bool peutValiderOffre;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,6 +52,7 @@ class OngletInformations extends ConsumerWidget {
         return ref.refresh(affaireProvider(affaire.id).future);
       },
       enfants: [
+        if (peutValiderOffre) _ValidationOffre(affaire: affaire),
         BlocFiche(
           enfant: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,6 +152,87 @@ class OngletInformations extends ConsumerWidget {
             enfant: Text(texteSansHtml(affaire.description!), style: const TextStyle(fontSize: 14, height: 1.45)),
           ),
       ],
+    );
+  }
+}
+
+// Encadré « Valider l'offre » pour le client principal d'une offre.
+class _ValidationOffre extends ConsumerStatefulWidget {
+  const _ValidationOffre({required this.affaire});
+
+  final AffairePipeline affaire;
+
+  @override
+  ConsumerState<_ValidationOffre> createState() => _ValidationOffreState();
+}
+
+class _ValidationOffreState extends ConsumerState<_ValidationOffre> {
+  bool _enCours = false;
+
+  Future<void> _valider() async {
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Valider l'offre ?"),
+        content: Text("En validant « ${widget.affaire.nom} », vous acceptez l'offre de CNX 4.0. Elle devient un projet."),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(backgroundColor: CouleursCnx.primaire),
+            child: const Text("Valider l'offre"),
+          ),
+        ],
+      ),
+    );
+    if (confirme != true || !mounted) return;
+    setState(() => _enCours = true);
+    final resultat = await ref.read(depotPipelineProvider).validerOffre(widget.affaire.id);
+    if (!mounted) return;
+    setState(() => _enCours = false);
+    switch (resultat) {
+      case Succes():
+        afficherMessage(context, 'Offre validée.');
+        ref.invalidate(affaireProvider(widget.affaire.id));
+        ref.invalidate(affairesProvider);
+      case Echec(:final erreur):
+        afficherMessage(context, erreur.message, erreur: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: CouleursCnx.primaireClair,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFCFE9DC)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Cette offre attend votre validation', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          const Text(
+            'Vous êtes le client principal : votre accord lance le projet.',
+            style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+          ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: _enCours ? null : _valider,
+            icon: _enCours
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                : const Icon(Icons.verified_outlined),
+            label: const Text("Valider l'offre"),
+            style: FilledButton.styleFrom(
+              backgroundColor: CouleursCnx.primaire,
+              minimumSize: const Size.fromHeight(44),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

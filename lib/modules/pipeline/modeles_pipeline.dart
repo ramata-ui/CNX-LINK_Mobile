@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import '../../noyau/configuration/environnement.dart';
+
 // Affaire du pipeline (opportunité, offre ou projet) et ses éléments, tels que
 // renvoyés par GET /projects, GET /projects/{id} et les routes des phases.
 
@@ -67,6 +71,12 @@ class AffairePipeline {
     this.devenueOffreLe,
     this.devenuProjetLe,
     this.dateDebut,
+    this.idClientPrincipal,
+    this.offreValideeLe,
+    this.cheminCharte,
+    this.cheminBusinessCase,
+    this.champsBruts = const {},
+    this.documentsEpingles = const [],
   });
 
   final int id;
@@ -103,6 +113,20 @@ class AffairePipeline {
   final DateTime? devenuProjetLe;
   final DateTime? dateDebut;
 
+  // Client principal d'une offre : lui seul peut la valider.
+  final int? idClientPrincipal;
+  final DateTime? offreValideeLe;
+
+  // La charte et le business case ont leur propre route de téléchargement.
+  final String? cheminCharte;
+  final String? cheminBusinessCase;
+
+  // Réponse complète : chaque rubrique de documents est un champ nommé d'après son code.
+  final Map<String, dynamic> champsBruts;
+
+  // Documents épinglés dans les documents généraux depuis une phase, une tâche ou la discussion.
+  final List<DocumentGeneral> documentsEpingles;
+
   factory AffairePipeline.depuisJson(Map<String, dynamic> json) {
     final types = _liste(json['project_types']).map((t) => _texte(t['label'])).whereType<String>();
     final referent = json['referent'];
@@ -134,7 +158,31 @@ class AffairePipeline {
       devenueOffreLe: _date(json['became_offer_at']),
       devenuProjetLe: _date(json['became_project_at']),
       dateDebut: _date(json['start_date']),
+      idClientPrincipal: _entier(json['client_principal_id']),
+      offreValideeLe: _date(json['offer_validated_at']),
+      cheminCharte: _texte(json['chart']),
+      cheminBusinessCase: _texte(json['business_case_file']),
+      champsBruts: json,
+      documentsEpingles: _liste(json['featured_documents']).map(DocumentGeneral.depuisEpingle).toList(),
     );
+  }
+
+  // Documents d'une rubrique (champ texte JSON, liste de chemins ou d'objets).
+  List<DocumentGeneral> documentsDeRubrique(String code, String libelle) {
+    var brut = champsBruts[code];
+    if (brut is String) {
+      try {
+        final lu = jsonDecode(brut);
+        brut = lu is List ? lu : [brut];
+      } on FormatException {
+        brut = brut.trim().isEmpty ? const [] : [brut];
+      }
+    }
+    if (brut is! List) return const [];
+    return [
+      for (final (index, element) in brut.indexed)
+        ?DocumentGeneral.depuisRubrique(element, code, libelle, index),
+    ];
   }
 
   // Deux formes possibles : liste [{ stage, display_date }] ou objet indexé par étape.
@@ -250,7 +298,7 @@ class MessageProjet {
     required this.date,
     this.supprime = false,
     this.modifie = false,
-    this.nombrePiecesJointes = 0,
+    this.piecesJointes = const [],
   });
 
   final int id;
@@ -262,11 +310,10 @@ class MessageProjet {
   final DateTime date;
   final bool supprime;
   final bool modifie;
-  final int nombrePiecesJointes;
+  final List<PieceJointe> piecesJointes;
 
   factory MessageProjet.depuisJson(Map<String, dynamic> json) {
     final auteur = json['sender'];
-    final pieces = json['attachments'];
     return MessageProjet(
       id: _entier(json['id']) ?? 0,
       contenu: texteSansHtml(json['content'] as String? ?? ''),
@@ -275,28 +322,126 @@ class MessageProjet {
       date: _date(json['created_at']) ?? DateTime.now(),
       supprime: json['removed_at'] != null,
       modifie: json['edited_at'] != null,
-      nombrePiecesJointes: pieces is List ? pieces.length : (json['attachment'] is Map ? 1 : 0),
+      piecesJointes: PieceJointe.depuisMessage(json),
     );
   }
 }
 
-// Document rattaché à l'affaire (GET /documents?project_id=…).
-class DocumentProjet {
-  const DocumentProjet({required this.id, required this.nom, this.extension, this.url, this.creeLe});
+// Rubrique de documents d'un projet (GET /document-types) : charte, devis, factures, « Documents »…
+class TypeDocumentProjet {
+  const TypeDocumentProjet({required this.code, required this.libelle, required this.ordre});
 
-  final int id;
-  final String nom;
-  final String? extension;
-  final String? url;
-  final DateTime? creeLe;
+  final String code;
+  final String libelle;
+  final int ordre;
 
-  factory DocumentProjet.depuisJson(Map<String, dynamic> json) => DocumentProjet(
-        id: _entier(json['id']) ?? 0,
-        nom: _texte(json['name']) ?? _texte(json['title']) ?? 'Document',
-        extension: _texte(json['extension']),
-        url: _texte(json['url']),
-        creeLe: _date(json['created_at']),
+  factory TypeDocumentProjet.depuisJson(Map<String, dynamic> json) => TypeDocumentProjet(
+        code: _texte(json['code']) ?? '',
+        libelle: _texte(json['label']) ?? _texte(json['name']) ?? '',
+        ordre: _entier(json['display_order']) ?? 0,
       );
+}
+
+// Ligne des documents généraux : document d'une rubrique, ou document épinglé.
+class DocumentGeneral {
+  const DocumentGeneral({
+    required this.cle,
+    required this.nom,
+    required this.rubrique,
+    this.chemin,
+    this.idDocument,
+    this.date,
+    this.auteur,
+    this.epingle = false,
+  });
+
+  final String cle;
+  final String nom;
+
+  // Rubrique d'origine, ou source pour un document épinglé.
+  final String rubrique;
+  final String? chemin;
+  final int? idDocument;
+  final DateTime? date;
+  final String? auteur;
+  final bool epingle;
+
+  static DocumentGeneral? depuisRubrique(Object? element, String code, String libelle, int index) {
+    final objet = element is Map ? element : const {};
+    final chemin = element is String ? element : _texte(objet['path']);
+    if (chemin == null || chemin.isEmpty) return null;
+    final auteur = objet['uploaded_by'];
+    return DocumentGeneral(
+      cle: '$code-$index-$chemin',
+      nom: _texte(objet['name']) ?? _nomDepuisChemin(chemin),
+      rubrique: libelle,
+      chemin: chemin,
+      idDocument: _entier(objet['document_id']),
+      date: _date(objet['uploaded_at']),
+      auteur: auteur is Map ? _texte(auteur['full_name']) : null,
+    );
+  }
+
+  factory DocumentGeneral.depuisEpingle(Map<String, dynamic> json) {
+    final chemin = _texte(json['url']) ?? _texte(json['download_url']) ?? _texte(json['file_url']) ?? _texte(json['path']);
+    final auteur = json['uploaded_by'] ?? json['owner'];
+    return DocumentGeneral(
+      cle: 'e${json['id']}',
+      nom: _texte(json['name']) ?? _texte(json['original_name']) ?? (chemin == null ? 'Document' : _nomDepuisChemin(chemin)),
+      rubrique: _texte(json['source_name']) ?? 'Épinglé',
+      chemin: chemin,
+      idDocument: _entier(json['id']),
+      date: _date(json['featured_at']) ?? _date(json['created_at']),
+      auteur: auteur is Map ? _texte(auteur['full_name']) : null,
+      epingle: true,
+    );
+  }
+
+  String get extension => nom.contains('.') ? nom.split('.').last.toLowerCase() : '';
+}
+
+// Pièce jointe d'un message des échanges.
+class PieceJointe {
+  const PieceJointe({required this.nom, required this.adresses});
+
+  final String nom;
+
+  // Adresses à essayer pour la télécharger, dans l'ordre.
+  final List<String> adresses;
+
+  static List<PieceJointe> depuisMessage(Map<String, dynamic> message) {
+    final brutes = [
+      if (message['attachment'] is Map) message['attachment'] as Map,
+      ...?(message['attachments'] as List?)?.whereType<Map>(),
+    ];
+    return [
+      for (final piece in brutes)
+        if (_premier(piece, ['url', 'file_url', 'full_url', 'path', 'file_path']) case final chemin?)
+          PieceJointe(
+            nom: _premier(piece, ['name', 'original_name', 'original_filename', 'file_name', 'filename']) ??
+                _nomDepuisChemin(chemin),
+            adresses: [
+              if (piece['id'] != null)
+                piece['linked_from_drive'] == true
+                    ? '/documents/${piece['id']}/download'
+                    : '/messages/${message['id']}/attachments/${piece['id']}/download',
+              Environnement.urlFichier(chemin),
+            ],
+          ),
+    ];
+  }
+
+  static String? _premier(Map piece, List<String> cles) =>
+      cles.map((cle) => piece[cle]).whereType<String>().where((v) => v.trim().isNotEmpty).firstOrNull;
+}
+
+String _nomDepuisChemin(String chemin) {
+  final dernier = chemin.split('?').first.split('/').last;
+  try {
+    return Uri.decodeComponent(dernier);
+  } on ArgumentError {
+    return dernier;
+  }
 }
 
 // Retire les balises HTML et décode les entités courantes.

@@ -1,10 +1,13 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../noyau/api/exceptions_reseau.dart';
 import '../../noyau/api/resultat.dart';
+import '../../noyau/configuration/environnement.dart';
+import '../../noyau/fichiers/gestion_fichiers.dart';
 import '../../noyau/fournisseurs_noyau.dart';
 import 'modeles_pipeline.dart';
 import 'regles_pipeline.dart';
@@ -43,11 +46,25 @@ class DepotPipeline {
         return _liste(reponse.data).map(Tache.depuisJson).toList()..sort((a, b) => a.ordre.compareTo(b.ordre));
       });
 
-  Future<Resultat<List<DocumentProjet>>> documents(int idProjet) => appelerApi(() async {
-        final reponse = await _dio.get<dynamic>('/documents', queryParameters: {'project_id': idProjet, 'per_page': 100});
-        final corps = reponse.data;
-        final conteneur = corps is Map && corps['data'] is Map ? corps['data'] : corps;
-        return _liste(conteneur).map(DocumentProjet.depuisJson).toList();
+  // Rubriques de documents des projets (charte, devis, « Documents »…), dans l'ordre d'affichage.
+  Future<Resultat<List<TypeDocumentProjet>>> typesDocuments() => appelerApi(() async {
+        final reponse = await _dio.get<dynamic>('/document-types');
+        return _liste(reponse.data).map(TypeDocumentProjet.depuisJson).where((t) => t.code.isNotEmpty).toList()
+          ..sort((a, b) => a.ordre.compareTo(b.ordre));
+      });
+
+  // Dépôt d'un membre du projet : les fichiers vont dans la rubrique « Documents ».
+  Future<Resultat<void>> deposerDocuments(int idProjet, List<File> fichiers) => appelerApi(() async {
+        final donnees = FormData();
+        for (final fichier in fichiers) {
+          donnees.files.add(MapEntry('documents[]', await versEnvoi(fichier)));
+        }
+        await _dio.post<dynamic>('/projects/$idProjet/documents', data: donnees);
+      });
+
+  // Seul le client principal d'une offre peut la valider ; elle devient alors un projet.
+  Future<Resultat<void>> validerOffre(int idProjet) => appelerApi(() async {
+        await _dio.put<dynamic>('/projects/$idProjet/validate-offer');
       });
 
   Future<Resultat<List<MessageProjet>>> messages(int idDiscussion) => appelerApi(() async {
@@ -55,18 +72,58 @@ class DepotPipeline {
         return _liste(reponse.data).map(MessageProjet.depuisJson).toList()..sort((a, b) => a.date.compareTo(b.date));
       });
 
-  // Message texte : l'éditeur du site web attend du HTML, chaque ligne devient un paragraphe.
-  Future<Resultat<void>> envoyerMessage(int idDiscussion, String texte) => appelerApi(() async {
-        const echappement = HtmlEscape(HtmlEscapeMode.element);
-        final html = texte.trim().split('\n').map((ligne) => '<p>${echappement.convert(ligne)}</p>').join();
-        await _dio.post<dynamic>('/messages', data: {'content': html, 'discussion_id': idDiscussion});
+  // Message texte, avec ou sans pièces jointes. L'éditeur du site web attend du HTML :
+  // chaque ligne devient un paragraphe. Sans texte, le message liste les fichiers joints.
+  Future<Resultat<void>> envoyerMessage(int idDiscussion, String texte, {List<File> fichiers = const []}) =>
+      appelerApi(() async {
+        final contenu = texte.trim().isNotEmpty
+            ? _versHtml(texte)
+            : '<p>📎 ${fichiers.map((f) => f.uri.pathSegments.last).join(', ')}</p>';
+        if (fichiers.isEmpty) {
+          await _dio.post<dynamic>('/messages', data: {'content': contenu, 'discussion_id': idDiscussion});
+          return;
+        }
+        final donnees = FormData.fromMap({'content': contenu, 'discussion_id': '$idDiscussion'});
+        for (final fichier in fichiers) {
+          donnees.files.add(MapEntry('attachments[]', await versEnvoi(fichier)));
+        }
+        await _dio.post<dynamic>('/messages', data: donnees);
       });
+
+  Future<Resultat<void>> modifierMessage(int idMessage, String texte) => appelerApi(() async {
+        await _dio.put<dynamic>('/messages/$idMessage', data: {'content': _versHtml(texte)});
+      });
+
+  Future<Resultat<void>> supprimerMessage(int idMessage) => appelerApi(() async {
+        await _dio.delete<dynamic>('/messages/$idMessage');
+      });
+
+  static String _versHtml(String texte) {
+    const echappement = HtmlEscape(HtmlEscapeMode.element);
+    return texte.trim().split('\n').map((ligne) => '<p>${echappement.convert(ligne)}</p>').join();
+  }
 
   // Accepte une liste directe ou { data: [...] }.
   static List<Map<String, dynamic>> _liste(Object? corps) {
     final valeur = corps is Map ? corps['data'] : corps;
     return valeur is List ? valeur.whereType<Map<String, dynamic>>().toList() : const [];
   }
+}
+
+// Adresses à essayer pour ouvrir un document général, comme le site web :
+// route du projet (charte, business case ou nom du fichier), puis document lié, puis stockage.
+List<String> adressesDocument(AffairePipeline affaire, DocumentGeneral document) {
+  final chemin = document.chemin;
+  return [
+    if (!document.epingle && chemin != null)
+      chemin == affaire.cheminCharte
+          ? '/projects/${affaire.id}/download-chart'
+          : chemin == affaire.cheminBusinessCase
+              ? '/projects/${affaire.id}/download-business-case'
+              : '/projects/${affaire.id}/download-document/${Uri.encodeComponent(chemin.split('/').last)}',
+    if (document.idDocument != null) '/documents/${document.idDocument}/download',
+    if (chemin != null) Environnement.urlFichier(chemin),
+  ];
 }
 
 final depotPipelineProvider = Provider<DepotPipeline>((ref) => DepotPipeline(ref.read(dioProvider)));
@@ -92,8 +149,8 @@ final tachesProvider = FutureProvider.family<List<Tache>, int>((ref, id) async {
   return (await ref.read(depotPipelineProvider).taches(id)).deballer();
 });
 
-final documentsProjetProvider = FutureProvider.family<List<DocumentProjet>, int>((ref, id) async {
-  return (await ref.read(depotPipelineProvider).documents(id)).deballer();
+final typesDocumentsProvider = FutureProvider<List<TypeDocumentProjet>>((ref) async {
+  return (await ref.read(depotPipelineProvider).typesDocuments()).deballer();
 });
 
 final messagesProvider = FutureProvider.family<List<MessageProjet>, int>((ref, idDiscussion) async {

@@ -27,6 +27,9 @@ const _anciennesPermissions = {
 // Privilèges réservés, dans l'ancien modèle, à une permission globale (ou au super-admin).
 const _permissionsGlobales = {
   'client.pipeline.general.budget': 'projects.view-budget',
+  // Fermés par défaut pour tout compte client : seule la permission du même nom les ouvre.
+  'client.pipeline.exchanges.delete': 'client.pipeline.exchanges.delete',
+  'client.pipeline.exchanges.edit': 'client.pipeline.exchanges.edit',
 };
 
 extension PrivilegesUtilisateur on Utilisateur {

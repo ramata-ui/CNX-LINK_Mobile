@@ -69,6 +69,11 @@ class _Onglets extends StatelessWidget {
             affaire: affaire,
             voitBudget: peut('client.pipeline.general.budget'),
             voitPhases: estProjet && peut('client.pipeline.phases'),
+            // Seul le client principal valide une offre, une seule fois.
+            peutValiderOffre: etape == EtapePipeline.offre &&
+                affaire.idClientPrincipal == utilisateur.id &&
+                affaire.offreValideeLe == null &&
+                peut('client.pipeline.offer-validation'),
           ),
         ),
       if (estProjet && peut('client.pipeline.cycle')) (libelle: "Cycle d'affaire", contenu: OngletCycle(affaire: affaire)),
@@ -80,14 +85,27 @@ class _Onglets extends StatelessWidget {
       if (estProjet && peut('client.pipeline.tasks'))
         (libelle: 'Tâches', contenu: OngletTaches(idProjet: affaire.id, membres: affaire.membres)),
       if ((estProjet || etape == EtapePipeline.offre) && peut('client.pipeline.documents'))
-        (libelle: estProjet ? 'Documents Généraux' : 'Documents', contenu: OngletDocuments(idProjet: affaire.id)),
+        (
+          libelle: estProjet ? 'Documents Généraux' : 'Documents',
+          contenu: OngletDocuments(
+            affaire: affaire,
+            peutTelecharger: peut('client.pipeline.documents.download'),
+            peutDeposer: peut('client.pipeline.documents.upload'),
+          ),
+        ),
       if (affaire.idDiscussion != null && peut('client.pipeline.exchanges'))
         (
           libelle: 'Échanges',
           contenu: OngletEchanges(
             idDiscussion: affaire.idDiscussion!,
             idUtilisateur: utilisateur.id,
-            peutEcrire: peut('client.pipeline.exchanges.send'),
+            droits: DroitsEchanges(
+              ecrire: peut('client.pipeline.exchanges.send'),
+              joindre: peut('client.pipeline.exchanges.attach'),
+              telecharger: peut('client.pipeline.exchanges.download'),
+              modifierSiens: peut('client.pipeline.exchanges.edit'),
+              supprimerSiens: peut('client.pipeline.exchanges.delete'),
+            ),
           ),
         ),
     ];

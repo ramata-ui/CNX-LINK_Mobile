@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cnx_mobile/modules/pipeline/depot_pipeline.dart';
 import 'package:cnx_mobile/modules/pipeline/modeles_pipeline.dart';
 import 'package:cnx_mobile/modules/pipeline/regles_pipeline.dart';
 
@@ -75,5 +76,44 @@ void main() {
     });
     expect(message.contenu, 'Bonjour & merci\nÀ demain');
     expect(message.nomAuteur, 'Kevin');
+  });
+
+  test('documents généraux : rubrique en texte JSON, chemins et épinglés', () {
+    final projet = affaire({
+      'chart': 'projets/charte.pdf',
+      'documents': '[{"path":"projets/devis%20final.pdf","name":"Devis final.pdf","uploaded_at":"2026-10-02T10:00:00Z"}]',
+      'chart_files': ['projets/charte.pdf'],
+      'featured_documents': [
+        {'id': 12, 'name': 'Compte-rendu.docx', 'url': 'docs/cr.docx', 'source_name': 'Phase 1'},
+      ],
+    });
+    final documents = projet.documentsDeRubrique('documents', 'Documents');
+    expect(documents.single.nom, 'Devis final.pdf');
+    expect(adressesDocument(projet, documents.single).first, '/projects/1/download-document/devis%2520final.pdf');
+
+    final charte = projet.documentsDeRubrique('chart_files', 'Charte').single;
+    expect(charte.nom, 'charte.pdf');
+    expect(adressesDocument(projet, charte).first, '/projects/1/download-chart');
+
+    final epingle = projet.documentsEpingles.single;
+    expect(epingle.epingle, isTrue);
+    expect(adressesDocument(projet, epingle).first, '/documents/12/download');
+  });
+
+  test("pièces jointes d'un message : route de téléchargement puis stockage", () {
+    final message = MessageProjet.depuisJson({
+      'id': 5,
+      'content': '',
+      'sender_id': 7,
+      'created_at': '2026-11-03T09:00:00Z',
+      'attachments': [
+        {'id': 40, 'name': 'plan.pdf', 'url': 'messages/plan.pdf'},
+        {'id': 41, 'name': 'note.docx', 'url': 'messages/note.docx', 'linked_from_drive': true},
+      ],
+    });
+    expect(message.piecesJointes.length, 2);
+    expect(message.piecesJointes.first.adresses.first, '/messages/5/attachments/40/download');
+    expect(message.piecesJointes.first.adresses.last, endsWith('/storage/messages/plan.pdf'));
+    expect(message.piecesJointes.last.adresses.first, '/documents/41/download');
   });
 }
