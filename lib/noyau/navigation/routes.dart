@@ -1,0 +1,45 @@
+// Chemins de toutes les pages de l'application, d'après les maquettes validées.
+abstract final class Routes {
+  // Démarrage et accès
+  static const demarrage = '/demarrage';
+  static const presentation = '/presentation';
+  static const connexion = '/connexion';
+  static const doubleAuthentification = '/connexion/double-authentification';
+  static const motDePasseOublie = '/mot-de-passe-oublie';
+  static const demandeAcces = '/demande-acces';
+
+  // Onglets de la barre du bas
+  static const tableauDeBord = '/tableau-de-bord';
+  static const pipeline = '/pipeline';
+  static const rendezVous = '/rendez-vous';
+  static const documents = '/documents';
+  static const profil = '/profil';
+
+  // Pages ouvertes par-dessus les onglets
+  static const ficheProjet = '/pipeline/:id';
+  static const prendreRendezVous = '/rendez-vous/nouveau';
+  static const requetes = '/requetes';
+  static const nouvelleRequete = '/requetes/nouvelle';
+  static const conversation = '/requetes/:id';
+  static const mesDemandes = '/mes-demandes';
+  static const annonces = '/annonces';
+  static const notifications = '/notifications';
+  static const cnxBrand = '/cnx-brand';
+  static const mesInformations = '/profil/informations';
+  static const securite = '/profil/securite';
+  static const monEquipe = '/profil/equipe';
+
+  static String versFicheProjet(Object id) => '/pipeline/$id';
+
+  static String versConversation(Object id) => '/requetes/$id';
+
+  // Pages accessibles sans être connecté.
+  static const publiques = {
+    demarrage,
+    presentation,
+    connexion,
+    doubleAuthentification,
+    motDePasseOublie,
+    demandeAcces,
+  };
+}

@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// Racine de l'application CNX Link.
-// Le thème CNX et la navigation viendront ici aux étapes suivantes.
-class ApplicationCnx extends StatelessWidget {
+import 'noyau/navigation/routeur.dart';
+import 'noyau/theme/theme.dart';
+
+// Racine de l'application CNX Link : thème CNX, langue française et routeur.
+class ApplicationCnx extends ConsumerWidget {
   const ApplicationCnx({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: 'CNX Link',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(child: Text('CNX Link')),
-      ),
+      theme: ThemeCnx.clair,
+      routerConfig: ref.watch(routeurProvider),
+      locale: const Locale('fr', 'FR'),
+      supportedLocales: const [Locale('fr', 'FR')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
     );
   }
 }

@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Appels à l'API CNX Link (nécessaire aussi en version release) -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="cnx_mobile"
+        android:label="CNX Link"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

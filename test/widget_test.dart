@@ -1,11 +1,118 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cnx_mobile/application.dart';
+import 'package:cnx_mobile/noyau/api/exceptions_reseau.dart';
+import 'package:cnx_mobile/noyau/api/resultat.dart';
+import 'package:cnx_mobile/noyau/format/format_cnx.dart';
+import 'package:cnx_mobile/noyau/fournisseurs_noyau.dart';
+import 'package:cnx_mobile/noyau/navigation/routeur.dart';
+import 'package:cnx_mobile/noyau/stockage/preferences_locales.dart';
+import 'package:cnx_mobile/noyau/stockage/stockage_securise.dart';
+
+// Faux stockages : les tests n'ont pas accès au Keystore ni aux préférences du téléphone.
+class _FauxStockage extends StockageSecurise {
+  _FauxStockage(this.jeton);
+
+  final String? jeton;
+
+  @override
+  Future<String?> lireJeton() async => jeton;
+}
+
+class _FaussesPreferences implements PreferencesLocales {
+  _FaussesPreferences({required this.vue});
+
+  final bool vue;
+
+  @override
+  Future<bool> presentationVue() async => vue;
+
+  @override
+  Future<void> marquerPresentationVue() async {}
+}
+
+Future<void> _lancer(WidgetTester tester, {String? jeton, bool presentationVue = false}) async {
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      stockageSecuriseProvider.overrideWithValue(_FauxStockage(jeton)),
+      preferencesLocalesProvider.overrideWithValue(_FaussesPreferences(vue: presentationVue)),
+    ],
+    child: Consumer(
+      builder: (context, ref, _) => MaterialApp.router(routerConfig: ref.watch(routeurProvider)),
+    ),
+  ));
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets("L'application démarre et affiche CNX Link", (tester) async {
-    await tester.pumpWidget(const ApplicationCnx());
+  group('Navigation au démarrage', () {
+    testWidgets('première ouverture sans session : présentation', (tester) async {
+      await _lancer(tester);
+      expect(find.text('Présentation'), findsOneWidget);
+    });
 
-    expect(find.text('CNX Link'), findsOneWidget);
+    testWidgets('présentation déjà vue, sans session : connexion', (tester) async {
+      await _lancer(tester, presentationVue: true);
+      expect(find.text('Connexion'), findsOneWidget);
+    });
+
+    testWidgets('session enregistrée : tableau de bord et barre du bas', (tester) async {
+      await _lancer(tester, jeton: 'jeton-test');
+      expect(find.text('Tableau de bord'), findsOneWidget);
+      expect(find.text('Pipeline'), findsOneWidget);
+      expect(find.text('Accueil'), findsOneWidget);
+    });
+  });
+
+  group('FormatCnx', () {
+    test('date et heure', () {
+      final valeur = DateTime(2026, 11, 3, 9, 5);
+      expect(FormatCnx.date(valeur), '03/11/2026');
+      expect(FormatCnx.heure(valeur), '09:05');
+      expect(FormatCnx.date(null), '—');
+    });
+
+    test('durée écoulée', () {
+      final maintenant = DateTime(2026, 11, 3, 12);
+      expect(FormatCnx.depuis(maintenant.subtract(const Duration(minutes: 5)), maintenant: maintenant), 'il y a 5 min');
+      expect(FormatCnx.depuis(maintenant.subtract(const Duration(days: 1)), maintenant: maintenant), 'hier');
+    });
+
+    test('initiales', () {
+      expect(FormatCnx.initiales('Awa Diallo'), 'AD');
+      expect(FormatCnx.initiales('  kevin  '), 'K');
+    });
+  });
+
+  group('Erreurs réseau', () {
+    DioException reponse(int statut, Object donnees) {
+      final requete = RequestOptions(path: '/test');
+      return DioException(
+        requestOptions: requete,
+        type: DioExceptionType.badResponse,
+        response: Response(requestOptions: requete, statusCode: statut, data: donnees),
+      );
+    }
+
+    test('erreur 422 de Laravel avec erreurs par champ', () {
+      final erreur = convertirErreurDio(reponse(422, {
+        'message': 'Données invalides.',
+        'errors': {
+          'email': ['Adresse e-mail invalide.'],
+        },
+      }));
+      expect(erreur, isA<ValidationException>());
+      expect((erreur as ValidationException).erreursChamps['email'], 'Adresse e-mail invalide.');
+    });
+
+    test('pas de réseau', () {
+      final erreur = convertirErreurDio(DioException(
+        requestOptions: RequestOptions(path: '/test'),
+        type: DioExceptionType.connectionError,
+      ));
+      expect(erreur, isA<SansConnexionException>());
+    });
   });
 }
