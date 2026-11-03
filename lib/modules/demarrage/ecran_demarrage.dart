@@ -6,6 +6,7 @@ import '../../noyau/fournisseurs_noyau.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/session.dart';
 import '../../noyau/theme/couleurs.dart';
+import 'motif_cnx.dart';
 
 // Écran de démarrage (maquette « Écran de démarrage »), affiché pendant la lecture de la session.
 // Connecté : le routeur part vers le tableau de bord.
@@ -37,35 +38,40 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
 
     return Scaffold(
       backgroundColor: CouleursCnx.primaireFonce,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(),
-            Container(
-              width: 300,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 44, offset: Offset(0, 18))],
-              ),
-              child: Image.asset('assets/images/logo_horizontal.png'),
+      body: Stack(
+        children: [
+          const Positioned.fill(child: MotifCnx()),
+          SafeArea(
+            child: Column(
+              children: [
+                const Spacer(),
+                Container(
+                  width: 300,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 44, offset: Offset(0, 18))],
+                  ),
+                  child: Image.asset('assets/images/logo_horizontal.png'),
+                ),
+                const SizedBox(height: 22),
+                const Text(
+                  'One Stop Link intelligent',
+                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+                const Spacer(),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 36),
+                  child: Text(
+                    "CNX 4.0 · Building Tomorrow's Capabilities",
+                    style: TextStyle(color: Color(0xFFE2F0E9), fontSize: 13, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 22),
-            const Text(
-              'One Stop Link intelligent',
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const Spacer(),
-            const Padding(
-              padding: EdgeInsets.only(bottom: 36),
-              child: Text(
-                "CNX 4.0 · Building Tomorrow's Capabilities",
-                style: TextStyle(color: Color(0xFFE2F0E9), fontSize: 13, fontWeight: FontWeight.w500),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

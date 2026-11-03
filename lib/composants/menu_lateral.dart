@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../noyau/format/format_cnx.dart';
 import '../noyau/navigation/routes.dart';
+import '../noyau/session/session.dart';
+import '../noyau/session/utilisateur.dart';
+import '../noyau/session/utilisateur_connecte.dart';
 import '../noyau/theme/couleurs.dart';
 
 // Menu ☰ (maquette « Menu ouvert ») : modules secondaires, regroupés en
-// « Pilotage » et « Compte et aide ». La carte de l'utilisateur sera ajoutée
-// avec le module authentification, quand le profil connecté sera disponible.
-class MenuLateral extends StatelessWidget {
+// « Pilotage » et « Compte et aide », puis la carte de l'utilisateur connecté.
+class MenuLateral extends ConsumerWidget {
   const MenuLateral({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final utilisateur = ref.watch(utilisateurConnecteProvider).value;
+
     return Drawer(
       width: 232,
       backgroundColor: CouleursCnx.menu,
@@ -42,6 +48,7 @@ class MenuLateral extends StatelessWidget {
               const _EntreeMenu(icone: Icons.settings_outlined, libelle: 'Paramètres', chemin: Routes.securite),
               const Spacer(),
               const Divider(color: Color(0xFF1F2937)),
+              if (utilisateur != null) _CarteUtilisateur(utilisateur),
               const SizedBox(height: 8),
               const Text(
                 'Support au +241 76 40 28 86',
@@ -105,6 +112,61 @@ class _EntreeMenu extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+// Avatar, nom et rôle de l'utilisateur, avec le bouton de déconnexion.
+class _CarteUtilisateur extends ConsumerWidget {
+  const _CarteUtilisateur(this.utilisateur);
+
+  final Utilisateur utilisateur;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 12, 0, 0),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: CouleursCnx.fondAvatar,
+            child: Text(
+              FormatCnx.initiales(utilisateur.nomComplet),
+              style: const TextStyle(color: CouleursCnx.texteAvatar, fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  utilisateur.nomComplet,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+                if (utilisateur.libelleRole.isNotEmpty)
+                  Text(
+                    utilisateur.libelleRole,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Se déconnecter',
+            icon: const Icon(Icons.logout_rounded, size: 20, color: Color(0xFFCBD5E1)),
+            onPressed: () {
+              Navigator.of(context).pop();
+              ref.read(sessionProvider.notifier).deconnecter();
+            },
+          ),
+        ],
       ),
     );
   }

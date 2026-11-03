@@ -3,7 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../composants/page_en_construction.dart';
+import '../../modules/authentification/ecran_connexion.dart';
+import '../../modules/authentification/ecran_demande_acces.dart';
+import '../../modules/authentification/ecran_double_authentification.dart';
+import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
 import '../../modules/demarrage/ecran_demarrage.dart';
+import '../../modules/demarrage/ecran_presentation.dart';
 import '../session/session.dart';
 import 'coquille_principale.dart';
 import 'routes.dart';
@@ -24,11 +29,22 @@ final routeurProvider = Provider<GoRouter>((ref) {
     redirect: (context, etat) => _rediriger(ref.read(sessionProvider), etat.matchedLocation),
     routes: [
       GoRoute(path: Routes.demarrage, builder: (_, _) => const EcranDemarrage()),
-      _page(Routes.presentation, 'Présentation'),
-      _page(Routes.connexion, 'Connexion'),
-      _page(Routes.doubleAuthentification, 'Double authentification'),
-      _page(Routes.motDePasseOublie, 'Mot de passe oublié'),
-      _page(Routes.demandeAcces, 'Demander un accès'),
+      GoRoute(path: Routes.presentation, builder: (_, _) => const EcranPresentation()),
+      GoRoute(path: Routes.connexion, builder: (_, _) => const EcranConnexion()),
+      // Ouvert depuis la connexion avec le jeton temporaire ; sans lui, retour à la connexion.
+      GoRoute(
+        path: Routes.doubleAuthentification,
+        redirect: (_, etat) => etat.extra is ({String jetonTemporaire, bool resterConnecte}) ? null : Routes.connexion,
+        builder: (_, etat) {
+          final donnees = etat.extra! as ({String jetonTemporaire, bool resterConnecte});
+          return EcranDoubleAuthentification(
+            jetonTemporaire: donnees.jetonTemporaire,
+            resterConnecte: donnees.resterConnecte,
+          );
+        },
+      ),
+      GoRoute(path: Routes.motDePasseOublie, builder: (_, _) => const EcranMotDePasseOublie()),
+      GoRoute(path: Routes.demandeAcces, builder: (_, _) => const EcranDemandeAcces()),
 
       ShellRoute(
         builder: (context, etat, enfant) => CoquillePrincipale(cheminActuel: etat.matchedLocation, enfant: enfant),

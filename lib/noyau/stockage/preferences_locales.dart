@@ -7,9 +7,15 @@ class PreferencesLocales {
   final SharedPreferencesAsync _preferences;
 
   static const _clePresentationVue = 'presentation_vue';
+  static const _cleResterConnecte = 'rester_connecte';
 
   // Vrai une fois les écrans de présentation passés, pour ne plus les afficher.
   Future<bool> presentationVue() async => await _preferences.getBool(_clePresentationVue) ?? false;
 
   Future<void> marquerPresentationVue() => _preferences.setBool(_clePresentationVue, true);
+
+  // Case « Rester connecté » de l'écran de connexion.
+  Future<bool> resterConnecte() async => await _preferences.getBool(_cleResterConnecte) ?? true;
+
+  Future<void> enregistrerResterConnecte(bool valeur) => _preferences.setBool(_cleResterConnecte, valeur);
 }
