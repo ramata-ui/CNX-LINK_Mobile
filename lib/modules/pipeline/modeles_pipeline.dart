@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../noyau/configuration/environnement.dart';
+import '../../noyau/format/texte_html.dart';
 
 // Affaire du pipeline (opportunité, offre ou projet) et ses éléments, tels que
 // renvoyés par GET /projects, GET /projects/{id} et les routes des phases.
@@ -442,20 +443,4 @@ String _nomDepuisChemin(String chemin) {
   } on ArgumentError {
     return dernier;
   }
-}
-
-// Retire les balises HTML et décode les entités courantes.
-String texteSansHtml(String html) {
-  final avecSauts = html
-      .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
-      .replaceAll(RegExp(r'</p>\s*<p[^>]*>', caseSensitive: false), '\n');
-  return avecSauts
-      .replaceAll(RegExp(r'<[^>]+>'), '')
-      .replaceAll('&nbsp;', ' ')
-      .replaceAll('&amp;', '&')
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&#39;', "'")
-      .trim();
 }

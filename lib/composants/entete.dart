@@ -13,6 +13,7 @@ class Entete extends StatelessWidget {
     this.avecRetour = false,
     this.notificationsNonLues = 0,
     this.surRecherche,
+    this.action,
     this.afficherNotifications = true,
   });
 
@@ -22,6 +23,9 @@ class Entete extends StatelessWidget {
   final bool avecRetour;
   final int notificationsNonLues;
   final VoidCallback? surRecherche;
+
+  // Bouton propre à la page, placé avant la cloche (ex. « Nouvelle requête » d'une fiche projet).
+  final Widget? action;
   final bool afficherNotifications;
 
   @override
@@ -59,6 +63,7 @@ class Entete extends StatelessWidget {
                 const SizedBox(width: 8),
                 BoutonRond(icone: Icons.search_rounded, libelle: 'Rechercher', surAppui: surRecherche!),
               ],
+              if (action != null) ...[const SizedBox(width: 8), action!],
               if (afficherNotifications) ...[
                 const SizedBox(width: 8),
                 _BoutonNotifications(nonLues: notificationsNonLues),

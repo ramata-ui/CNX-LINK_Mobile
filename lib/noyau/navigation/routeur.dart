@@ -12,6 +12,9 @@ import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
 import '../../modules/pipeline/ecran_pipeline.dart';
+import '../../modules/support/ecran_nouvelle_requete.dart';
+import '../../modules/support/ecran_requete.dart';
+import '../../modules/support/ecran_requetes.dart';
 import '../session/session.dart';
 import 'coquille_principale.dart';
 import 'routes.dart';
@@ -69,9 +72,16 @@ final routeurProvider = Provider<GoRouter>((ref) {
         path: Routes.ficheProjet,
         builder: (_, etat) => EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
-      _page(Routes.requetes, 'Requêtes'),
-      _page(Routes.nouvelleRequete, 'Nouvelle requête'),
-      _page(Routes.conversation, 'Conversation'),
+      GoRoute(path: Routes.requetes, builder: (_, _) => const EcranRequetes()),
+      // ?projet= : ouverte depuis une fiche projet, le projet est présélectionné.
+      GoRoute(
+        path: Routes.nouvelleRequete,
+        builder: (_, etat) => EcranNouvelleRequete(idProjetInitial: int.tryParse(etat.uri.queryParameters['projet'] ?? '')),
+      ),
+      GoRoute(
+        path: Routes.conversation,
+        builder: (_, etat) => EcranRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+      ),
       _page(Routes.mesDemandes, 'Mes demandes'),
       _page(Routes.annonces, 'Annonces'),
       _page(Routes.notifications, 'Notifications'),

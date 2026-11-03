@@ -33,6 +33,9 @@ abstract final class Routes {
 
   static String versConversation(Object id) => '/requetes/$id';
 
+  static String versNouvelleRequete({Object? idProjet}) =>
+      idProjet == null ? nouvelleRequete : '$nouvelleRequete?projet=$idProjet';
+
   // Pages accessibles sans être connecté.
   static const publiques = {
     demarrage,

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -8,6 +7,7 @@ import '../../noyau/api/exceptions_reseau.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/configuration/environnement.dart';
 import '../../noyau/fichiers/gestion_fichiers.dart';
+import '../../noyau/format/texte_html.dart';
 import '../../noyau/fournisseurs_noyau.dart';
 import 'modeles_pipeline.dart';
 import 'regles_pipeline.dart';
@@ -77,7 +77,7 @@ class DepotPipeline {
   Future<Resultat<void>> envoyerMessage(int idDiscussion, String texte, {List<File> fichiers = const []}) =>
       appelerApi(() async {
         final contenu = texte.trim().isNotEmpty
-            ? _versHtml(texte)
+            ? texteVersHtml(texte)
             : '<p>📎 ${fichiers.map((f) => f.uri.pathSegments.last).join(', ')}</p>';
         if (fichiers.isEmpty) {
           await _dio.post<dynamic>('/messages', data: {'content': contenu, 'discussion_id': idDiscussion});
@@ -91,17 +91,12 @@ class DepotPipeline {
       });
 
   Future<Resultat<void>> modifierMessage(int idMessage, String texte) => appelerApi(() async {
-        await _dio.put<dynamic>('/messages/$idMessage', data: {'content': _versHtml(texte)});
+        await _dio.put<dynamic>('/messages/$idMessage', data: {'content': texteVersHtml(texte)});
       });
 
   Future<Resultat<void>> supprimerMessage(int idMessage) => appelerApi(() async {
         await _dio.delete<dynamic>('/messages/$idMessage');
       });
-
-  static String _versHtml(String texte) {
-    const echappement = HtmlEscape(HtmlEscapeMode.element);
-    return texte.trim().split('\n').map((ligne) => '<p>${echappement.convert(ligne)}</p>').join();
-  }
 
   // Accepte une liste directe ou { data: [...] }.
   static List<Map<String, dynamic>> _liste(Object? corps) {

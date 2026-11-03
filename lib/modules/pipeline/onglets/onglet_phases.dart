@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../composants/etats_affichage.dart';
 import '../../../noyau/format/format_cnx.dart';
+import '../../../noyau/format/texte_html.dart';
 import '../../../noyau/theme/couleurs.dart';
 import '../depot_pipeline.dart';
 import '../modeles_pipeline.dart';

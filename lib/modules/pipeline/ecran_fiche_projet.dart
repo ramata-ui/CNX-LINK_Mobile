@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
+import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
@@ -19,7 +21,8 @@ import 'regles_pipeline.dart';
 
 // Fiche d'une affaire (maquette « Fiche projet ») : un onglet par privilège du
 // compte, comme sur le site web. Les onglets Cycle, Phases et Tâches n'existent
-// que pour un projet ; une offre n'a que ses documents.
+// que pour un projet ; une offre n'a que ses documents. Le bouton de l'en-tête
+// ouvre une nouvelle requête rattachée à l'affaire.
 class EcranFicheProjet extends ConsumerWidget {
   const EcranFicheProjet({super.key, required this.idProjet});
 
@@ -33,7 +36,18 @@ class EcranFicheProjet extends ConsumerWidget {
     return Scaffold(
       body: Column(
         children: [
-          Entete(titre: affaire.value?.nom ?? 'Fiche projet', avecRetour: true),
+          Entete(
+            titre: affaire.value?.nom ?? 'Fiche projet',
+            avecRetour: true,
+            action: (utilisateur?.peut('client.pipeline.general.support-request') ?? false) &&
+                    utilisateur!.peut('client.support.create')
+                ? BoutonRond(
+                    icone: Icons.support_agent_rounded,
+                    libelle: 'Nouvelle requête',
+                    surAppui: () => context.push(Routes.versNouvelleRequete(idProjet: idProjet)),
+                  )
+                : null,
+          ),
           Expanded(
             child: AffichageAsynchrone(
               valeur: affaire,

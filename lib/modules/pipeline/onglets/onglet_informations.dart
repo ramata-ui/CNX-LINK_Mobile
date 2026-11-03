@@ -5,6 +5,7 @@ import '../../../composants/messages.dart';
 import '../../../composants/pastille_statut.dart';
 import '../../../noyau/api/resultat.dart';
 import '../../../noyau/format/format_cnx.dart';
+import '../../../noyau/format/texte_html.dart';
 import '../../../noyau/theme/couleurs.dart';
 import '../depot_pipeline.dart';
 import '../modeles_pipeline.dart';
