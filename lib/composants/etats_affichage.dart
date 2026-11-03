@@ -30,7 +30,10 @@ class AffichageErreur extends StatelessWidget {
       texte: message,
       action: surReessai == null
           ? null
-          : SizedBox(width: 180, child: BoutonSecondaire(libelle: 'Réessayer', icone: Icons.refresh_rounded, surAppui: surReessai)),
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 240),
+              child: BoutonSecondaire(libelle: 'Réessayer', icone: Icons.refresh_rounded, surAppui: surReessai),
+            ),
     );
   }
 }

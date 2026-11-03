@@ -69,10 +69,11 @@ class _ContenuBouton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (icone == null) return Text(libelle);
+    final texte = Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis);
+    if (icone == null) return texte;
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: [Icon(icone, size: 20), const SizedBox(width: 8), Text(libelle)],
+      children: [Icon(icone, size: 20), const SizedBox(width: 8), Flexible(child: texte)],
     );
   }
 }

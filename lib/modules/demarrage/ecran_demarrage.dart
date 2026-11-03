@@ -39,6 +39,8 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
     return Scaffold(
       backgroundColor: CouleursCnx.primaireFonce,
       body: Stack(
+        // Le contenu occupe tout l'écran, sinon il se cale en haut à gauche.
+        fit: StackFit.expand,
         children: [
           const Positioned.fill(child: MotifCnx()),
           SafeArea(
@@ -47,6 +49,7 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
                 const Spacer(),
                 Container(
                   width: 300,
+                  margin: const EdgeInsets.symmetric(horizontal: 24),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -62,9 +65,10 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
                 ),
                 const Spacer(),
                 const Padding(
-                  padding: EdgeInsets.only(bottom: 36),
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, 36),
                   child: Text(
                     "CNX 4.0 · Building Tomorrow's Capabilities",
+                    textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0xFFE2F0E9), fontSize: 13, fontWeight: FontWeight.w500),
                   ),
                 ),

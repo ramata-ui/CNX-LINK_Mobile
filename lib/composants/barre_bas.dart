@@ -31,7 +31,7 @@ class BarreBas extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+          padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -78,13 +78,15 @@ class _Onglet extends StatelessWidget {
             child: Icon(icone, size: 22, color: couleur),
           ),
           const SizedBox(height: 4),
-          Text(libelle, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: couleur)),
+          _Libelle(libelle, couleur: couleur, poids: FontWeight.w600),
         ],
       ),
     );
   }
 }
 
+// Bouton Accueil : le carré vert déborde au-dessus de la barre, mais il occupe
+// la même hauteur que les autres icônes pour que les cinq libellés restent alignés.
 class _OngletCentral extends StatelessWidget {
   const _OngletCentral({required this.libelle, required this.icone, required this.actif});
 
@@ -94,36 +96,58 @@ class _OngletCentral extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
       onTap: () => context.go(Routes.tableauDeBord),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Transform.translate(
-            offset: const Offset(0, -12),
-            child: Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: CouleursCnx.primaire,
-                borderRadius: BorderRadius.circular(17),
-                boxShadow: const [BoxShadow(color: Color(0x52099955), blurRadius: 18, offset: Offset(0, 8))],
+          SizedBox(
+            height: 40,
+            child: OverflowBox(
+              maxHeight: 52,
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: CouleursCnx.primaire,
+                  borderRadius: BorderRadius.circular(17),
+                  boxShadow: const [BoxShadow(color: Color(0x52099955), blurRadius: 18, offset: Offset(0, 8))],
+                ),
+                child: Icon(icone, size: 24, color: Colors.white),
               ),
-              child: Icon(icone, size: 24, color: Colors.white),
             ),
           ),
-          Transform.translate(
-            offset: const Offset(0, -8),
-            child: Text(
-              libelle,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: actif ? CouleursCnx.primaire : CouleursCnx.texteSecondaire,
-              ),
-            ),
+          const SizedBox(height: 4),
+          _Libelle(
+            libelle,
+            couleur: actif ? CouleursCnx.primaire : CouleursCnx.texteSecondaire,
+            poids: FontWeight.w700,
           ),
         ],
+      ),
+    );
+  }
+}
+
+// Libellé sur une seule ligne, réduit si la police du téléphone est agrandie.
+class _Libelle extends StatelessWidget {
+  const _Libelle(this.texte, {required this.couleur, required this.poids});
+
+  final String texte;
+  final Color couleur;
+  final FontWeight poids;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        texte,
+        maxLines: 1,
+        softWrap: false,
+        style: TextStyle(fontSize: 11, fontWeight: poids, color: couleur),
       ),
     );
   }

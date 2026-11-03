@@ -16,6 +16,9 @@ class Utilisateur {
     this.entreprise,
     this.roles = const [],
     this.permissions = const [],
+    this.roleEntrepriseFourni = false,
+    this.idEntreprise,
+    this.completionProfil,
   });
 
   final int id;
@@ -40,6 +43,14 @@ class Utilisateur {
 
   // Droits utilisés pour afficher ou masquer des blocs (client.support, client.pipeline…).
   final List<String> permissions;
+
+  // Vrai si l'API a envoyé le champ enterprise_role, même vide : signe du
+  // nouveau modèle de droits détaillés (voir privileges.dart).
+  final bool roleEntrepriseFourni;
+  final int? idEntreprise;
+
+  // Pourcentage de profil rempli, calculé par le serveur (null s'il ne l'envoie pas).
+  final int? completionProfil;
 
   String get nomComplet => '$prenom $nom'.trim();
 
@@ -66,6 +77,11 @@ class Utilisateur {
       entreprise: entreprise is Map ? entreprise['name'] as String? : null,
       roles: _listeTextes(json['roles']),
       permissions: _listeTextes(json['permissions']),
+      roleEntrepriseFourni: json.containsKey('enterprise_role'),
+      idEntreprise: (roleEntreprise is Map ? roleEntreprise['enterprise_id'] : null) as int? ??
+          (entreprise is Map ? entreprise['id'] : null) as int? ??
+          json['enterprise_id'] as int?,
+      completionProfil: (json['profile_completion_percentage'] as num?)?.round(),
     );
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../composants/page_en_construction.dart';
+import '../../modules/accueil/ecran_tableau_de_bord.dart';
 import '../../modules/authentification/ecran_connexion.dart';
 import '../../modules/authentification/ecran_demande_acces.dart';
 import '../../modules/authentification/ecran_double_authentification.dart';
@@ -49,7 +50,10 @@ final routeurProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, etat, enfant) => CoquillePrincipale(cheminActuel: etat.matchedLocation, enfant: enfant),
         routes: [
-          _onglet(Routes.tableauDeBord, 'Tableau de bord'),
+          GoRoute(
+            path: Routes.tableauDeBord,
+            pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()),
+          ),
           _onglet(Routes.pipeline, 'Pipeline'),
           _onglet(Routes.rendezVous, 'Rendez-vous'),
           _onglet(Routes.documents, 'Documents'),

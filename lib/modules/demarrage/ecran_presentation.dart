@@ -64,6 +64,8 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
     return Scaffold(
       backgroundColor: CouleursCnx.primaireFonce,
       body: Stack(
+        // Le contenu occupe tout l'écran, sinon il se cale en haut à gauche.
+        fit: StackFit.expand,
         children: [
           const Positioned.fill(child: MotifCnx()),
           SafeArea(
