@@ -46,6 +46,11 @@ class DepotSupport {
           ..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0)));
       });
 
+  // Ouvrir la conversation marque ses messages comme lus pour le compte.
+  Future<Resultat<void>> marquerLu(int id) => appelerApi(() async {
+        await _dio.post<dynamic>('/requests/$id/comments/read');
+      });
+
   // Un fichier seul : son nom sert de texte (le serveur exige une description).
   Future<Resultat<void>> envoyerCommentaire(int id, String texte, {File? fichier}) => appelerApi(() async {
         final contenu = texte.trim().isNotEmpty ? texte.trim() : (fichier?.uri.pathSegments.last ?? '');

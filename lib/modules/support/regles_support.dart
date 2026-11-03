@@ -22,6 +22,7 @@ class DroitsSupport {
     required this.telecharger,
     required this.annuler,
     required this.noter,
+    required this.voirMessagerie,
     required this.ecrire,
     required this.joindreMessage,
     required this.moderer,
@@ -43,6 +44,7 @@ class DroitsSupport {
       telecharger: peut('client.support.detail.download'),
       annuler: peut('client.support.detail.cancel'),
       noter: peut('client.support.detail.rate'),
+      voirMessagerie: peut('client.support.messages'),
       ecrire: peut('client.support.messages.send'),
       joindreMessage: peut('client.support.messages.attach'),
       moderer: peut('client.support.received.moderate'),
@@ -61,6 +63,7 @@ class DroitsSupport {
   final bool telecharger;
   final bool annuler;
   final bool noter;
+  final bool voirMessagerie;
   final bool ecrire;
   final bool joindreMessage;
   final bool moderer;
@@ -207,6 +210,37 @@ List<RequeteSupport> filtrerRequetes(List<RequeteSupport> requetes, {String rech
       .where((r) => statut == null || r.statut == statut)
       .where((r) => texte.isEmpty || [r.sujet, r.numero, r.description].any((champ) => champ.toLowerCase().contains(texte)))
       .toList();
+}
+
+// ----- Messagerie -----
+
+// Sous-titre dans la messagerie : « Ouverte il y a 2 jours » ou « Clôturée le 12/11/2026 ».
+String sousTitreRequete(RequeteSupport requete, {DateTime? maintenant}) {
+  final date = requete.majLe ?? requete.creeLe;
+  if (date == null) return '';
+  if (estCloturee(requete.statut)) return 'Clôturée le ${FormatCnx.date(date)}';
+  final ouverture = requete.creeLe ?? date;
+  if ((maintenant ?? DateTime.now()).difference(ouverture).inDays >= 7) return 'Ouverte le ${FormatCnx.date(ouverture)}';
+  return 'Ouverte ${FormatCnx.depuis(ouverture, maintenant: maintenant)}';
+}
+
+// La requête ouvre sa conversation, au nom de son auteur : sa description avec la
+// première pièce jointe, puis les pièces jointes suivantes, chacune dans sa bulle.
+List<CommentaireRequete> messagesInitiaux(RequeteSupport requete) {
+  final pieces = requete.piecesJointes;
+  if (requete.description.isEmpty && pieces.isEmpty) return const [];
+  CommentaireRequete message(String texte, PieceJointeRequete? piece) => CommentaireRequete(
+        id: 0,
+        texte: texte,
+        nomAuteur: requete.auteur.nom.isEmpty ? 'Demandeur' : requete.auteur.nom,
+        idAuteur: requete.auteur.id,
+        date: requete.creeLe,
+        pieceJointe: piece,
+      );
+  return [
+    message(requete.description, pieces.firstOrNull),
+    for (final piece in pieces.skip(1)) message('', piece),
+  ];
 }
 
 // ----- Détail -----

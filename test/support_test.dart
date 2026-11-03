@@ -157,6 +157,29 @@ void main() {
     expect(estPrioriteRetiree('Planifiée / Non urgente'), isTrue);
   });
 
+  test('messagerie : la requête ouvre la conversation, sous-titre selon le statut', () {
+    final avecFichiers = requete({
+      'description': '<p>Le site ne répond plus</p>',
+      'created_at': '2026-11-01T10:00:00',
+      'attachments': [
+        {'id': 5, 'name': 'capture.png', 'url': 'requests/capture.png'},
+        {'id': 6, 'name': 'journal.txt', 'url': 'requests/journal.txt'},
+      ],
+    });
+    final initiaux = messagesInitiaux(avecFichiers);
+    expect(initiaux.map((m) => m.texte), ['Le site ne répond plus', '']);
+    expect(initiaux.map((m) => m.pieceJointe!.nomAffiche), ['capture.png', 'journal.txt']);
+    expect(initiaux.first.idAuteur, moi);
+    expect(messagesInitiaux(requete({})), isEmpty);
+
+    final maintenant = DateTime(2026, 11, 3, 10);
+    expect(sousTitreRequete(avecFichiers, maintenant: maintenant), 'Ouverte il y a 2 jours');
+    expect(
+      sousTitreRequete(requete({'status': 'treated', 'updated_at': '2026-11-02T09:00:00'}), maintenant: maintenant),
+      'Clôturée le 02/11/2026',
+    );
+  });
+
   test("messagerie : le détail est un parent obligatoire pour un membre d'entreprise", () {
     final collaborateur = Utilisateur.depuisJson({
       'id': moi,

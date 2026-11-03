@@ -155,6 +155,7 @@ class RequeteSupport {
     this.priorite,
     this.libellePriorite,
     this.creeLe,
+    this.majLe,
     this.destinataires,
     this.agent,
     this.assigneeAMoi,
@@ -186,6 +187,7 @@ class RequeteSupport {
   final String? priorite;
   final String? libellePriorite;
   final DateTime? creeLe;
+  final DateTime? majLe;
 
   // null quand l'API n'envoie pas la liste (ancienne réponse).
   final List<PersonneRequete>? destinataires;
@@ -244,6 +246,7 @@ class RequeteSupport {
       priorite: _texte(json['priority']),
       libellePriorite: _texte(json['priority_label']),
       creeLe: _date(json['created_at']),
+      majLe: _date(json['updated_at']),
       destinataires: json['recipients'] is List
           ? _liste(json['recipients']).map(PersonneRequete.depuisJson).toList()
           : null,

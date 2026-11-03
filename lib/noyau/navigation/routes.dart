@@ -21,6 +21,7 @@ abstract final class Routes {
   static const requetes = '/requetes';
   static const nouvelleRequete = '/requetes/nouvelle';
   static const conversation = '/requetes/:id';
+  static const messagerieRequete = '/requetes/:id/messages';
   static const mesDemandes = '/mes-demandes';
   static const annonces = '/annonces';
   static const notifications = '/notifications';
@@ -32,6 +33,8 @@ abstract final class Routes {
   static String versFicheProjet(Object id) => '/pipeline/$id';
 
   static String versConversation(Object id) => '/requetes/$id';
+
+  static String versMessagerieRequete(Object id) => '/requetes/$id/messages';
 
   static String versNouvelleRequete({Object? idProjet}) =>
       idProjet == null ? nouvelleRequete : '$nouvelleRequete?projet=$idProjet';

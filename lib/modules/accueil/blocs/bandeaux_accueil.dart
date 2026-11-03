@@ -117,30 +117,43 @@ class _AlerteProfilState extends State<AlerteProfil> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FilledButton(
-                onPressed: () => context.push(Routes.mesInformations),
-                style: FilledButton.styleFrom(
-                  backgroundColor: CouleursCnx.primaire,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          const SizedBox(height: 12),
+          // Deux boutons côte à côte, même largeur et même hauteur.
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => context.push(Routes.mesInformations),
+                    icon: const Icon(Icons.person_outline_rounded, size: 18),
+                    label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Compléter')),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: CouleursCnx.primaire,
+                      minimumSize: const Size.fromHeight(44),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
                 ),
-                child: const Text('Compléter'),
-              ),
-              OutlinedButton(
-                onPressed: () => context.push(Routes.securite),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: CouleursCnx.texte,
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: CouleursCnx.bordure),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.push(Routes.securite),
+                    icon: const Icon(Icons.notifications_none_rounded, size: 18),
+                    label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Notifications')),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: CouleursCnx.texte,
+                      backgroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(44),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      side: const BorderSide(color: CouleursCnx.bordure),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
                 ),
-                child: const Text('Activer les notifications'),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

@@ -12,6 +12,7 @@ import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
 import '../../modules/pipeline/ecran_pipeline.dart';
+import '../../modules/support/ecran_conversation_requete.dart';
 import '../../modules/support/ecran_nouvelle_requete.dart';
 import '../../modules/support/ecran_requete.dart';
 import '../../modules/support/ecran_requetes.dart';
@@ -77,6 +78,10 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.nouvelleRequete,
         builder: (_, etat) => EcranNouvelleRequete(idProjetInitial: int.tryParse(etat.uri.queryParameters['projet'] ?? '')),
+      ),
+      GoRoute(
+        path: Routes.messagerieRequete,
+        builder: (_, etat) => EcranConversationRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       GoRoute(
         path: Routes.conversation,

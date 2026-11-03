@@ -10,13 +10,14 @@ import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
 import 'carte_requete.dart';
 import 'depot_support.dart';
+import 'liste_conversations.dart';
 import 'modeles_support.dart';
 import 'regles_support.dart';
 
 // Requêtes (module Support du site web) : un onglet par privilège (soumises, reçues,
-// en attente, CNXONE), recherche et filtre par statut, puis les cartes. Le bouton
-// « Nouvelle requête » suit le droit de création ; un ticket CNXONE n'arrive que
-// par l'assistant, il n'a donc pas de bouton.
+// en attente, CNXONE), recherche et filtre par statut, puis la messagerie (vue par
+// défaut, comme sur le site web) ou la liste en cartes. Le bouton « + » suit le droit
+// de création ; un ticket CNXONE n'arrive que par l'assistant, il n'a donc pas de bouton.
 class EcranRequetes extends ConsumerStatefulWidget {
   const EcranRequetes({super.key});
 
@@ -28,6 +29,9 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
   OngletRequetes? _onglet;
   String? _statut;
   String _recherche = '';
+
+  // Vue Messagerie (une requête = une conversation) ou Liste ; Messagerie par défaut avec son droit.
+  bool _messagerie = true;
 
   @override
   Widget build(BuildContext context) {
@@ -55,12 +59,13 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
 
   Widget? _boutonNouvelle(Utilisateur? utilisateur) {
     if (utilisateur == null || !DroitsSupport.de(utilisateur).creer || _onglet == OngletRequetes.cnxone) return null;
-    return FloatingActionButton.extended(
+    return FloatingActionButton(
       onPressed: () => context.push(Routes.nouvelleRequete),
+      tooltip: 'Nouvelle requête',
       backgroundColor: CouleursCnx.primaire,
       foregroundColor: Colors.white,
-      icon: const Icon(Icons.add_rounded),
-      label: const Text('Nouvelle requête', style: TextStyle(fontWeight: FontWeight.w700)),
+      shape: const CircleBorder(),
+      child: const Icon(Icons.add_rounded, size: 28),
     );
   }
 
@@ -73,6 +78,9 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
     final onglet = classees.containsKey(_onglet) ? _onglet! : classees.keys.first;
     final avecStatut = onglet != OngletRequetes.attente;
     final affichees = filtrerRequetes(classees[onglet]!, recherche: _recherche, statut: avecStatut ? _statut : null);
+    // Les tickets CNXONE se lisent en liste, comme sur le site web.
+    final avecBascule = droits.voirMessagerie && onglet != OngletRequetes.cnxone;
+    final messagerie = avecBascule && _messagerie;
 
     return Column(
       children: [
@@ -102,6 +110,10 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
                     prefixIcon: Icon(Icons.search_rounded),
                   ),
                 ),
+                if (avecBascule) ...[
+                  const SizedBox(height: 10),
+                  BasculeVueRequetes(messagerie: messagerie, surChoix: (choix) => setState(() => _messagerie = choix)),
+                ],
                 if (avecStatut) ...[
                   const SizedBox(height: 10),
                   _FiltreStatuts(statut: _statut, surChoix: (statut) => setState(() => _statut = statut)),
@@ -117,6 +129,11 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
                           ? 'Aucune requête ne correspond à ces filtres.'
                           : _texteVide(onglet),
                     ),
+                  )
+                else if (messagerie)
+                  ListeConversations(
+                    requetes: affichees,
+                    surAppui: (requete) => context.push(Routes.versMessagerieRequete(requete.id)),
                   )
                 else
                   for (final requete in affichees) ...[
