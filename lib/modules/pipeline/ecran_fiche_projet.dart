@@ -16,6 +16,7 @@ import 'onglets/onglet_documents.dart';
 import 'onglets/onglet_echanges.dart';
 import 'onglets/onglet_informations.dart';
 import 'onglets/onglet_phases.dart';
+import 'onglets/onglet_rendez_vous.dart';
 import 'onglets/onglet_taches.dart';
 import 'regles_pipeline.dart';
 
@@ -105,6 +106,15 @@ class _Onglets extends StatelessWidget {
             affaire: affaire,
             peutTelecharger: peut('client.pipeline.documents.download'),
             peutDeposer: peut('client.pipeline.documents.upload'),
+          ),
+        ),
+      if (peut('client.pipeline.appointments'))
+        (
+          libelle: 'Rendez-vous',
+          contenu: OngletRendezVous(
+            affaire: affaire,
+            peutReserver: peut('client.pipeline.appointments.book'),
+            peutOuvrir: peut('client.appointments.detail'),
           ),
         ),
       if (affaire.idDiscussion != null && peut('client.pipeline.exchanges'))

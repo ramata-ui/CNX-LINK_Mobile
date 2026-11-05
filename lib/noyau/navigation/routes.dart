@@ -18,6 +18,8 @@ abstract final class Routes {
   // Pages ouvertes par-dessus les onglets
   static const ficheProjet = '/pipeline/:id';
   static const prendreRendezVous = '/rendez-vous/nouveau';
+  static const detailRendezVous = '/rendez-vous/:id';
+  static const salleVisio = '/rendez-vous/:id/visio';
   static const requetes = '/requetes';
   static const nouvelleRequete = '/requetes/nouvelle';
   static const conversation = '/requetes/:id';
@@ -31,6 +33,20 @@ abstract final class Routes {
   static const monEquipe = '/profil/equipe';
 
   static String versFicheProjet(Object id) => '/pipeline/$id';
+
+  static String versDetailRendezVous(Object id) => '/rendez-vous/$id';
+
+  static String versSalleVisio(Object id) => '/rendez-vous/$id/visio';
+
+  // ?projet= : demande rattachée à un projet, depuis l'onglet Rendez-vous de sa fiche ;
+  // ?referent= : créneaux du référent du projet en priorité.
+  static String versPrendreRendezVous({Object? idProjet, Object? idReferent}) => Uri(
+        path: prendreRendezVous,
+        queryParameters: {
+          if (idProjet != null) 'projet': '$idProjet',
+          if (idReferent != null) 'referent': '$idReferent',
+        },
+      ).toString().replaceFirst(RegExp(r'\?$'), '');
 
   static String versConversation(Object id) => '/requetes/$id';
 

@@ -65,6 +65,7 @@ class AffairePipeline {
     this.membres = const [],
     this.idDiscussion,
     this.referent,
+    this.idReferent,
     this.historique = const [],
     this.datesEtapes = const {},
     this.creeLe,
@@ -104,6 +105,9 @@ class AffairePipeline {
   final List<MembreProjet> membres;
   final int? idDiscussion;
   final String? referent;
+
+  // Référent CNX : ses créneaux passent en priorité pour un rendez-vous du projet.
+  final int? idReferent;
   final List<ChangementStatut> historique;
 
   // Date affichée de chaque étape (pipeline_stage_dates), corrigée par l'équipe CNX.
@@ -148,6 +152,7 @@ class AffairePipeline {
       membres: _liste(json['users']).map(MembreProjet.depuisJson).toList(),
       idDiscussion: _entier(json['discussion_id']),
       referent: referent is Map ? _texte(referent['full_name']) ?? _texte(referent['name']) : null,
+      idReferent: referent is Map ? _entier(referent['id']) : _entier(json['referent_id']),
       historique: [
         for (final entree in _liste(json['status_history']))
           if (_date(entree['changed_at']) != null)

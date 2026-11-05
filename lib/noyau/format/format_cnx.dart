@@ -6,6 +6,8 @@ abstract final class FormatCnx {
   static final _nombre = NumberFormat.decimalPattern('fr_FR');
   static final _dateLongue = DateFormat('d MMMM yyyy', 'fr_FR');
   static final _jourMois = DateFormat('d MMM', 'fr_FR');
+  static final _jourComplet = DateFormat('EEEE d MMMM yyyy', 'fr_FR');
+  static final _jourSemaine = DateFormat('EEE', 'fr_FR');
 
   // 12 450
   static String nombre(num valeur) => _nombre.format(valeur);
@@ -21,6 +23,12 @@ abstract final class FormatCnx {
 
   // 3 nov.
   static String jourMois(DateTime valeur) => _jourMois.format(valeur);
+
+  // mardi 4 novembre 2026
+  static String jourComplet(DateTime valeur) => _jourComplet.format(valeur);
+
+  // mar.
+  static String jourSemaine(DateTime valeur) => _jourSemaine.format(valeur);
 
   // 14:05
   static String heure(DateTime valeur) => '${_deuxChiffres(valeur.hour)}:${_deuxChiffres(valeur.minute)}';

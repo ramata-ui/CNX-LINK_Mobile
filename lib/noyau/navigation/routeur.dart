@@ -12,6 +12,10 @@ import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
 import '../../modules/pipeline/ecran_pipeline.dart';
+import '../../modules/rendez_vous/ecran_detail_rendez_vous.dart';
+import '../../modules/rendez_vous/ecran_prendre_rendez_vous.dart';
+import '../../modules/rendez_vous/ecran_rendez_vous.dart';
+import '../../modules/rendez_vous/ecran_salle_visio.dart';
 import '../../modules/support/ecran_conversation_requete.dart';
 import '../../modules/support/ecran_nouvelle_requete.dart';
 import '../../modules/support/ecran_requete.dart';
@@ -61,14 +65,29 @@ final routeurProvider = Provider<GoRouter>((ref) {
             pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()),
           ),
           GoRoute(path: Routes.pipeline, pageBuilder: (_, _) => const NoTransitionPage(child: EcranPipeline())),
-          _onglet(Routes.rendezVous, 'Rendez-vous'),
+          GoRoute(path: Routes.rendezVous, pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous())),
           _onglet(Routes.documents, 'Documents'),
           _onglet(Routes.profil, 'Profil'),
         ],
       ),
 
       // Les routes fixes passent avant les routes à paramètre (/requetes/nouvelle avant /requetes/:id).
-      _page(Routes.prendreRendezVous, 'Prendre un rendez-vous'),
+      // ?projet= : demande rattachée à un projet, depuis l'onglet Rendez-vous de sa fiche.
+      GoRoute(
+        path: Routes.prendreRendezVous,
+        builder: (_, etat) => EcranPrendreRendezVous(
+          idProjet: int.tryParse(etat.uri.queryParameters['projet'] ?? ''),
+          idReferent: int.tryParse(etat.uri.queryParameters['referent'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: Routes.salleVisio,
+        builder: (_, etat) => EcranSalleVisio(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+      ),
+      GoRoute(
+        path: Routes.detailRendezVous,
+        builder: (_, etat) => EcranDetailRendezVous(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+      ),
       GoRoute(
         path: Routes.ficheProjet,
         builder: (_, etat) => EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),

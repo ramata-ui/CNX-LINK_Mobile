@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>La caméra sert aux visioconférences de vos rendez-vous CNX Link.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Le micro sert aux visioconférences de vos rendez-vous CNX Link.</string>
 </dict>
 </plist>
