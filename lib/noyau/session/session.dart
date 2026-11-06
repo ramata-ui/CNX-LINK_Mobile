@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../fournisseurs_noyau.dart';
 
 enum EtatSession {
-  // Lecture du stockage en cours, au lancement de l'application.
+  // Lecture du stockage en cours au lancement, ou déconnexion en cours.
   inconnue,
   connectee,
   deconnectee,
@@ -46,13 +46,23 @@ class SessionNotifier extends Notifier<EtatSession> {
 
   // Déconnexion volontaire : prévient le serveur (POST /logout) puis efface la session.
   // Une erreur réseau n'empêche pas la déconnexion sur le téléphone.
+  // Pendant la déconnexion, la session repasse « inconnue » : le routeur affiche
+  // l'écran de démarrage (logo qui tourne), au moins une seconde pour qu'on le voie.
   Future<void> deconnecter() async {
+    state = EtatSession.inconnue;
+    await Future.wait([
+      _prevenirServeur(),
+      Future<void>.delayed(const Duration(seconds: 1)),
+    ]);
+    await fermer();
+  }
+
+  Future<void> _prevenirServeur() async {
     try {
       await ref.read(dioProvider).post<void>('/logout');
     } on DioException {
       // Le jeton expirera de lui-même côté serveur.
     }
-    await fermer();
   }
 
   // Efface la session locale sans appeler le serveur (jeton expiré, refus du renouvellement).
