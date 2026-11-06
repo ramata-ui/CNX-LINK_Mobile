@@ -19,13 +19,9 @@ import 'modeles_profil.dart';
 // Onglet Profil, dans le style du modèle choisi par l'utilisatrice : photo ronde
 // avec crayon, nom et e-mail, trois chiffres (requêtes créées, projets, membre
 // depuis), complétion du profil, puis un bloc gris avec Mes informations,
-// Notifications & sécurité, Mon équipe (avec son droit) et Se déconnecter.
+// Notifications & sécurité et Se déconnecter.
 class EcranProfil extends ConsumerWidget {
   const EcranProfil({super.key});
-
-  // Comme le site web : le droit « client.members.manage », ou un admin sans liste de permissions.
-  static bool peutGererEquipe(Utilisateur u) =>
-      u.permissions.isEmpty ? u.roles.contains('admin') : u.aLaPermission('client.members.manage');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,7 +61,6 @@ class EcranProfil extends ConsumerWidget {
                         entrees: [
                           (libelle: 'Mes informations', icone: Icons.person_rounded, chemin: Routes.mesInformations),
                           (libelle: 'Notifications & sécurité', icone: Icons.notifications_rounded, chemin: Routes.securite),
-                          if (peutGererEquipe(u)) (libelle: 'Mon équipe', icone: Icons.groups_rounded, chemin: Routes.monEquipe),
                         ],
                         surDeconnexion: () => ref.read(sessionProvider.notifier).deconnecter(),
                       ),

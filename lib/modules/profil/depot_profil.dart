@@ -121,34 +121,6 @@ class DepotProfil {
         return lireCodesRecuperation(reponse.data);
       });
 
-  // ----- Mon équipe (client.members.manage) -----
-
-  Future<Resultat<List<RoleEquipe>>> rolesEquipe() => appelerApi(() async {
-        final reponse = await _dio.get<dynamic>('/my-enterprise/roles');
-        final liste = _donnees(reponse.data);
-        return liste is List ? liste.whereType<Map>().map((r) => RoleEquipe.depuisJson(Map<String, dynamic>.from(r))).toList() : <RoleEquipe>[];
-      });
-
-  Future<Resultat<List<MembreEquipe>>> membresEquipe() => appelerApi(() async {
-        final reponse = await _dio.get<dynamic>('/my-enterprise/members');
-        final liste = _donnees(reponse.data);
-        return liste is List ? liste.whereType<Map>().map((m) => MembreEquipe.depuisJson(Map<String, dynamic>.from(m))).toList() : <MembreEquipe>[];
-      });
-
-  Future<Resultat<void>> changerRoleMembre(int idMembre, int idRole) => appelerApi(() async {
-        await _dio.put<dynamic>('/my-enterprise/members/$idMembre/role', data: {'role_id': idRole});
-      });
-
-  // Crée le compte du nouveau membre ; ses identifiants lui sont envoyés par e-mail.
-  Future<Resultat<void>> inviterMembre({required String email, required String prenom, required String nom, int? idRole}) =>
-      appelerApi(() async {
-        await _dio.post<dynamic>('/my-enterprise/members/invite', data: {
-          'email': email,
-          'first_name': prenom,
-          'last_name': nom,
-          'role_id': ?idRole,
-        });
-      });
 }
 
 final depotProfilProvider = Provider<DepotProfil>((ref) => DepotProfil(ref.read(dioProvider)));
@@ -159,12 +131,4 @@ final preferenceEmailProvider = FutureProvider.autoDispose<bool>((ref) async {
 
 final doubleAuthentificationProvider = FutureProvider.autoDispose<StatutDoubleAuthentification>((ref) async {
   return (await ref.read(depotProfilProvider).statutDoubleAuthentification()).deballer();
-});
-
-final rolesEquipeProvider = FutureProvider.autoDispose<List<RoleEquipe>>((ref) async {
-  return (await ref.read(depotProfilProvider).rolesEquipe()).deballer();
-});
-
-final membresEquipeProvider = FutureProvider.autoDispose<List<MembreEquipe>>((ref) async {
-  return (await ref.read(depotProfilProvider).membresEquipe()).deballer();
 });

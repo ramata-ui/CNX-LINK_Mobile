@@ -45,13 +45,10 @@ void main() {
       expect(modifiees.differeDe(valeurs), isTrue);
     });
 
-    test('sécurité et équipe : lecture des réponses', () {
+    test('sécurité : lecture des réponses', () {
       expect(StatutDoubleAuthentification.depuisJson({'enabled': false, 'pending_confirmation': true}).enAttenteConfirmation, isTrue);
       expect(ConfigurationDoubleAuthentification.depuisJson({'secret_key': 'ABCD1234'}).cleSecrete, 'ABCD1234');
       expect(lireCodesRecuperation({'recovery_codes': ['a-1', 'b-2']}), ['a-1', 'b-2']);
-      final membre = MembreEquipe.depuisJson({'id': 4, 'full_name': 'Marc OBAME', 'email': 'm@x.org', 'role': 'client-collaborateur', 'role_id': null});
-      expect(membre.idRole, isNull);
-      expect(membre.role, 'client-collaborateur');
     });
   });
 }

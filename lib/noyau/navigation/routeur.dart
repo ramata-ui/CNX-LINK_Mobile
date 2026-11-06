@@ -150,7 +150,6 @@ final routeurProvider = Provider<GoRouter>((ref) {
       _page(Routes.documentation, 'Documentation'),
       GoRoute(path: Routes.mesInformations, builder: (_, _) => const EcranMesInformations()),
       GoRoute(path: Routes.securite, builder: (_, _) => const EcranParametres()),
-      GoRoute(path: Routes.monEquipe, builder: (_, _) => const EcranParametres(surEquipe: true)),
     ],
   );
 });

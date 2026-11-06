@@ -38,7 +38,6 @@ abstract final class Routes {
   static const documentation = '/documentation';
   static const mesInformations = '/profil/informations';
   static const securite = '/profil/securite';
-  static const monEquipe = '/profil/equipe';
 
   static String versFicheProjet(Object id) => '/pipeline/$id';
 

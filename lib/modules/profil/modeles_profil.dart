@@ -1,9 +1,7 @@
 import '../../noyau/session/utilisateur.dart';
 
 // Données du profil, reprises du site web (fonctionnalites/profil,
-// securite-compte, changement-email, roles-permissions/mon-equipe).
-
-int? _entier(Object? valeur) => valeur is int ? valeur : int.tryParse('${valeur ?? ''}');
+// securite-compte, changement-email).
 
 Map _carte(Object? corps) {
   if (corps is! Map) return const {};
@@ -114,33 +112,4 @@ class ConfigurationDoubleAuthentification {
 List<String> lireCodesRecuperation(Object? corps) {
   final codes = _carte(corps)['recovery_codes'];
   return codes is List ? codes.map((c) => '$c').toList() : const [];
-}
-
-class RoleEquipe {
-  const RoleEquipe({required this.id, required this.nom});
-
-  final int id;
-  final String nom;
-
-  factory RoleEquipe.depuisJson(Map<String, dynamic> json) => RoleEquipe(id: _entier(json['id']) ?? 0, nom: json['name'] as String? ?? '');
-}
-
-class MembreEquipe {
-  const MembreEquipe({required this.id, required this.nom, required this.email, this.role, this.idRole});
-
-  final int id;
-  final String nom;
-  final String email;
-
-  // Nom du rôle actuel, et le rôle de l'entreprise qui porte ce nom (null si aucun).
-  final String? role;
-  final int? idRole;
-
-  factory MembreEquipe.depuisJson(Map<String, dynamic> json) => MembreEquipe(
-        id: _entier(json['id']) ?? 0,
-        nom: json['full_name'] as String? ?? '',
-        email: json['email'] as String? ?? '',
-        role: json['role'] as String?,
-        idRole: _entier(json['role_id']),
-      );
 }
