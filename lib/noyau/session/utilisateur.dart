@@ -20,6 +20,13 @@ class Utilisateur {
     this.roleEntrepriseFourni = false,
     this.idEntreprise,
     this.completionProfil,
+    this.champsManquants = const [],
+    this.description,
+    this.organisationLibre,
+    this.creeLe,
+    this.motDePasseModifieLe,
+    this.derniereConnexion,
+    this.estActif = true,
   });
 
   final int id;
@@ -56,6 +63,20 @@ class Utilisateur {
   // Pourcentage de profil rempli, calculé par le serveur (null s'il ne l'envoie pas).
   final int? completionProfil;
 
+  // Champs vides comptés dans la complétion (profile_photo_path, phone, description, country, organization_name).
+  final List<String> champsManquants;
+  final String? description;
+
+  // Ancien texte libre « organisation », pour un compte sans entreprise réelle.
+  final String? organisationLibre;
+  final DateTime? creeLe;
+  final DateTime? motDePasseModifieLe;
+  final DateTime? derniereConnexion;
+  final bool estActif;
+
+  // Nom affiché de l'organisation : l'entreprise réelle prime sur l'ancien texte libre.
+  String get organisation => entreprise ?? organisationLibre ?? '';
+
   String get nomComplet => '$prenom $nom'.trim();
 
   // Libellé affiché sous le nom, dans le menu et le profil.
@@ -88,8 +109,17 @@ class Utilisateur {
           (entreprise is Map ? entreprise['id'] : null) as int? ??
           json['enterprise_id'] as int?,
       completionProfil: (json['profile_completion_percentage'] as num?)?.round(),
+      champsManquants: _listeTextes(json['profile_completion_missing_fields']),
+      description: _texteOuNul(json['description']),
+      organisationLibre: _texteOuNul(json['organization_name']),
+      creeLe: _date(json['created_at']),
+      motDePasseModifieLe: _date(json['password_updated_at']),
+      derniereConnexion: _date(json['last_connection']),
+      estActif: json['is_active'] != false && json['is_active'] != 0,
     );
   }
+
+  static DateTime? _date(Object? valeur) => valeur is String ? DateTime.tryParse(valeur)?.toLocal() : null;
 
   static String? _texteOuNul(Object? valeur) => valeur is String && valeur.trim().isNotEmpty ? valeur : null;
 

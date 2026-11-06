@@ -18,6 +18,7 @@ class ChampTexte extends StatefulWidget {
     this.lignes = 1,
     this.autofill,
     this.surValidation,
+    this.lectureSeule = false,
   });
 
   final String libelle;
@@ -33,6 +34,9 @@ class ChampTexte extends StatefulWidget {
   final int lignes;
   final Iterable<String>? autofill;
   final ValueChanged<String>? surValidation;
+
+  // Champ grisé et non modifiable (e-mail, organisation dans « Mes informations »).
+  final bool lectureSeule;
 
   @override
   State<ChampTexte> createState() => _ChampTexteState();
@@ -60,9 +64,12 @@ class _ChampTexteState extends State<ChampTexte> {
           maxLines: widget.motDePasse ? 1 : widget.lignes,
           autofillHints: widget.autofill,
           onFieldSubmitted: widget.surValidation,
+          enabled: !widget.lectureSeule,
           style: const TextStyle(fontSize: 15),
           decoration: InputDecoration(
             hintText: widget.indication,
+            filled: widget.lectureSeule ? true : null,
+            fillColor: widget.lectureSeule ? const Color(0xFFF4F6F5) : null,
             errorText: widget.erreur,
             suffixIcon: widget.motDePasse
                 ? IconButton(

@@ -22,9 +22,10 @@ class UtilisateurConnecteNotifier extends AsyncNotifier<Utilisateur?> {
   }
 
   // Relit le profil, par exemple après une modification de « Mes informations ».
+  // L'ancien profil reste affiché pendant la lecture ; une erreur le garde aussi.
   Future<void> recharger() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(build);
+    final nouveau = await AsyncValue.guard(build);
+    if (nouveau.hasValue) state = nouveau;
   }
 }
 

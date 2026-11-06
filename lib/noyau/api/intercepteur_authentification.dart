@@ -4,6 +4,13 @@ import 'package:dio/dio.dart';
 
 import '../stockage/stockage_securise.dart';
 
+// Marque posée sur une requête rejouée après renouvellement du jeton.
+const cleRejouee = 'cnx_rejouee';
+
+// À poser dans Options.extra quand un 401 de la route veut dire « mot de passe
+// actuel incorrect » et non « session expirée » (ex. POST /email-change-requests).
+const cle401Metier = 'cnx_401_metier';
+
 // Ajoute le jeton Bearer à chaque requête et gère son expiration :
 // sur une erreur 401, on appelle POST /refresh puis on rejoue la requête.
 // Si le renouvellement échoue, la session est effacée et [surSessionExpiree] est appelé.
@@ -47,7 +54,10 @@ class IntercepteurAuthentification extends Interceptor {
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     final nonAutorise = err.response?.statusCode == 401;
-    if (!nonAutorise || _estPublique(err.requestOptions.path)) {
+    final options = err.requestOptions;
+    // Pas de renouvellement pour une requête déjà rejouée (sinon boucle sans fin),
+    // ni pour une route où 401 a un sens métier (« mot de passe actuel incorrect »).
+    if (!nonAutorise || _estPublique(options.path) || options.extra[cleRejouee] == true || options.extra[cle401Metier] == true) {
       handler.next(err);
       return;
     }
@@ -60,7 +70,8 @@ class IntercepteurAuthentification extends Interceptor {
     }
 
     try {
-      handler.resolve(await _dio!.fetch<dynamic>(err.requestOptions));
+      options.extra[cleRejouee] = true;
+      handler.resolve(await _dio!.fetch<dynamic>(options));
     } on DioException catch (erreurRejeu) {
       handler.next(erreurRejeu);
     }

@@ -16,6 +16,9 @@ import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/pages_legales/ecran_page_legale.dart';
 import '../../modules/notifications/ecran_notifications.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
+import '../../modules/profil/ecran_mes_informations.dart';
+import '../../modules/profil/ecran_parametres.dart';
+import '../../modules/profil/ecran_profil.dart';
 import '../../modules/pipeline/ecran_pipeline.dart';
 import '../../modules/pipeline/regles_pipeline.dart';
 import '../../modules/rendez_vous/ecran_detail_rendez_vous.dart';
@@ -85,7 +88,7 @@ final routeurProvider = Provider<GoRouter>((ref) {
             pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous()),
           ),
           GoRoute(path: Routes.documents, pageBuilder: (_, _) => const NoTransitionPage(child: EcranDocuments())),
-          _onglet(Routes.profil, 'Profil'),
+          GoRoute(path: Routes.profil, pageBuilder: (_, _) => const NoTransitionPage(child: EcranProfil())),
         ],
       ),
 
@@ -145,9 +148,9 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.notifications, builder: (_, _) => const EcranNotifications()),
       _page(Routes.cnxBrand, 'CNX Brand'),
       _page(Routes.documentation, 'Documentation'),
-      _page(Routes.mesInformations, 'Mes informations'),
-      _page(Routes.securite, 'Notifications et sécurité'),
-      _page(Routes.monEquipe, 'Mon équipe'),
+      GoRoute(path: Routes.mesInformations, builder: (_, _) => const EcranMesInformations()),
+      GoRoute(path: Routes.securite, builder: (_, _) => const EcranParametres()),
+      GoRoute(path: Routes.monEquipe, builder: (_, _) => const EcranParametres(surEquipe: true)),
     ],
   );
 });
@@ -168,12 +171,6 @@ String? _rediriger(EtatSession session, String chemin) {
       return publique ? Routes.tableauDeBord : null;
   }
 }
-
-// Onglet de la barre du bas : sans animation de transition, comme une barre native.
-GoRoute _onglet(String chemin, String titre) => GoRoute(
-  path: chemin,
-  pageBuilder: (_, _) => NoTransitionPage(child: PageEnConstruction(titre: titre)),
-);
 
 GoRoute _page(String chemin, String titre) => GoRoute(
   path: chemin,
