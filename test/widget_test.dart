@@ -63,7 +63,7 @@ void main() {
     testWidgets('présentation déjà vue, sans session : connexion', (tester) async {
       await _lancer(tester, presentationVue: true);
       expect(find.text('Se connecter'), findsOneWidget);
-      expect(find.text('Demander un accès'), findsOneWidget);
+      expect(find.text("Demande d'accès"), findsOneWidget);
     });
 
     testWidgets('session enregistrée : tableau de bord et barre du bas', (tester) async {
