@@ -9,6 +9,7 @@ import '../../modules/authentification/ecran_demande_acces.dart';
 import '../../modules/authentification/ecran_double_authentification.dart';
 import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
 import '../../modules/demarrage/ecran_demarrage.dart';
+import '../../modules/documents/ecran_documents.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/pages_legales/ecran_page_legale.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
@@ -74,7 +75,7 @@ final routeurProvider = Provider<GoRouter>((ref) {
             path: Routes.rendezVous,
             pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous()),
           ),
-          _onglet(Routes.documents, 'Documents'),
+          GoRoute(path: Routes.documents, pageBuilder: (_, _) => const NoTransitionPage(child: EcranDocuments())),
           _onglet(Routes.profil, 'Profil'),
         ],
       ),
