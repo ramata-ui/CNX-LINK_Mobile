@@ -5,10 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../noyau/fournisseurs_noyau.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/session.dart';
-import '../../noyau/theme/couleurs.dart';
-import 'motif_cnx.dart';
 
-// Écran de démarrage (maquette « Écran de démarrage »), affiché pendant la lecture de la session.
+// Écran de démarrage, affiché pendant la lecture de la session : fond blanc et
+// symbole CNX qui tourne au centre.
 // Connecté : le routeur part vers le tableau de bord.
 // Déconnecté : présentation à la première ouverture, sinon connexion.
 class EcranDemarrage extends ConsumerStatefulWidget {
@@ -18,11 +17,19 @@ class EcranDemarrage extends ConsumerStatefulWidget {
   ConsumerState<EcranDemarrage> createState() => _EcranDemarrageState();
 }
 
-class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
+class _EcranDemarrageState extends ConsumerState<EcranDemarrage> with SingleTickerProviderStateMixin {
+  late final AnimationController _rotation = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _continuerSiDeconnecte(ref.read(sessionProvider)));
+  }
+
+  @override
+  void dispose() {
+    _rotation.dispose();
+    super.dispose();
   }
 
   Future<void> _continuerSiDeconnecte(EtatSession etat) async {
@@ -37,45 +44,12 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
     ref.listen(sessionProvider, (_, etat) => _continuerSiDeconnecte(etat));
 
     return Scaffold(
-      backgroundColor: CouleursCnx.primaireFonce,
-      body: Stack(
-        // Le contenu occupe tout l'écran, sinon il se cale en haut à gauche.
-        fit: StackFit.expand,
-        children: [
-          const Positioned.fill(child: MotifCnx()),
-          SafeArea(
-            child: Column(
-              children: [
-                const Spacer(),
-                Container(
-                  width: 300,
-                  margin: const EdgeInsets.symmetric(horizontal: 24),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 44, offset: Offset(0, 18))],
-                  ),
-                  child: Image.asset('assets/images/logo_horizontal.png'),
-                ),
-                const SizedBox(height: 22),
-                const Text(
-                  'One Stop Link intelligent',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-                const Spacer(),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 0, 20, 36),
-                  child: Text(
-                    "CNX 4.0 · Building Tomorrow's Capabilities",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFFE2F0E9), fontSize: 13, fontWeight: FontWeight.w500),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      backgroundColor: Colors.white,
+      body: Center(
+        child: RotationTransition(
+          turns: _rotation,
+          child: Image.asset('assets/images/logo_icone.png', width: 120, height: 120, semanticLabel: 'CNX Link'),
+        ),
       ),
     );
   }
