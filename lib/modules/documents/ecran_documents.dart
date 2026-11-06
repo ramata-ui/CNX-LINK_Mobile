@@ -626,38 +626,45 @@ class _FilAriane extends StatelessWidget {
       width: double.infinity,
       color: CouleursCnx.surface,
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        reverse: true,
-        child: Row(
-          children: [
-            for (final (index, libelle) in etapes.indexed) ...[
-              if (index > 0) const Icon(Icons.chevron_right_rounded, size: 18, color: CouleursCnx.texteSecondaire),
-              TextButton.icon(
-                onPressed: index == etapes.length - 1 ? null : () => surEtape(index),
-                // L'entreprise reste repérable en tête du chemin.
-                icon: index == 0 ? const Icon(Icons.business_rounded, size: 16) : null,
-                style: TextButton.styleFrom(
-                  foregroundColor: CouleursCnx.primaire,
-                  disabledForegroundColor: CouleursCnx.texte,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  minimumSize: const Size(0, 36),
-                ),
-                label: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 200),
-                  child: Text(
-                    libelle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: index == 0 || index == etapes.length - 1 ? FontWeight.w700 : FontWeight.w600,
+      // reverse : un long chemin montre toujours le dernier dossier ; la largeur
+      // minimale garde un chemin court calé à gauche au lieu du coin droit.
+      child: LayoutBuilder(
+        builder: (context, contraintes) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          reverse: true,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: contraintes.maxWidth),
+            child: Row(
+              children: [
+                for (final (index, libelle) in etapes.indexed) ...[
+                  if (index > 0) const Icon(Icons.chevron_right_rounded, size: 18, color: CouleursCnx.texteSecondaire),
+                  TextButton.icon(
+                    onPressed: index == etapes.length - 1 ? null : () => surEtape(index),
+                    // L'entreprise reste repérable en tête du chemin.
+                    icon: index == 0 ? const Icon(Icons.business_rounded, size: 16) : null,
+                    style: TextButton.styleFrom(
+                      foregroundColor: CouleursCnx.primaire,
+                      disabledForegroundColor: CouleursCnx.texte,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(0, 36),
+                    ),
+                    label: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 200),
+                      child: Text(
+                        libelle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: index == 0 || index == etapes.length - 1 ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ],
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
