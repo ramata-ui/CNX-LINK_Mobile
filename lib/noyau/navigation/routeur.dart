@@ -110,6 +110,7 @@ final routeurProvider = Provider<GoRouter>((ref) {
       _page(Routes.annonces, 'Annonces'),
       _page(Routes.notifications, 'Notifications'),
       _page(Routes.cnxBrand, 'CNX Brand'),
+      _page(Routes.documentation, 'Documentation'),
       _page(Routes.mesInformations, 'Mes informations'),
       _page(Routes.securite, 'Notifications et sécurité'),
       _page(Routes.monEquipe, 'Mon équipe'),

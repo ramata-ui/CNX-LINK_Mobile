@@ -33,14 +33,14 @@ class MenuLateral extends ConsumerWidget {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 28, 20, 16),
+          padding: const EdgeInsets.fromLTRB(20, 24, 12, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (utilisateur != null) _EnteteUtilisateur(utilisateur),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               const Divider(height: 1, color: _CouleursMenu.trait),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               const _EntreeMenu(icone: Icons.assignment_outlined, libelle: 'Mes demandes', chemin: Routes.mesDemandes),
               if (voitSupport)
                 _EntreeMenu(
@@ -52,6 +52,7 @@ class MenuLateral extends ConsumerWidget {
               const _EntreeMenu(icone: Icons.campaign_outlined, libelle: 'Annonces', chemin: Routes.annonces),
               const _EntreeMenu(icone: Icons.palette_outlined, libelle: 'CNX Brand', chemin: Routes.cnxBrand),
               const _EntreeMenu(icone: Icons.settings_outlined, libelle: 'Paramètres', chemin: Routes.securite),
+              const _EntreeMenu(icone: Icons.menu_book_outlined, libelle: 'Documentation', chemin: Routes.documentation),
               const Spacer(),
               const Text(
                 'Support au +241 76 40 28 86',
@@ -88,11 +89,11 @@ abstract final class _CouleursMenu {
   static const trait = Color(0xFF273244);
   static const texteDiscret = Color(0xFF94A3B8);
   static const bouton = Color(0xFF1F2A3C);
-  static const pastille = Color(0xFFFACC15);
-  static const textePastille = Color(0xFF111928);
+  static const pastille = CouleursCnx.primaireVif;
+  static const textePastille = Colors.white;
 }
 
-// Grande photo (ou initiales), nom en gros et e-mail.
+// En-tête : photo (ou initiales), « Bonjour, » puis le nom, croix pour fermer.
 class _EnteteUtilisateur extends StatelessWidget {
   const _EnteteUtilisateur(this.utilisateur);
 
@@ -101,41 +102,46 @@ class _EnteteUtilisateur extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photo = utilisateur.photoUrl;
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CircleAvatar(
-          radius: 34,
+          radius: 28,
           backgroundColor: CouleursCnx.fondAvatar,
           foregroundImage: photo != null && photo.isNotEmpty ? NetworkImage(photo) : null,
           child: Text(
             FormatCnx.initiales(utilisateur.nomComplet),
-            style: const TextStyle(color: CouleursCnx.texteAvatar, fontSize: 22, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: CouleursCnx.texteAvatar, fontSize: 18, fontWeight: FontWeight.w700),
           ),
         ),
-        const SizedBox(height: 16),
-        Text(
-          utilisateur.nomComplet,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, height: 1.2),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          utilisateur.email,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: _CouleursMenu.texteDiscret, fontSize: 13),
-        ),
-        if (utilisateur.libelleRole.isNotEmpty) ...[
-          const SizedBox(height: 2),
-          Text(
-            utilisateur.libelleRole,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: _CouleursMenu.texteDiscret, fontSize: 13),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Bonjour,',
+                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w500, height: 1.1),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  utilisateur.nomComplet,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: _CouleursMenu.texteDiscret, fontSize: 13),
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
+        IconButton(
+          tooltip: 'Fermer le menu',
+          visualDensity: VisualDensity.compact,
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close_rounded, color: _CouleursMenu.texteDiscret, size: 22),
+        ),
       ],
     );
   }

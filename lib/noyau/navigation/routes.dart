@@ -28,6 +28,7 @@ abstract final class Routes {
   static const annonces = '/annonces';
   static const notifications = '/notifications';
   static const cnxBrand = '/cnx-brand';
+  static const documentation = '/documentation';
   static const mesInformations = '/profil/informations';
   static const securite = '/profil/securite';
   static const monEquipe = '/profil/equipe';
