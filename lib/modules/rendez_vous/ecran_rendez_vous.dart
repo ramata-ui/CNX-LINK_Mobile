@@ -98,15 +98,31 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
           if (aRejoindre != null && droits.rejoindre) ...[BandeauRejoindre(rendezVous: aRejoindre), const SizedBox(height: 12)],
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final p in const [PeriodeRendezVous.aVenir, PeriodeRendezVous.passes, PeriodeRendezVous.tout])
-                  _Pastille(libelle: p.libelle, choisie: _periode == p, surAppui: () => setState(() => _periode = p)),
-                _MenuStatut(statut: _statut, surChoix: (s) => setState(() => _statut = s)),
-              ],
-            ),
+          // Deux filtres nommés, comme les menus « Période » et « Statut » du site web sur mobile.
+          Row(
+            children: [
+              Expanded(
+                child: _Filtre<PeriodeRendezVous>(
+                  titre: 'Période',
+                  valeur: _periode,
+                  options: {for (final p in PeriodeRendezVous.values) p: p.libelle},
+                  surChoix: (p) => setState(() => _periode = p),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _Filtre<String>(
+                  titre: 'Statut',
+                  valeur: _statut ?? _tousStatuts,
+                  actif: _statut != null,
+                  options: {
+                    _tousStatuts: 'Tous les statuts',
+                    for (final s in const ['pending', 'confirmed', 'cancelled', 'completed']) s: libelleStatutRendezVous(s),
+                  },
+                  surChoix: (s) => setState(() => _statut = s == _tousStatuts ? null : s),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           CalendrierRendezVous(
@@ -195,79 +211,94 @@ class _CarteJour extends StatelessWidget {
   }
 }
 
-class _Pastille extends StatelessWidget {
-  const _Pastille({required this.libelle, required this.choisie, required this.surAppui});
+const _tousStatuts = 'tous';
 
-  final String libelle;
-  final bool choisie;
-  final VoidCallback surAppui;
+// Sélecteur de filtre : nom du filtre au-dessus de la valeur choisie. Un appui
+// ouvre la liste des choix en bas de l'écran, le choix actuel coché.
+class _Filtre<T> extends StatelessWidget {
+  const _Filtre({required this.titre, required this.valeur, required this.options, required this.surChoix, this.actif = false});
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: Material(
-        color: choisie ? _CouleursPastille.choisie : _CouleursPastille.fond,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: surAppui,
-          child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
-            child: Text(
-              libelle,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: choisie ? Colors.white : CouleursCnx.texte),
+  final String titre;
+  final T valeur;
+  final Map<T, String> options;
+  final ValueChanged<T> surChoix;
+
+  // Vrai quand le filtre réduit la liste (bordure verte).
+  final bool actif;
+
+  Future<void> _ouvrir(BuildContext context) async {
+    final choix = await showModalBottomSheet<T>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: CouleursCnx.surface,
+      builder: (contexte) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(titre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: CouleursCnx.texte)),
             ),
-          ),
+            for (final option in options.entries)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                title: Text(
+                  option.value,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: option.key == valeur ? FontWeight.w700 : FontWeight.w500,
+                    color: option.key == valeur ? CouleursCnx.primaire : CouleursCnx.texte,
+                  ),
+                ),
+                trailing: option.key == valeur ? const Icon(Icons.check_rounded, color: CouleursCnx.primaire) : null,
+                onTap: () => Navigator.pop(contexte, option.key),
+              ),
+            const SizedBox(height: 8),
+          ],
         ),
       ),
     );
+    if (choix != null) surChoix(choix);
   }
-}
-
-abstract final class _CouleursPastille {
-  static const choisie = Color(0xFF4B5563);
-  static const fond = Color(0xFFE7EAEE);
-}
-
-// Pastille « Tous les statuts » qui ouvre la liste des statuts.
-class _MenuStatut extends StatelessWidget {
-  const _MenuStatut({required this.statut, required this.surChoix});
-
-  final String? statut;
-  final ValueChanged<String?> surChoix;
-
-  static const _statuts = ['pending', 'confirmed', 'cancelled', 'completed'];
 
   @override
   Widget build(BuildContext context) {
-    final actif = statut != null;
-    final couleurTexte = actif ? Colors.white : CouleursCnx.texte;
-    return PopupMenuButton<String>(
-      tooltip: 'Filtrer par statut',
-      onSelected: (valeur) => surChoix(valeur.isEmpty ? null : valeur),
-      itemBuilder: (_) => [
-        const PopupMenuItem(value: '', child: Text('Tous les statuts')),
-        for (final s in _statuts) PopupMenuItem(value: s, child: Text(libelleStatutRendezVous(s))),
-      ],
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.only(left: 14, right: 8),
-        decoration: BoxDecoration(
-          color: actif ? _CouleursPastille.choisie : _CouleursPastille.fond,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              actif ? libelleStatutRendezVous(statut!) : 'Tous les statuts',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: couleurTexte),
-            ),
-            Icon(Icons.expand_more_rounded, size: 18, color: couleurTexte),
-          ],
+    return Material(
+      color: actif ? CouleursCnx.primaireClair : CouleursCnx.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: actif ? CouleursCnx.primaireVif : const Color(0xFFE2E5E9)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _ouvrir(context),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(titre, style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire)),
+                    const SizedBox(height: 2),
+                    Text(
+                      options[valeur] ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: actif ? CouleursCnx.primaire : CouleursCnx.texte,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.expand_more_rounded, color: actif ? CouleursCnx.primaire : CouleursCnx.texteSecondaire),
+            ],
+          ),
         ),
       ),
     );
