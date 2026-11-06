@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../composants/page_en_construction.dart';
 import '../../modules/accueil/ecran_tableau_de_bord.dart';
+import '../../modules/annonces/ecran_annonces.dart';
+import '../../modules/annonces/ecran_detail_annonce.dart';
 import '../../modules/authentification/ecran_connexion.dart';
 import '../../modules/authentification/ecran_demande_acces.dart';
 import '../../modules/authentification/ecran_double_authentification.dart';
@@ -14,6 +16,7 @@ import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/pages_legales/ecran_page_legale.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
 import '../../modules/pipeline/ecran_pipeline.dart';
+import '../../modules/pipeline/regles_pipeline.dart';
 import '../../modules/rendez_vous/ecran_detail_rendez_vous.dart';
 import '../../modules/rendez_vous/ecran_prendre_rendez_vous.dart';
 import '../../modules/rendez_vous/ecran_rendez_vous.dart';
@@ -22,6 +25,7 @@ import '../../modules/support/ecran_conversation_requete.dart';
 import '../../modules/support/ecran_nouvelle_requete.dart';
 import '../../modules/support/ecran_requete.dart';
 import '../../modules/support/ecran_requetes.dart';
+import '../../modules/support/regles_support.dart';
 import '../session/session.dart';
 import 'coquille_principale.dart';
 import 'routes.dart';
@@ -67,9 +71,13 @@ final routeurProvider = Provider<GoRouter>((ref) {
             path: Routes.tableauDeBord,
             pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()),
           ),
+          // ?etape= : étape ouverte d'office ; la clé recrée l'écran quand elle change.
           GoRoute(
             path: Routes.pipeline,
-            pageBuilder: (_, _) => const NoTransitionPage(child: EcranPipeline()),
+            pageBuilder: (_, etat) {
+              final etape = EtapePipeline.values.where((e) => e.name == etat.uri.queryParameters['etape']).firstOrNull;
+              return NoTransitionPage(child: EcranPipeline(key: ValueKey(etape), etapeInitiale: etape));
+            },
           ),
           GoRoute(
             path: Routes.rendezVous,
@@ -101,7 +109,13 @@ final routeurProvider = Provider<GoRouter>((ref) {
         path: Routes.ficheProjet,
         builder: (_, etat) => EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
-      GoRoute(path: Routes.requetes, builder: (_, _) => const EcranRequetes()),
+      // ?onglet= : onglet ouvert d'office (attente, soumises, recues, cnxone).
+      GoRoute(
+        path: Routes.requetes,
+        builder: (_, etat) => EcranRequetes(
+          ongletInitial: OngletRequetes.values.where((o) => o.name == etat.uri.queryParameters['onglet']).firstOrNull,
+        ),
+      ),
       // ?projet= : ouverte depuis une fiche projet, le projet est présélectionné.
       GoRoute(
         path: Routes.nouvelleRequete,
@@ -116,7 +130,17 @@ final routeurProvider = Provider<GoRouter>((ref) {
         builder: (_, etat) => EcranRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       _page(Routes.mesDemandes, 'Mes demandes'),
-      _page(Routes.annonces, 'Annonces'),
+      GoRoute(
+        path: Routes.annonces,
+        builder: (_, etat) => EcranAnnonces(moisEnCoursSeulement: etat.uri.queryParameters['periode'] == 'mois'),
+      ),
+      GoRoute(
+        path: Routes.detailAnnonce,
+        builder: (_, etat) => EcranDetailAnnonce(
+          idAnnonce: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0,
+          surCommentaires: etat.uri.queryParameters['section'] == 'commentaires',
+        ),
+      ),
       _page(Routes.notifications, 'Notifications'),
       _page(Routes.cnxBrand, 'CNX Brand'),
       _page(Routes.documentation, 'Documentation'),

@@ -32,6 +32,7 @@ abstract final class Routes {
   static const messagerieRequete = '/requetes/:id/messages';
   static const mesDemandes = '/mes-demandes';
   static const annonces = '/annonces';
+  static const detailAnnonce = '/annonces/:id';
   static const notifications = '/notifications';
   static const cnxBrand = '/cnx-brand';
   static const documentation = '/documentation';
@@ -51,6 +52,19 @@ abstract final class Routes {
     path: prendreRendezVous,
     queryParameters: {if (idProjet != null) 'projet': '$idProjet', if (idReferent != null) 'referent': '$idReferent'},
   ).toString().replaceFirst(RegExp(r'\?$'), '');
+
+  // ?onglet= : onglet ouvert d'office (« attente » depuis la carte du tableau de bord).
+  static String versRequetes({String? onglet}) => onglet == null ? requetes : '$requetes?onglet=$onglet';
+
+  // ?etape= : étape ouverte d'office (« projet » depuis la carte « Projets en cours »).
+  static String versPipeline({String? etape}) => etape == null ? pipeline : '$pipeline?etape=$etape';
+
+  // ?periode=mois : fil limité au mois en cours (carte « Annonces publiées » du tableau de bord).
+  static String versAnnonces({bool moisEnCours = false}) => moisEnCours ? '$annonces?periode=mois' : annonces;
+
+  // ?section=commentaires : la fiche s'ouvre sur les commentaires.
+  static String versDetailAnnonce(Object id, {bool commentaires = false}) =>
+      commentaires ? '/annonces/$id?section=commentaires' : '/annonces/$id';
 
   static String versConversation(Object id) => '/requetes/$id';
 

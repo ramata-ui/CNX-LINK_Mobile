@@ -32,6 +32,24 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
   DateTime _jourChoisi = DateUtils.dateOnly(DateTime.now());
   DateTime _mois = DateTime(DateTime.now().year, DateTime.now().month);
 
+  bool get _estModifie {
+    final aujourdhui = DateUtils.dateOnly(DateTime.now());
+    return _periode != PeriodeRendezVous.aVenir ||
+        _statut != null ||
+        !DateUtils.isSameDay(_jourChoisi, aujourdhui) ||
+        _mois != DateTime(aujourdhui.year, aujourdhui.month);
+  }
+
+  void _reinitialiser() {
+    final aujourdhui = DateUtils.dateOnly(DateTime.now());
+    setState(() {
+      _periode = PeriodeRendezVous.aVenir;
+      _statut = null;
+      _jourChoisi = aujourdhui;
+      _mois = DateTime(aujourdhui.year, aujourdhui.month);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
@@ -121,6 +139,23 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
                   },
                   surChoix: (s) => setState(() => _statut = s == _tousStatuts ? null : s),
                 ),
+              ),
+              const SizedBox(width: 8),
+              // Remet la période « À venir », tous les statuts et le calendrier sur aujourd'hui.
+              IconButton(
+                tooltip: 'Réinitialiser les filtres',
+                onPressed: _estModifie ? _reinitialiser : null,
+                style: IconButton.styleFrom(
+                  backgroundColor: _estModifie ? CouleursCnx.primaireClair : CouleursCnx.surface,
+                  foregroundColor: CouleursCnx.primaire,
+                  disabledForegroundColor: const Color(0xFFB4BCC8),
+                  fixedSize: const Size(48, 52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: _estModifie ? CouleursCnx.primaireVif : const Color(0xFFE2E5E9)),
+                  ),
+                ),
+                icon: const Icon(Icons.restart_alt_rounded, size: 22),
               ),
             ],
           ),

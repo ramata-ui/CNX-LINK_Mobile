@@ -93,7 +93,8 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
 
   final id = utilisateur.id;
   final mesProjets = projets.where((p) => estVisibleDuClient(p, id)).toList();
-  final heritesUniques = heritesSansDoublons(herites, geres);
+  // Comme le site web : documents hérités visibles selon leur niveau, sans ceux déjà dans le module Documents.
+  final heritesUniques = heritesSansDoublons(documentsVisibles(herites, utilisateur.statut), geres);
   final maintenant = DateTime.now();
 
   return DonneesTableauDeBord(
@@ -107,7 +108,7 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
               .length,
           couleur: const Color(0xFFB4531F),
           module: 'support',
-          chemin: Routes.requetes,
+          chemin: Routes.versRequetes(onglet: 'attente'),
         ),
       if (peutDocuments)
         CarteStatistique(
@@ -123,7 +124,7 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
           valeur: annoncesDuMois(evenements, maintenant),
           couleur: const Color(0xFF099955),
           module: 'annonces',
-          chemin: Routes.annonces,
+          chemin: Routes.versAnnonces(moisEnCours: true),
         ),
       if (peutPipeline)
         CarteStatistique(
@@ -131,7 +132,7 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
           valeur: mesProjets.where(estProjetEnCours).length,
           couleur: const Color(0xFF111928),
           module: 'projets',
-          chemin: Routes.pipeline,
+          chemin: Routes.versPipeline(etape: 'projet'),
         ),
     ],
     projetsEnCours: peutPipeline ? mesProjets.where(estProjetEnCours).toList() : null,
@@ -165,7 +166,7 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
           source: 'Annonce · ${e.nomCreateur ?? 'CNX 4.0'}',
           couleur: const Color(0xFFB4531F),
           date: e.creeLe!,
-          chemin: Routes.annonces,
+          chemin: Routes.versDetailAnnonce(e.id),
         ),
       for (final p in mesProjets.where((p) => p.creeLe != null))
         Activite(
