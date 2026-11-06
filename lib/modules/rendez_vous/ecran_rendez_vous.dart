@@ -4,19 +4,21 @@ import 'package:go_router/go_router.dart';
 
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
+import '../../noyau/format/format_cnx.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
+import 'calendrier_rendez_vous.dart';
 import 'carte_rendez_vous.dart';
 import 'depot_rendez_vous.dart';
 import 'modeles_rendez_vous.dart';
 import 'regles_rendez_vous.dart';
 
-// Mes rendez-vous (onglet de la barre du bas) : les rendez-vous que le compte
-// organise, a créés ou auxquels il est invité, filtrés par période (« À venir »
-// par défaut, comme sur le site web) et par statut. Le bouton « + » demande un
-// rendez-vous sur un créneau, avec le droit correspondant.
+// Mes rendez-vous (maquette « Rendez-vous ») : pastilles de période et de statut,
+// calendrier du mois avec un point sur les jours occupés, carte du jour choisi
+// avec « Ajouter », puis la liste de la période (« À venir » par défaut, comme sur
+// le site web). Le bouton « + » demande un rendez-vous, avec le droit correspondant.
 class EcranRendezVous extends ConsumerStatefulWidget {
   const EcranRendezVous({super.key});
 
@@ -27,6 +29,8 @@ class EcranRendezVous extends ConsumerStatefulWidget {
 class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
   PeriodeRendezVous _periode = PeriodeRendezVous.aVenir;
   String? _statut;
+  DateTime _jourChoisi = DateUtils.dateOnly(DateTime.now());
+  DateTime _mois = DateTime(DateTime.now().year, DateTime.now().month);
 
   @override
   Widget build(BuildContext context) {
@@ -69,14 +73,22 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
   }
 
   Widget _contenu(List<RendezVous> liste, Utilisateur utilisateur, DroitsRendezVous droits) {
-    final miens = liste.where((r) => estVisiblePour(r, utilisateur.id)).toList();
-    final affiches = miens
-        .where((r) => correspondALaPeriode(r, _periode))
-        .where((r) => _statut == null || r.statut == _statut)
-        .toList();
+    final visibles = liste.where((r) => estVisiblePour(r, utilisateur.id)).toList();
+    final miens = visibles.where((r) => _statut == null || r.statut == _statut).toList();
+    final affiches = miens.where((r) => correspondALaPeriode(r, _periode)).toList();
     // Les rendez-vous passés, du plus récent au plus ancien.
     if (_periode == PeriodeRendezVous.passes) affiches.sort((a, b) => b.debut.compareTo(a.debut));
-    final aRejoindre = miens.where((r) => estJoignable(r)).firstOrNull;
+    final aRejoindre = visibles.where((r) => estJoignable(r)).firstOrNull;
+    final duJour = miens.where((r) => DateUtils.isSameDay(r.debut, _jourChoisi)).toList()
+      ..sort((a, b) => a.debut.compareTo(b.debut));
+
+    Widget carte(RendezVous r) => Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: CarteRendezVous(
+            rendezVous: r,
+            surAppui: droits.ouvrirDetail ? () => context.push(Routes.versDetailRendezVous(r.id)) : null,
+          ),
+        );
 
     return RefreshIndicator(
       color: CouleursCnx.primaire,
@@ -86,24 +98,41 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
           if (aRejoindre != null && droits.rejoindre) ...[BandeauRejoindre(rendezVous: aRejoindre), const SizedBox(height: 12)],
-          _Pastilles<PeriodeRendezVous>(
-            valeur: _periode,
-            options: [for (final p in PeriodeRendezVous.values) (valeur: p, libelle: p.libelle)],
-            surChoix: (p) => setState(() => _periode = p!),
-          ),
-          const SizedBox(height: 8),
-          _Pastilles<String?>(
-            valeur: _statut,
-            options: [
-              (valeur: null, libelle: 'Tous les statuts'),
-              for (final s in const ['pending', 'confirmed', 'cancelled', 'completed']) (valeur: s, libelle: libelleStatutRendezVous(s)),
-            ],
-            surChoix: (s) => setState(() => _statut = s),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final p in const [PeriodeRendezVous.aVenir, PeriodeRendezVous.passes, PeriodeRendezVous.tout])
+                  _Pastille(libelle: p.libelle, choisie: _periode == p, surAppui: () => setState(() => _periode = p)),
+                _MenuStatut(statut: _statut, surChoix: (s) => setState(() => _statut = s)),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
+          CalendrierRendezVous(
+            mois: _mois,
+            jourChoisi: _jourChoisi,
+            joursOccupes: {for (final r in miens) DateUtils.dateOnly(r.debut)},
+            surMois: (mois) => setState(() => _mois = mois),
+            surJour: (jour) => setState(() {
+              _jourChoisi = jour;
+              _mois = DateTime(jour.year, jour.month);
+            }),
+          ),
+          const SizedBox(height: 12),
+          _CarteJour(
+            jour: _jourChoisi,
+            peutAjouter: droits.demander,
+            rendezVous: [for (final r in duJour) carte(r)],
+          ),
+          const SizedBox(height: 22),
+          Text(
+            '${_periode.libelle.toUpperCase()} · ${affiches.length}',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: CouleursCnx.texteSecondaire),
+          ),
           if (affiches.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 40),
+              padding: const EdgeInsets.only(top: 24),
               child: AffichageVide(
                 icone: Icons.event_outlined,
                 titre: 'Aucun rendez-vous',
@@ -113,52 +142,133 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
               ),
             )
           else
-            for (final r in affiches) ...[
-              CarteRendezVous(
-                rendezVous: r,
-                surAppui: droits.ouvrirDetail ? () => context.push(Routes.versDetailRendezVous(r.id)) : null,
-              ),
-              const SizedBox(height: 10),
-            ],
+            for (final r in affiches) carte(r),
         ],
       ),
     );
   }
 }
 
-class _Pastilles<T> extends StatelessWidget {
-  const _Pastilles({required this.valeur, required this.options, required this.surChoix});
+// Carte du jour choisi : « Samedi 31 octobre », lien « Ajouter », rendez-vous du jour.
+class _CarteJour extends StatelessWidget {
+  const _CarteJour({required this.jour, required this.peutAjouter, required this.rendezVous});
 
-  final T valeur;
-  final List<({T valeur, String libelle})> options;
-  final ValueChanged<T?> surChoix;
+  final DateTime jour;
+  final bool peutAjouter;
+  final List<Widget> rendezVous;
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+      decoration: BoxDecoration(
+        color: CouleursCnx.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFEDEFF2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final option in options)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                label: Text(option.libelle),
-                selected: option.valeur == valeur,
-                showCheckmark: false,
-                onSelected: (_) => surChoix(option.valeur),
-                labelStyle: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: option.valeur == valeur ? Colors.white : CouleursCnx.texte,
+          SizedBox(
+            height: 44,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(FormatCnx.jourSansAnnee(jour), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
-                selectedColor: CouleursCnx.texte,
-                backgroundColor: CouleursCnx.surface,
-                side: BorderSide(color: option.valeur == valeur ? CouleursCnx.texte : CouleursCnx.bordure),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              ),
+                if (peutAjouter)
+                  TextButton(
+                    onPressed: () => context.push(Routes.prendreRendezVous),
+                    style: TextButton.styleFrom(foregroundColor: CouleursCnx.primaire),
+                    child: const Text('Ajouter', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  ),
+              ],
             ),
+          ),
+          if (rendezVous.isEmpty)
+            const Text('Aucun rendez-vous ce jour-là.', style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire))
+          else
+            ...rendezVous,
         ],
+      ),
+    );
+  }
+}
+
+class _Pastille extends StatelessWidget {
+  const _Pastille({required this.libelle, required this.choisie, required this.surAppui});
+
+  final String libelle;
+  final bool choisie;
+  final VoidCallback surAppui;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Material(
+        color: choisie ? _CouleursPastille.choisie : _CouleursPastille.fond,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: surAppui,
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            alignment: Alignment.center,
+            child: Text(
+              libelle,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: choisie ? Colors.white : CouleursCnx.texte),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+abstract final class _CouleursPastille {
+  static const choisie = Color(0xFF4B5563);
+  static const fond = Color(0xFFE7EAEE);
+}
+
+// Pastille « Tous les statuts » qui ouvre la liste des statuts.
+class _MenuStatut extends StatelessWidget {
+  const _MenuStatut({required this.statut, required this.surChoix});
+
+  final String? statut;
+  final ValueChanged<String?> surChoix;
+
+  static const _statuts = ['pending', 'confirmed', 'cancelled', 'completed'];
+
+  @override
+  Widget build(BuildContext context) {
+    final actif = statut != null;
+    final couleurTexte = actif ? Colors.white : CouleursCnx.texte;
+    return PopupMenuButton<String>(
+      tooltip: 'Filtrer par statut',
+      onSelected: (valeur) => surChoix(valeur.isEmpty ? null : valeur),
+      itemBuilder: (_) => [
+        const PopupMenuItem(value: '', child: Text('Tous les statuts')),
+        for (final s in _statuts) PopupMenuItem(value: s, child: Text(libelleStatutRendezVous(s))),
+      ],
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.only(left: 14, right: 8),
+        decoration: BoxDecoration(
+          color: actif ? _CouleursPastille.choisie : _CouleursPastille.fond,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              actif ? libelleStatutRendezVous(statut!) : 'Tous les statuts',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: couleurTexte),
+            ),
+            Icon(Icons.expand_more_rounded, size: 18, color: couleurTexte),
+          ],
+        ),
       ),
     );
   }

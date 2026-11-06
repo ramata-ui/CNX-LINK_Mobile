@@ -126,20 +126,18 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
                 espace,
                 const Text('Lieu', style: styleLibelle),
                 const SizedBox(height: 6),
-                SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: true, icon: Icon(Icons.videocam_outlined, size: 18), label: Text('Visio CNX-LINK')),
-                    ButtonSegment(value: false, icon: Icon(Icons.place_outlined, size: 18), label: Text('Présentiel')),
-                  ],
-                  selected: {_enLigne},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (choix) => setState(() => _enLigne = choix.first),
-                  style: SegmentedButton.styleFrom(
-                    selectedBackgroundColor: CouleursCnx.primaireClair,
-                    selectedForegroundColor: CouleursCnx.primaire,
-                    backgroundColor: CouleursCnx.surface,
-                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _BasculeLieu(enLigne: _enLigne, surChoix: (enLigne) => setState(() => _enLigne = enLigne)),
                 ),
+                if (_enLigne)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Text(
+                      'Visioconférence CNX-LINK, à rejoindre depuis l’application.',
+                      style: TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
+                    ),
+                  ),
                 if (!_enLigne) ...[
                   const SizedBox(height: 10),
                   ChampTexte(
@@ -187,18 +185,67 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
                   ),
                 ],
                 if (_erreur != null) ...[espace, BandeauErreur(_erreur!)],
-                const SizedBox(height: 24),
-                BoutonPrincipal(
-                  libelle: 'Demander ce rendez-vous',
-                  icone: Icons.send_rounded,
-                  enChargement: _envoiEnCours,
-                  surAppui: _envoyer,
-                ),
               ],
+            ),
+          ),
+          // Bouton d'envoi fixé en bas, comme sur la maquette.
+          Container(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.paddingOf(context).bottom),
+            decoration: const BoxDecoration(
+              color: CouleursCnx.surface,
+              border: Border(top: BorderSide(color: Color(0xFFEEF0F2))),
+            ),
+            child: BoutonPrincipal(
+              libelle: 'Envoyer la demande',
+              enChargement: _envoiEnCours,
+              surAppui: _envoyer,
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+// Bascule « En ligne / Présentiel » en pilule grise, comme sur la maquette.
+class _BasculeLieu extends StatelessWidget {
+  const _BasculeLieu({required this.enLigne, required this.surChoix});
+
+  final bool enLigne;
+  final ValueChanged<bool> surChoix;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget option(String libelle, bool valeur) {
+      final choisie = enLigne == valeur;
+      return GestureDetector(
+        onTap: () => surChoix(valeur),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 110,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: choisie ? CouleursCnx.surface : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
+            boxShadow: choisie ? const [BoxShadow(color: Color(0x14111928), blurRadius: 4, offset: Offset(0, 1))] : null,
+          ),
+          child: Text(
+            libelle,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: choisie ? CouleursCnx.texte : const Color(0xFF4B5563),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: const Color(0xFFEEF0F2), borderRadius: BorderRadius.circular(12)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [option('En ligne', true), option('Présentiel', false)]),
     );
   }
 }

@@ -30,6 +30,14 @@ abstract final class FormatCnx {
   // mar.
   static String jourSemaine(DateTime valeur) => _jourSemaine.format(valeur);
 
+  // « Samedi 31 octobre ».
+  static String jourSansAnnee(DateTime valeur) => _majuscule(DateFormat('EEEE d MMMM', 'fr_FR').format(valeur));
+
+  // « Octobre 2026 ».
+  static String moisAnnee(DateTime valeur) => _majuscule(DateFormat('MMMM yyyy', 'fr_FR').format(valeur));
+
+  static String _majuscule(String texte) => texte.isEmpty ? texte : texte[0].toUpperCase() + texte.substring(1);
+
   // 14:05
   static String heure(DateTime valeur) => '${_deuxChiffres(valeur.hour)}:${_deuxChiffres(valeur.minute)}';
 
