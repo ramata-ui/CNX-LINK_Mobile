@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../noyau/theme/couleurs.dart';
 import 'boutons.dart';
+import 'linky.dart';
 
 // Affichages communs pendant le chargement, en cas d'erreur ou de liste vide.
 
@@ -39,15 +40,18 @@ class AffichageErreur extends StatelessWidget {
 }
 
 class AffichageVide extends StatelessWidget {
-  const AffichageVide({super.key, required this.titre, this.texte, this.icone = Icons.inbox_outlined});
+  const AffichageVide({super.key, required this.titre, this.texte, this.icone = Icons.inbox_outlined, this.linky});
 
   final String titre;
   final String? texte;
   final IconData icone;
 
+  // Linky à la place de l'icône (recherche sans résultat : il réfléchit).
+  final ExpressionLinky? linky;
+
   @override
   Widget build(BuildContext context) {
-    return _Centre(icone: icone, couleurIcone: CouleursCnx.texteSecondaire, titre: titre, texte: texte);
+    return _Centre(icone: icone, couleurIcone: CouleursCnx.texteSecondaire, titre: titre, texte: texte, linky: linky);
   }
 }
 
@@ -70,13 +74,14 @@ class AffichageAsynchrone<T> extends StatelessWidget {
 }
 
 class _Centre extends StatelessWidget {
-  const _Centre({required this.icone, required this.couleurIcone, required this.titre, this.texte, this.action});
+  const _Centre({required this.icone, required this.couleurIcone, required this.titre, this.texte, this.action, this.linky});
 
   final IconData icone;
   final Color couleurIcone;
   final String titre;
   final String? texte;
   final Widget? action;
+  final ExpressionLinky? linky;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +91,7 @@ class _Centre extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icone, size: 44, color: couleurIcone),
+            if (linky != null) ImageLinky(linky!, taille: 96) else Icon(icone, size: 44, color: couleurIcone),
             const SizedBox(height: 12),
             Text(titre, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             if (texte != null) ...[

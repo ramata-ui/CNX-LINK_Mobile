@@ -29,7 +29,6 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
   final _motDePasse = TextEditingController();
   bool _resterConnecte = true;
   bool _enCours = false;
-  String? _erreur;
 
   @override
   void dispose() {
@@ -41,27 +40,24 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
   Future<void> _seConnecter() async {
     if (!_formulaire.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    setState(() {
-      _enCours = true;
-      _erreur = null;
-    });
+    setState(() => _enCours = true);
 
     final resultat = await ref.read(depotAuthentificationProvider).connecter(email: _email.text.trim(), motDePasse: _motDePasse.text);
     if (!mounted) return;
 
     switch (resultat) {
       case Succes(donnee: ConnexionReussie(:final jeton, :final jetonRenouvellement)):
+        afficherMessage(context, 'Connexion réussie');
         await ref
             .read(sessionProvider.notifier)
             .ouvrir(jeton: jeton, jetonRenouvellement: jetonRenouvellement, resterConnecte: _resterConnecte);
       case Succes(donnee: DoubleAuthentificationRequise(:final jetonTemporaire)):
         setState(() => _enCours = false);
         context.push(Routes.doubleAuthentification, extra: (jetonTemporaire: jetonTemporaire, resterConnecte: _resterConnecte));
+      // Comme le site web : l'échec s'affiche en toast, avec Linky « oups ».
       case Echec(:final erreur):
-        setState(() {
-          _enCours = false;
-          _erreur = erreur.message;
-        });
+        setState(() => _enCours = false);
+        afficherMessage(context, erreur.message, erreur: true);
     }
   }
 
@@ -149,8 +145,7 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
             ],
           ),
           const SizedBox(height: 12),
-          if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 12)],
-          BoutonDegrade(libelle: 'Se connecter', enChargement: _enCours, surAppui: _seConnecter),
+            BoutonDegrade(libelle: 'Se connecter', enChargement: _enCours, surAppui: _seConnecter),
           const SizedBox(height: 20),
           const SeparateurOu(),
           const SizedBox(height: 20),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
+import '../../composants/linky.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
@@ -125,13 +126,18 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
                 if (affichees.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 40),
-                    child: AffichageVide(
-                      icone: Icons.support_agent_rounded,
-                      titre: 'Aucune requête',
-                      texte: _recherche.isNotEmpty || _statut != null
-                          ? 'Aucune requête ne correspond à ces filtres.'
-                          : _texteVide(onglet),
-                    ),
+                    // Comme la recherche du site web : Linky réfléchit quand la saisie ne trouve rien.
+                    child: _recherche.trim().isNotEmpty
+                        ? AffichageVide(
+                            linky: ExpressionLinky.reflechit,
+                            titre: 'Aucun résultat',
+                            texte: 'Aucune correspondance pour « ${_recherche.trim()} ».',
+                          )
+                        : AffichageVide(
+                            icone: Icons.support_agent_rounded,
+                            titre: 'Aucune requête',
+                            texte: _statut != null ? 'Aucune requête ne correspond à ces filtres.' : _texteVide(onglet),
+                          ),
                   )
                 else if (messagerie)
                   ListeConversations(

@@ -79,6 +79,9 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/linky/
+    - assets/images/linky/novembre-bleu/
+    - assets/images/linky/noel/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

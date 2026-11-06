@@ -30,7 +30,6 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
   final _code = TextEditingController();
   bool _codeRecuperation = false;
   bool _enCours = false;
-  String? _erreur;
 
   @override
   void dispose() {
@@ -41,10 +40,7 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
   Future<void> _valider() async {
     if (!_formulaire.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    setState(() {
-      _enCours = true;
-      _erreur = null;
-    });
+    setState(() => _enCours = true);
 
     final saisie = _code.text.trim();
     final resultat = await ref.read(depotAuthentificationProvider).validerDoubleAuthentification(
@@ -56,28 +52,25 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
 
     switch (resultat) {
       case Succes(donnee: ConnexionReussie(:final jeton, :final jetonRenouvellement)):
+        afficherMessage(context, 'Connexion réussie');
         await ref.read(sessionProvider.notifier).ouvrir(
               jeton: jeton,
               jetonRenouvellement: jetonRenouvellement,
               resterConnecte: widget.resterConnecte,
             );
       case Succes():
-        setState(() {
-          _enCours = false;
-          _erreur = 'Réponse inattendue du serveur. Reconnectez-vous.';
-        });
+        setState(() => _enCours = false);
+        afficherMessage(context, 'Réponse inattendue du serveur. Reconnectez-vous.', erreur: true);
+      // Comme le site web : l'échec s'affiche en toast, avec Linky « oups ».
       case Echec(:final erreur):
-        setState(() {
-          _enCours = false;
-          _erreur = erreur.message;
-        });
+        setState(() => _enCours = false);
+        afficherMessage(context, erreur.message, erreur: true);
     }
   }
 
   void _changerMode() {
     setState(() {
       _codeRecuperation = !_codeRecuperation;
-      _erreur = null;
       _code.clear();
     });
   }
@@ -111,7 +104,6 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
               : _ChampCode(controleur: _code, surValidation: _valider),
         ),
         const SizedBox(height: 16),
-        if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 12)],
         BoutonPrincipal(libelle: 'Valider', enChargement: _enCours, surAppui: _valider),
         const SizedBox(height: 4),
         TextButton(

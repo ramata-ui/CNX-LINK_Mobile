@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../composants/boutons.dart';
 import '../../composants/champ_texte.dart';
 import '../../composants/etats_affichage.dart';
+import '../../composants/linky.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/format/format_cnx.dart';
@@ -134,6 +135,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
   Future<void> _enregistrer() async {
     if (!_formulaire.currentState!.validate()) return;
     final u = widget.utilisateur;
+    final avant = ref.read(utilisateurConnecteProvider).value?.completionProfil;
     setState(() {
       _enCours = true;
       _erreurs = const {};
@@ -155,6 +157,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
           _photo = null;
         });
         afficherMessage(context, 'Profil mis à jour avec succès.');
+        // Comme le site web : Linky fête le passage à 100 %, jamais un profil déjà complet.
+        final apres = ref.read(utilisateurConnecteProvider).value?.completionProfil ?? 0;
+        if (avant != null && avant < 100 && apres >= 100) await afficherProfilComplet(context);
       case Echec(erreur: ValidationException(:final erreursChamps, :final message)):
         setState(() {
           _enCours = false;
@@ -309,3 +314,39 @@ class _Photo extends StatelessWidget {
     );
   }
 }
+
+// Félicitations quand le profil atteint 100 % : Linky saute de joie.
+Future<void> afficherProfilComplet(BuildContext context) => showDialog<void>(
+      context: context,
+      builder: (contexte) => Dialog(
+        backgroundColor: Colors.white,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const ImageLinky(ExpressionLinky.celebre, taille: 180, description: 'Linky saute de joie'),
+                const SizedBox(height: 6),
+                const Text(
+                  'Bravo, votre profil est complet !',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF111928)),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Vos informations sont à jour : vos interlocuteurs CNX LINK savent désormais qui vous êtes.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF6B7280)),
+                ),
+                const SizedBox(height: 18),
+                BoutonPrincipal(libelle: 'Continuer', surAppui: () => Navigator.of(contexte).pop()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
