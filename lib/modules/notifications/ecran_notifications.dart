@@ -45,23 +45,35 @@ class _EcranNotificationsState extends ConsumerState<EcranNotifications> {
     _recharger();
   }
 
+  // Repart de la page 1. Un chargement encore en cours est abandonné : sa réponse
+  // sera ignorée (numéro de série) et ne bloque plus le nouveau.
+  // Vers « Non lu », les non lues déjà chargées restent affichées pendant la demande.
   Future<void> _recharger() async {
     _serie++;
     setState(() {
-      _notifications.clear();
+      if (_nonLuesSeulement) {
+        _notifications.removeWhere((n) => n.estLue);
+      } else {
+        _notifications.clear();
+      }
       _page = 0;
       _fin = false;
       _erreur = null;
+      _chargement = false;
     });
     await _chargerSuite();
   }
 
   Future<void> _chargerSuite() async {
     if (_chargement || _fin) return;
-    final utilisateur = await ref.read(utilisateurConnecteProvider.future);
-    if (utilisateur == null || !mounted) return;
     final serie = _serie;
     setState(() => _chargement = true);
+    final utilisateur = await ref.read(utilisateurConnecteProvider.future);
+    if (!mounted || serie != _serie) return;
+    if (utilisateur == null) {
+      setState(() => _chargement = false);
+      return;
+    }
     final resultat = await ref.read(depotNotificationsProvider).page(
           utilisateur.id,
           numero: _page + 1,
