@@ -18,7 +18,9 @@ class EcranDemarrage extends ConsumerStatefulWidget {
 }
 
 class _EcranDemarrageState extends ConsumerState<EcranDemarrage> with SingleTickerProviderStateMixin {
-  late final AnimationController _rotation = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat();
+  // Un tour complet (360°) par seconde, qui accélère puis ralentit.
+  late final AnimationController _rotation = AnimationController(vsync: this, duration: dureeMinimaleDemarrage)..repeat();
+  late final Animation<double> _tour = CurvedAnimation(parent: _rotation, curve: Curves.easeInOutCubic);
 
   @override
   void initState() {
@@ -47,7 +49,7 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> with SingleTick
       backgroundColor: Colors.white,
       body: Center(
         child: RotationTransition(
-          turns: _rotation,
+          turns: _tour,
           child: Image.asset('assets/images/logo_icone.png', width: 120, height: 120, semanticLabel: 'CNX Link'),
         ),
       ),

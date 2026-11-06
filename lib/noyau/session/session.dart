@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../fournisseurs_noyau.dart';
 
+// Temps minimal d'affichage de l'écran de démarrage : un tour complet du logo.
+const dureeMinimaleDemarrage = Duration(seconds: 1);
+
 enum EtatSession {
   // Lecture du stockage en cours au lancement, ou déconnexion en cours.
   inconnue,
@@ -20,9 +23,10 @@ class SessionNotifier extends Notifier<EtatSession> {
   }
 
   // Une session gardée sans « Rester connecté » coché est effacée au lancement suivant.
+  // L'écran de démarrage reste au moins le temps d'un tour complet du logo.
   Future<void> _verifierJetonEnregistre() async {
     final stockage = ref.read(stockageSecuriseProvider);
-    final jeton = await stockage.lireJeton();
+    final (jeton, _) = await (stockage.lireJeton(), Future<void>.delayed(dureeMinimaleDemarrage)).wait;
     if (jeton != null && !await ref.read(preferencesLocalesProvider).resterConnecte()) {
       await stockage.effacerSession();
       state = EtatSession.deconnectee;
@@ -52,7 +56,7 @@ class SessionNotifier extends Notifier<EtatSession> {
     state = EtatSession.inconnue;
     await Future.wait([
       _prevenirServeur(),
-      Future<void>.delayed(const Duration(seconds: 1)),
+      Future<void>.delayed(dureeMinimaleDemarrage),
     ]);
     await fermer();
   }
