@@ -10,6 +10,7 @@ import '../../modules/authentification/ecran_double_authentification.dart';
 import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
 import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
+import '../../modules/pages_legales/ecran_page_legale.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
 import '../../modules/pipeline/ecran_pipeline.dart';
 import '../../modules/rendez_vous/ecran_detail_rendez_vous.dart';
@@ -48,14 +49,15 @@ final routeurProvider = Provider<GoRouter>((ref) {
         redirect: (_, etat) => etat.extra is ({String jetonTemporaire, bool resterConnecte}) ? null : Routes.connexion,
         builder: (_, etat) {
           final donnees = etat.extra! as ({String jetonTemporaire, bool resterConnecte});
-          return EcranDoubleAuthentification(
-            jetonTemporaire: donnees.jetonTemporaire,
-            resterConnecte: donnees.resterConnecte,
-          );
+          return EcranDoubleAuthentification(jetonTemporaire: donnees.jetonTemporaire, resterConnecte: donnees.resterConnecte);
         },
       ),
       GoRoute(path: Routes.motDePasseOublie, builder: (_, _) => const EcranMotDePasseOublie()),
       GoRoute(path: Routes.demandeAcces, builder: (_, _) => const EcranDemandeAcces()),
+      GoRoute(
+        path: Routes.pageLegale,
+        builder: (_, etat) => EcranPageLegale(slug: etat.pathParameters['slug'] ?? ''),
+      ),
 
       ShellRoute(
         builder: (context, etat, enfant) => CoquillePrincipale(cheminActuel: etat.matchedLocation, enfant: enfant),
@@ -64,8 +66,14 @@ final routeurProvider = Provider<GoRouter>((ref) {
             path: Routes.tableauDeBord,
             pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()),
           ),
-          GoRoute(path: Routes.pipeline, pageBuilder: (_, _) => const NoTransitionPage(child: EcranPipeline())),
-          GoRoute(path: Routes.rendezVous, pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous())),
+          GoRoute(
+            path: Routes.pipeline,
+            pageBuilder: (_, _) => const NoTransitionPage(child: EcranPipeline()),
+          ),
+          GoRoute(
+            path: Routes.rendezVous,
+            pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous()),
+          ),
           _onglet(Routes.documents, 'Documents'),
           _onglet(Routes.profil, 'Profil'),
         ],
@@ -120,10 +128,14 @@ final routeurProvider = Provider<GoRouter>((ref) {
 
 String? _rediriger(EtatSession session, String chemin) {
   final publique = Routes.publiques.contains(chemin);
+  final legale = chemin.startsWith(Routes.prefixeLegal);
 
   switch (session) {
     case EtatSession.inconnue:
       return chemin == Routes.demarrage ? null : Routes.demarrage;
+    // Pages légales : ouvertes depuis la connexion comme depuis l'application.
+    case _ when legale:
+      return null;
     case EtatSession.deconnectee:
       return publique ? null : Routes.connexion;
     case EtatSession.connectee:
@@ -133,11 +145,11 @@ String? _rediriger(EtatSession session, String chemin) {
 
 // Onglet de la barre du bas : sans animation de transition, comme une barre native.
 GoRoute _onglet(String chemin, String titre) => GoRoute(
-      path: chemin,
-      pageBuilder: (_, _) => NoTransitionPage(child: PageEnConstruction(titre: titre)),
-    );
+  path: chemin,
+  pageBuilder: (_, _) => NoTransitionPage(child: PageEnConstruction(titre: titre)),
+);
 
 GoRoute _page(String chemin, String titre) => GoRoute(
-      path: chemin,
-      builder: (_, _) => PageEnConstruction(titre: titre, avecRetour: true),
-    );
+  path: chemin,
+  builder: (_, _) => PageEnConstruction(titre: titre, avecRetour: true),
+);

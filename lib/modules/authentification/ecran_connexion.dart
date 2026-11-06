@@ -46,25 +46,17 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
       _erreur = null;
     });
 
-    final resultat = await ref.read(depotAuthentificationProvider).connecter(
-          email: _email.text.trim(),
-          motDePasse: _motDePasse.text,
-        );
+    final resultat = await ref.read(depotAuthentificationProvider).connecter(email: _email.text.trim(), motDePasse: _motDePasse.text);
     if (!mounted) return;
 
     switch (resultat) {
       case Succes(donnee: ConnexionReussie(:final jeton, :final jetonRenouvellement)):
-        await ref.read(sessionProvider.notifier).ouvrir(
-              jeton: jeton,
-              jetonRenouvellement: jetonRenouvellement,
-              resterConnecte: _resterConnecte,
-            );
+        await ref
+            .read(sessionProvider.notifier)
+            .ouvrir(jeton: jeton, jetonRenouvellement: jetonRenouvellement, resterConnecte: _resterConnecte);
       case Succes(donnee: DoubleAuthentificationRequise(:final jetonTemporaire)):
         setState(() => _enCours = false);
-        context.push(
-          Routes.doubleAuthentification,
-          extra: (jetonTemporaire: jetonTemporaire, resterConnecte: _resterConnecte),
-        );
+        context.push(Routes.doubleAuthentification, extra: (jetonTemporaire: jetonTemporaire, resterConnecte: _resterConnecte));
       case Echec(:final erreur):
         setState(() {
           _enCours = false;
@@ -76,6 +68,16 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
   @override
   Widget build(BuildContext context) {
     return EcranAcces(
+      sousCarte: const Column(
+        children: [
+          TexteSousCarte(
+            'CNX LINK est le One Stop Link intelligent de CNX 4.0 : clients, fournisseurs et partenaires réunis '
+            'dans un environnement unifié, sécurisé et personnalisé.',
+          ),
+          SizedBox(height: 10),
+          TexteSousCarte("Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK."),
+        ],
+      ),
       carte: CarteAcces(
         enfants: [
           const EnteteCarteAcces(titre: 'Bienvenue !', texte: 'Accès réservé aux membres du réseau CNX 4.0.'),
@@ -154,13 +156,6 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
           const SizedBox(height: 20),
           BoutonContour(libelle: "Demande d'accès", surAppui: () => context.push(Routes.demandeAcces)),
           const SizedBox(height: 20),
-          const TexteDiscretAcces(
-            'CNX LINK est le One Stop Link intelligent de CNX 4.0 : clients, fournisseurs et partenaires réunis '
-            'dans un environnement unifié, sécurisé et personnalisé.',
-          ),
-          const Divider(height: 28, color: CouleursAcces.trait),
-          const TexteDiscretAcces("Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK."),
-          const SizedBox(height: 18),
           const MentionLegale(),
         ],
       ),

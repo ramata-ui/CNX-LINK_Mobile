@@ -8,6 +8,12 @@ abstract final class Routes {
   static const motDePasseOublie = '/mot-de-passe-oublie';
   static const demandeAcces = '/demande-acces';
 
+  // Pages légales (Termes et services, Politique de confidentialité), lisibles connecté ou non.
+  static const pageLegale = '/legal/:slug';
+  static const prefixeLegal = '/legal/';
+
+  static String versPageLegale(String slug) => '$prefixeLegal$slug';
+
   // Onglets de la barre du bas
   static const tableauDeBord = '/tableau-de-bord';
   static const pipeline = '/pipeline';
@@ -42,27 +48,16 @@ abstract final class Routes {
   // ?projet= : demande rattachée à un projet, depuis l'onglet Rendez-vous de sa fiche ;
   // ?referent= : créneaux du référent du projet en priorité.
   static String versPrendreRendezVous({Object? idProjet, Object? idReferent}) => Uri(
-        path: prendreRendezVous,
-        queryParameters: {
-          if (idProjet != null) 'projet': '$idProjet',
-          if (idReferent != null) 'referent': '$idReferent',
-        },
-      ).toString().replaceFirst(RegExp(r'\?$'), '');
+    path: prendreRendezVous,
+    queryParameters: {if (idProjet != null) 'projet': '$idProjet', if (idReferent != null) 'referent': '$idReferent'},
+  ).toString().replaceFirst(RegExp(r'\?$'), '');
 
   static String versConversation(Object id) => '/requetes/$id';
 
   static String versMessagerieRequete(Object id) => '/requetes/$id/messages';
 
-  static String versNouvelleRequete({Object? idProjet}) =>
-      idProjet == null ? nouvelleRequete : '$nouvelleRequete?projet=$idProjet';
+  static String versNouvelleRequete({Object? idProjet}) => idProjet == null ? nouvelleRequete : '$nouvelleRequete?projet=$idProjet';
 
   // Pages accessibles sans être connecté.
-  static const publiques = {
-    demarrage,
-    presentation,
-    connexion,
-    doubleAuthentification,
-    motDePasseOublie,
-    demandeAcces,
-  };
+  static const publiques = {demarrage, presentation, connexion, doubleAuthentification, motDePasseOublie, demandeAcces};
 }

@@ -95,6 +95,7 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
     final types = ref.watch(_typesOrganisationProvider).value ?? const <TypeOrganisation>[];
 
     return EcranAcces(
+      sousCarte: const TexteSousCarte("Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK."),
       surRetour: () => context.canPop() ? context.pop() : context.go(Routes.connexion),
       carte: CarteAcces(
         enfants: [
@@ -108,23 +109,31 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ..._champ(
-                  ChampAcces(
-                    libelle: 'Prénom *',
-                    controleur: _prenom,
-                    actionClavier: TextInputAction.next,
-                    erreur: _erreursChamps['first_name'],
-                    validation: (v) => exigerTexte(v, 'Le prénom'),
-                  ),
-                ),
-                ..._champ(
-                  ChampAcces(
-                    libelle: 'Nom *',
-                    controleur: _nom,
-                    actionClavier: TextInputAction.next,
-                    erreur: _erreursChamps['last_name'],
-                    validation: (v) => exigerTexte(v, 'Le nom'),
-                  ),
+                // Prénom et nom côte à côte pour raccourcir le formulaire.
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: ChampAcces(
+                        libelle: 'Prénom *',
+                        controleur: _prenom,
+                        actionClavier: TextInputAction.next,
+                        erreur: _erreursChamps['first_name'],
+                        validation: (v) => exigerTexte(v, 'Le prénom'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ChampAcces(
+                        libelle: 'Nom *',
+                        controleur: _nom,
+                        actionClavier: TextInputAction.next,
+                        erreur: _erreursChamps['last_name'],
+                        validation: (v) => exigerTexte(v, 'Le nom'),
+                      ),
+                    ),
+                  ],
                 ),
                 ..._champ(
                   ChampAcces(
@@ -179,12 +188,7 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
                   ),
                 ),
                 ..._champ(
-                  ChampAcces(
-                    libelle: 'Pays',
-                    controleur: _pays,
-                    actionClavier: TextInputAction.done,
-                    erreur: _erreursChamps['country'],
-                  ),
+                  ChampAcces(libelle: 'Pays', controleur: _pays, actionClavier: TextInputAction.done, erreur: _erreursChamps['country']),
                 ),
               ],
             ),
@@ -192,9 +196,7 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
           const SizedBox(height: 22),
           if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 12)],
           BoutonDegrade(libelle: 'Envoyer la demande', enChargement: _enCours, surAppui: _envoyer),
-          const SizedBox(height: 18),
-          const TexteDiscretAcces("Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK."),
-          const SizedBox(height: 14),
+          const SizedBox(height: 20),
           const MentionLegale(),
         ],
       ),

@@ -1,4 +1,9 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../noyau/navigation/routes.dart';
+import '../pages_legales/depot_pages_legales.dart';
 
 // Style des écrans d'accès (connexion, mot de passe oublié, demande d'accès),
 // comme la page de connexion du site web : fond nuit avec sa grille discrète et
@@ -15,7 +20,8 @@ abstract final class CouleursAcces {
   static const texteGris = Color(0xFF6B7280);
   static const texteDoux = Color(0xFF8D97A5);
   static const texteTresDoux = Color(0xFFB4B4B4);
-  static const bordureChamp = Color(0xFFE2E5E9);
+  static const bordureChamp = Color(0xFFE5E7EB);
+  static const fondChamp = Color(0xFFF7F8FA);
   static const bordureBouton = Color(0xFFD8DCE1);
   static const trait = Color(0xFFE8EAED);
   static const erreur = Color(0xFFB42318);
@@ -23,9 +29,12 @@ abstract final class CouleursAcces {
 
 // Page d'accès : fond nuit, contenu centré et défilant, bouton retour facultatif.
 class EcranAcces extends StatelessWidget {
-  const EcranAcces({super.key, required this.carte, this.surRetour});
+  const EcranAcces({super.key, required this.carte, this.surRetour, this.sousCarte});
 
   final Widget carte;
+
+  // Texte clair affiché sous la carte, sur le fond nuit.
+  final Widget? sousCarte;
   final VoidCallback? surRetour;
 
   @override
@@ -48,6 +57,7 @@ class EcranAcces extends StatelessWidget {
                     children: [
                       if (surRetour != null) ...[_BoutonRetour(surAppui: surRetour!), const SizedBox(height: 16)],
                       carte,
+                      if (sousCarte != null) ...[const SizedBox(height: 22), sousCarte!],
                     ],
                   ),
                 ),
@@ -69,10 +79,10 @@ class CarteAcces extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+      padding: const EdgeInsets.fromLTRB(22, 28, 22, 22),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 60, offset: Offset(0, 24))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: enfants),
@@ -92,20 +102,20 @@ class EnteteCarteAcces extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: Image.asset('assets/images/logo_horizontal.png', height: 48)),
+        Center(child: Image.asset('assets/images/logo_horizontal.png', height: 40)),
         if (titre != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 18),
           Text(
             titre!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: CouleursAcces.texte, fontSize: 22, fontWeight: FontWeight.w800),
+            style: const TextStyle(color: CouleursAcces.texte, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
           ),
         ],
         const SizedBox(height: 6),
         Text(
           texte,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: CouleursAcces.texteGris, fontSize: 14.5, height: 1.4),
+          style: const TextStyle(color: CouleursAcces.texteGris, fontSize: 14, height: 1.45),
         ),
       ],
     );
@@ -180,9 +190,9 @@ class _BoutonRetour extends StatelessWidget {
 }
 
 OutlineInputBorder _bordure(Color couleur, [double epaisseur = 1.5]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide(color: couleur, width: epaisseur),
-    );
+  borderRadius: BorderRadius.circular(12),
+  borderSide: BorderSide(color: couleur, width: epaisseur),
+);
 
 // Décoration à libellé flottant : vert au focus, rouge en erreur, comme sur le site web.
 InputDecoration decorationAcces({required String libelle, String? indication, IconData? icone, Widget? suffixe, String? erreur}) {
@@ -190,30 +200,32 @@ InputDecoration decorationAcces({required String libelle, String? indication, Ic
     labelText: libelle,
     hintText: indication,
     floatingLabelBehavior: FloatingLabelBehavior.auto,
-    labelStyle: const TextStyle(color: CouleursAcces.texteGris, fontSize: 15),
+    labelStyle: const TextStyle(color: CouleursAcces.texteDoux, fontSize: 14.5),
     floatingLabelStyle: WidgetStateTextStyle.resolveWith((etats) {
       final couleur = etats.contains(WidgetState.error)
           ? CouleursAcces.erreur
           : etats.contains(WidgetState.focused)
-              ? CouleursAcces.vert
-              : CouleursAcces.libelle;
-      return TextStyle(color: couleur, fontSize: 15, fontWeight: FontWeight.w600);
+          ? CouleursAcces.vert
+          : CouleursAcces.libelle;
+      return TextStyle(color: couleur, fontSize: 14, fontWeight: FontWeight.w600);
     }),
-    hintStyle: const TextStyle(color: CouleursAcces.texteTresDoux, fontSize: 15),
+    hintStyle: const TextStyle(color: CouleursAcces.texteTresDoux, fontSize: 14.5),
     filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
-    prefixIcon: icone == null ? null : Icon(icone, size: 20),
+    // Gris très clair au repos, blanc pendant la saisie : le champ actif ressort.
+    fillColor: WidgetStateColor.resolveWith((etats) => etats.contains(WidgetState.focused) ? Colors.white : CouleursAcces.fondChamp),
+    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+    prefixIcon: icone == null ? null : Padding(padding: const EdgeInsets.only(left: 4), child: Icon(icone, size: 20)),
     prefixIconColor: WidgetStateColor.resolveWith(
       (etats) => etats.contains(WidgetState.focused) ? CouleursAcces.vert : CouleursAcces.texteDoux,
     ),
     suffixIcon: suffixe,
     errorText: erreur,
     errorMaxLines: 3,
-    enabledBorder: _bordure(CouleursAcces.bordureChamp),
-    focusedBorder: _bordure(CouleursAcces.vert, 2),
-    errorBorder: _bordure(CouleursAcces.erreur),
-    focusedErrorBorder: _bordure(CouleursAcces.erreur, 2),
+    enabledBorder: _bordure(CouleursAcces.bordureChamp, 1),
+    focusedBorder: _bordure(CouleursAcces.vert, 1.6),
+    errorBorder: _bordure(CouleursAcces.erreur, 1),
+    focusedErrorBorder: _bordure(CouleursAcces.erreur, 1.6),
     errorStyle: const TextStyle(color: CouleursAcces.erreur, fontSize: 12),
   );
 }
@@ -277,11 +289,7 @@ class _ChampAccesState extends State<ChampAcces> {
             ? IconButton(
                 tooltip: _masque ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
                 onPressed: () => setState(() => _masque = !_masque),
-                icon: Icon(
-                  _masque ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                  size: 20,
-                  color: CouleursAcces.texteDoux,
-                ),
+                icon: Icon(_masque ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20, color: CouleursAcces.texteDoux),
               )
             : null,
       ),
@@ -303,21 +311,24 @@ class BoutonDegrade extends StatelessWidget {
       opacity: enChargement ? 0.7 : 1,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           gradient: const LinearGradient(colors: [CouleursAcces.vertFonce, CouleursAcces.vert, CouleursAcces.vertClair]),
           boxShadow: const [BoxShadow(color: Color(0x40099955), blurRadius: 16, offset: Offset(0, 6))],
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             onTap: enChargement ? null : surAppui,
             child: SizedBox(
               height: 52,
               child: Center(
                 child: enChargement
                     ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                    : Text(libelle, style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                    : Text(
+                        libelle,
+                        style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700),
+                      ),
               ),
             ),
           ),
@@ -343,7 +354,7 @@ class BoutonContour extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: CouleursAcces.texte,
           side: const BorderSide(color: CouleursAcces.bordureBouton, width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         child: Text(libelle),
@@ -386,16 +397,65 @@ class TexteDiscretAcces extends StatelessWidget {
   }
 }
 
-// Mention légale en bas de la carte, comme sous la carte de connexion du site web.
-class MentionLegale extends StatelessWidget {
-  const MentionLegale({super.key});
+// Texte d'information affiché sous la carte, sur le fond nuit.
+class TexteSousCarte extends StatelessWidget {
+  const TexteSousCarte(this.texte, {super.key});
+
+  final String texte;
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
-      'En continuant, vous acceptez nos Termes et services et notre Politique de confidentialité.',
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Text(
+        texte,
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: Color(0xFF9AA3B2), fontSize: 12.5, height: 1.55),
+      ),
+    );
+  }
+}
+
+// Mention légale en bas de la carte, comme sur le site web : les deux liens
+// ouvrent les pages légales publiques (GET /legal-pages/{slug}).
+class MentionLegale extends StatefulWidget {
+  const MentionLegale({super.key});
+
+  @override
+  State<MentionLegale> createState() => _MentionLegaleState();
+}
+
+class _MentionLegaleState extends State<MentionLegale> {
+  late final _termes = TapGestureRecognizer()..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.termes));
+  late final _confidentialite = TapGestureRecognizer()..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.confidentialite));
+
+  @override
+  void dispose() {
+    _termes.dispose();
+    _confidentialite.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const lien = TextStyle(
+      color: CouleursAcces.vert,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.underline,
+      decorationColor: CouleursAcces.vert,
+    );
+    return Text.rich(
+      TextSpan(
+        style: const TextStyle(color: CouleursAcces.texteDoux, fontSize: 12, height: 1.5),
+        children: [
+          const TextSpan(text: 'En continuant, vous acceptez nos '),
+          TextSpan(text: 'Termes et services', style: lien, recognizer: _termes),
+          const TextSpan(text: ' et notre '),
+          TextSpan(text: 'Politique de confidentialité', style: lien, recognizer: _confidentialite),
+          const TextSpan(text: '.'),
+        ],
+      ),
       textAlign: TextAlign.center,
-      style: TextStyle(color: CouleursAcces.texteTresDoux, fontSize: 11.5, height: 1.45),
     );
   }
 }
