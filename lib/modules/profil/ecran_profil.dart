@@ -12,6 +12,7 @@ import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
 import '../pipeline/depot_pipeline.dart';
+import '../pipeline/regles_pipeline.dart';
 import '../support/depot_support.dart';
 import '../support/regles_support.dart';
 import 'modeles_profil.dart';
@@ -152,9 +153,10 @@ class _Chiffres extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final u = utilisateur;
-    // Comme le site web, compté ici : requêtes créées par le compte, affaires qu'il voit.
+    // Compté ici, l'API n'a pas de total : requêtes créées par le compte, affaires à l'étape Projet.
     final requetes = u.peut('client.support') ? ref.watch(requetesProvider).value?.where((r) => estDeMoi(r, u)).length : null;
-    final projets = u.peut('client.pipeline') ? ref.watch(affairesProvider).value?.length : null;
+    // Seulement l'étape Projet : opportunités et offres ne sont pas des projets.
+    final projets = u.peut('client.pipeline') ? ref.watch(affairesProvider).value?.where((a) => etapeDe(a) == EtapePipeline.projet).length : null;
     final depuis = u.creeLe == null ? '—' : '${u.creeLe!.month.toString().padLeft(2, '0')}/${u.creeLe!.year}';
 
     return Row(
