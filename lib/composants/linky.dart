@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 // Linky, la mascotte de CNX LINK, reprise du site web
 // (fonctionnalites/assistant/utilitaires/avatars-linky.ts) : les mêmes animations, converties en GIF (Flutter ne les jouait pas en WebP).
@@ -35,7 +39,10 @@ String cheminLinky(ExpressionLinky expression, {DateTime? maintenant}) {
   return 'assets/images/linky/${evenement == null ? '' : '$evenement/'}${expression.fichier}';
 }
 
-class ImageLinky extends StatelessWidget {
+// Linky animé. Les images sont lues et enchaînées ici, image par image, avec leur
+// propre minuterie : Image.asset laisse l'animation figée sur certains téléphones
+// (économie d'énergie qui coupe les animations, constaté sur un TECNO).
+class ImageLinky extends StatefulWidget {
   const ImageLinky(this.expression, {super.key, this.taille = 40, this.description});
 
   final ExpressionLinky expression;
@@ -43,12 +50,79 @@ class ImageLinky extends StatelessWidget {
   final String? description;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-        cheminLinky(expression),
-        width: taille,
-        height: taille,
-        gaplessPlayback: true,
-        semanticLabel: description,
-        excludeFromSemantics: description == null,
-      );
+  State<ImageLinky> createState() => _ImageLinkyState();
+}
+
+class _ImageLinkyState extends State<ImageLinky> {
+  ui.Codec? _codec;
+  ui.Image? _image;
+  Timer? _minuterie;
+  int _serie = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _charger();
+  }
+
+  @override
+  void didUpdateWidget(ImageLinky ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.expression != widget.expression) _charger();
+  }
+
+  Future<void> _charger() async {
+    final serie = ++_serie;
+    _arreter();
+    try {
+      final donnees = await rootBundle.load(cheminLinky(widget.expression));
+      final codec = await ui.instantiateImageCodec(donnees.buffer.asUint8List());
+      if (!mounted || serie != _serie) {
+        codec.dispose();
+        return;
+      }
+      _codec = codec;
+      await _suivante(serie);
+    } catch (_) {
+      // Image introuvable ou illisible : rien à afficher, l'écran reste utilisable.
+    }
+  }
+
+  Future<void> _suivante(int serie) async {
+    final codec = _codec;
+    if (codec == null) return;
+    final trame = await codec.getNextFrame();
+    if (!mounted || serie != _serie) {
+      trame.image.dispose();
+      return;
+    }
+    final ancienne = _image;
+    setState(() => _image = trame.image);
+    ancienne?.dispose();
+    if (codec.frameCount > 1) {
+      final duree = trame.duration == Duration.zero ? const Duration(milliseconds: 100) : trame.duration;
+      _minuterie = Timer(duree, () => _suivante(serie));
+    }
+  }
+
+  void _arreter() {
+    _minuterie?.cancel();
+    _minuterie = null;
+    _codec?.dispose();
+    _codec = null;
+  }
+
+  @override
+  void dispose() {
+    _serie++;
+    _arreter();
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = RawImage(image: _image, width: widget.taille, height: widget.taille, fit: BoxFit.contain);
+    return widget.description == null ? ExcludeSemantics(child: image) : Semantics(label: widget.description, image: true, child: image);
+  }
 }
