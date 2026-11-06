@@ -14,6 +14,7 @@ class Utilisateur {
     this.pays,
     this.roleEntreprise,
     this.entreprise,
+    this.logoEntreprise,
     this.roles = const [],
     this.permissions = const [],
     this.roleEntrepriseFourni = false,
@@ -39,6 +40,9 @@ class Utilisateur {
   // Rôle dans son entreprise (Manager, Collaborateur…), quand l'API le fournit.
   final String? roleEntreprise;
   final String? entreprise;
+
+  // Logo de l'entreprise (chemin de stockage ou adresse complète), quand l'API le fournit.
+  final String? logoEntreprise;
   final List<String> roles;
 
   // Droits utilisés pour afficher ou masquer des blocs (client.support, client.pipeline…).
@@ -75,10 +79,12 @@ class Utilisateur {
       pays: _texteOuNul(json['country']),
       roleEntreprise: roleEntreprise is Map ? roleEntreprise['name'] as String? : null,
       entreprise: entreprise is Map ? entreprise['name'] as String? : null,
+      logoEntreprise: entreprise is Map ? _texteOuNul(entreprise['logo_url'] ?? entreprise['logo_path']) : null,
       roles: _listeTextes(json['roles']),
       permissions: _listeTextes(json['permissions']),
       roleEntrepriseFourni: json.containsKey('enterprise_role'),
-      idEntreprise: (roleEntreprise is Map ? roleEntreprise['enterprise_id'] : null) as int? ??
+      idEntreprise:
+          (roleEntreprise is Map ? roleEntreprise['enterprise_id'] : null) as int? ??
           (entreprise is Map ? entreprise['id'] : null) as int? ??
           json['enterprise_id'] as int?,
       completionProfil: (json['profile_completion_percentage'] as num?)?.round(),

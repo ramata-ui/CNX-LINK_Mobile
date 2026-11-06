@@ -5,6 +5,7 @@ import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
+import '../../noyau/configuration/environnement.dart';
 import '../../noyau/fichiers/gestion_fichiers.dart';
 import '../../noyau/format/format_cnx.dart';
 import '../../noyau/session/utilisateur.dart';
@@ -113,11 +114,11 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
     final niveau = _chemin.lastOrNull;
     return Column(
       children: [
-        _FilAriane(
-          racine: utilisateur.entreprise?.trim().isNotEmpty ?? false ? utilisateur.entreprise!.trim() : 'Mes documents',
-          chemin: [for (final n in _chemin) n.libelle],
-          surEtape: _revenirA,
-        ),
+        // L'entreprise est mise en avant à la racine ; plus bas, le fil d'Ariane part d'elle.
+        if (niveau == null)
+          _BandeauEntreprise(utilisateur: utilisateur)
+        else
+          _FilAriane(racine: _nomEntreprise(utilisateur), chemin: [for (final n in _chemin) n.libelle], surEtape: _revenirA),
         Expanded(
           child: switch (niveau) {
             null => _VueRacine(droits: droits, surZone: (e) => _ouvrirNiveau(_Zone(e)), surAutres: () => _ouvrirNiveau(const _Autres())),
@@ -147,6 +148,11 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
       ],
     );
   }
+}
+
+String _nomEntreprise(Utilisateur utilisateur) {
+  final nom = utilisateur.entreprise?.trim() ?? '';
+  return nom.isEmpty ? 'Mes documents' : nom;
 }
 
 // ----- Niveaux -----
@@ -490,6 +496,120 @@ final _groupesElementProvider = FutureProvider.autoDispose.family<List<GroupeCat
 
 // ----- Composants -----
 
+// Bandeau de l'entreprise en haut de l'onglet : logo (ou initiales), nom et
+// « Espace documentaire », pour qu'on sache tout de suite à qui sont ces documents.
+class _BandeauEntreprise extends StatelessWidget {
+  const _BandeauEntreprise({required this.utilisateur});
+
+  final Utilisateur utilisateur;
+
+  static const _palette = [
+    Color(0xFF077A44),
+    Color(0xFF3B4BB8),
+    Color(0xFFB4531F),
+    Color(0xFF7C3AED),
+    Color(0xFF0891B2),
+    Color(0xFFB53434),
+    Color(0xFF354155),
+    Color(0xFFA16207),
+  ];
+
+  // Initiales comme sur le site web : « DEV SEEG » → « DS ».
+  static String _initiales(String libelle) {
+    final mots = libelle
+        .replaceAll(RegExp(r'[^\p{L}\p{N}\s]', unicode: true), ' ')
+        .split(RegExp(r'\s+'))
+        .where((m) => m.isNotEmpty)
+        .toList();
+    if (mots.isEmpty) return '?';
+    final texte = mots.length > 1 ? '${mots[0][0]}${mots[1][0]}' : mots[0].substring(0, mots[0].length < 2 ? mots[0].length : 2);
+    return texte.toUpperCase();
+  }
+
+  // Couleur stable d'après le nom, même calcul que le site web.
+  static Color _couleur(String libelle) {
+    var hache = 7;
+    for (final code in libelle.runes) {
+      hache = (hache * 31 + code) & 0xFFFFFFFF;
+    }
+    return _palette[hache % _palette.length];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nom = _nomEntreprise(utilisateur);
+    final logo = utilisateur.logoEntreprise;
+    final couleur = _couleur(nom);
+    final initiales = Text(
+      _initiales(nom),
+      style: TextStyle(color: couleur, fontSize: 18, fontWeight: FontWeight.w800),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [CouleursCnx.primaireFonce, CouleursCnx.primaire],
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+              alignment: Alignment.center,
+              child: logo == null
+                  ? initiales
+                  : Image.network(
+                      Environnement.urlFichier(logo),
+                      width: 52,
+                      height: 52,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => initiales,
+                    ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'ESPACE DOCUMENTAIRE',
+                    style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    nom,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, height: 1.2),
+                  ),
+                  if (utilisateur.libelleRole.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      utilisateur.libelleRole,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12.5),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _FilAriane extends StatelessWidget {
   const _FilAriane({required this.racine, required this.chemin, required this.surEtape});
 
@@ -513,21 +633,26 @@ class _FilAriane extends StatelessWidget {
           children: [
             for (final (index, libelle) in etapes.indexed) ...[
               if (index > 0) const Icon(Icons.chevron_right_rounded, size: 18, color: CouleursCnx.texteSecondaire),
-              TextButton(
+              TextButton.icon(
                 onPressed: index == etapes.length - 1 ? null : () => surEtape(index),
+                // L'entreprise reste repérable en tête du chemin.
+                icon: index == 0 ? const Icon(Icons.business_rounded, size: 16) : null,
                 style: TextButton.styleFrom(
                   foregroundColor: CouleursCnx.primaire,
                   disabledForegroundColor: CouleursCnx.texte,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: const Size(0, 36),
                 ),
-                child: ConstrainedBox(
+                label: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 200),
                   child: Text(
                     libelle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13.5, fontWeight: index == etapes.length - 1 ? FontWeight.w700 : FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: index == 0 || index == etapes.length - 1 ? FontWeight.w700 : FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -539,6 +664,8 @@ class _FilAriane extends StatelessWidget {
   }
 }
 
+// Liste d'un niveau, comme la maquette : un seul bloc blanc arrondi, une ligne
+// par dossier ou document, séparées par un trait fin.
 class _Liste extends StatelessWidget {
   const _Liste({required this.enfants, required this.surRechargement, this.compte});
 
@@ -563,9 +690,43 @@ class _Liste extends StatelessWidget {
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: CouleursCnx.texteSecondaire),
               ),
             ),
-          for (final enfant in enfants) Padding(padding: const EdgeInsets.only(bottom: 10), child: enfant),
+          if (enfants.isNotEmpty)
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: CouleursCnx.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFEDEFF2)),
+              ),
+              child: Column(
+                children: [
+                  for (final (index, enfant) in enfants.indexed) ...[
+                    if (index > 0) const Divider(height: 1, thickness: 1, color: Color(0xFFF1F2F4)),
+                    enfant,
+                  ],
+                ],
+              ),
+            ),
         ],
       ),
+    );
+  }
+}
+
+// Pastille d'icône teintée, 40 × 40, comme la maquette.
+class _Pastille extends StatelessWidget {
+  const _Pastille({required this.icone, required this.couleur});
+
+  final IconData icone;
+  final Color couleur;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(color: couleur.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+      child: Icon(icone, color: couleur, size: 21),
     );
   }
 }
@@ -581,26 +742,16 @@ class _CarteDossier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: CouleursCnx.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFEDEFF2)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: surAppui,
+    return InkWell(
+      onTap: surAppui,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 66),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: couleur.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-                child: Icon(icone, color: couleur, size: 22),
-              ),
-              const SizedBox(width: 14),
+              _Pastille(icone: icone, couleur: couleur),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -612,7 +763,7 @@ class _CarteDossier extends StatelessWidget {
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
-                    Text(details, style: const TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire)),
+                    Text(details, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
                   ],
                 ),
               ),
@@ -667,25 +818,15 @@ class _LigneDocument extends StatelessWidget {
       ?document.envoyePar,
     ].join(' · ');
 
-    return Material(
-      color: CouleursCnx.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFFEDEFF2)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: peutOuvrir ? surAppui : null,
+    return InkWell(
+      onTap: peutOuvrir ? surAppui : null,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 66),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: couleur.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-                child: Icon(icone, color: couleur, size: 21),
-              ),
+              _Pastille(icone: icone, couleur: couleur),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -695,7 +836,7 @@ class _LigneDocument extends StatelessWidget {
                       document.nomComplet,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
                     ),
                     if (details.isNotEmpty) ...[
                       const SizedBox(height: 2),
@@ -703,7 +844,7 @@ class _LigneDocument extends StatelessWidget {
                         details,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
+                        style: const TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire),
                       ),
                     ],
                   ],
