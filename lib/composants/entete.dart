@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../modules/notifications/depot_notifications.dart';
 import '../noyau/navigation/routes.dart';
 import '../noyau/theme/couleurs.dart';
 
@@ -66,7 +68,7 @@ class Entete extends StatelessWidget {
               if (action != null) ...[const SizedBox(width: 8), action!],
               if (afficherNotifications) ...[
                 const SizedBox(width: 8),
-                _BoutonNotifications(nonLues: notificationsNonLues),
+                _BoutonNotifications(nonLuesForcees: notificationsNonLues),
               ],
             ],
           ),
@@ -105,13 +107,16 @@ class BoutonRond extends StatelessWidget {
   }
 }
 
-class _BoutonNotifications extends StatelessWidget {
-  const _BoutonNotifications({required this.nonLues});
+// Cloche avec le nombre de non lues du compte (relu chaque minute) ; un nombre
+// passé à l'en-tête reste prioritaire.
+class _BoutonNotifications extends ConsumerWidget {
+  const _BoutonNotifications({required this.nonLuesForcees});
 
-  final int nonLues;
+  final int nonLuesForcees;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final nonLues = nonLuesForcees > 0 ? nonLuesForcees : ref.watch(nombreNotificationsNonLuesProvider).value ?? 0;
     return Stack(
       clipBehavior: Clip.none,
       children: [

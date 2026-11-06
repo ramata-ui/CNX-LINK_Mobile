@@ -14,6 +14,7 @@ import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/documents/ecran_documents.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/pages_legales/ecran_page_legale.dart';
+import '../../modules/notifications/ecran_notifications.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
 import '../../modules/pipeline/ecran_pipeline.dart';
 import '../../modules/pipeline/regles_pipeline.dart';
@@ -141,7 +142,7 @@ final routeurProvider = Provider<GoRouter>((ref) {
           surCommentaires: etat.uri.queryParameters['section'] == 'commentaires',
         ),
       ),
-      _page(Routes.notifications, 'Notifications'),
+      GoRoute(path: Routes.notifications, builder: (_, _) => const EcranNotifications()),
       _page(Routes.cnxBrand, 'CNX Brand'),
       _page(Routes.documentation, 'Documentation'),
       _page(Routes.mesInformations, 'Mes informations'),
