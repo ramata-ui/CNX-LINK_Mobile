@@ -1,4 +1,5 @@
 import 'package:cnx_mobile/modules/notifications/modeles_notifications.dart';
+import 'package:cnx_mobile/modules/notifications/type_notification.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 NotificationRecue _notification(String classe, Map<String, dynamic> donnees, {String? lue, String cree = '2026-11-05T10:00:00'}) =>
@@ -46,6 +47,14 @@ void main() {
       expect(annonce.titre, 'Annonce · Bienvenue');
       expect(annonce.lien, '/annonces/4');
       expect(formaterNotification(_notification('Inconnue', {})).lien, isNull);
+    });
+
+    test('type affiché au-dessus du texte', () {
+      expect(typeNotification(_notification('TaskAssigned', {})), TypeNotification.tache);
+      expect(typeNotification(_notification('AppointmentConfirmed', {'appointment_id': 2})), TypeNotification.rendezVous);
+      expect(typeNotification(_notification('AccessRequestApproved', {})), TypeNotification.acces);
+      expect(typeNotification(_notification('MemberAdded', {'project_id': 3})), TypeNotification.projet);
+      expect(typeNotification(_notification('Divers', {})), TypeNotification.autre);
     });
 
     test('tri : non lues d abord, puis les plus récentes', () {
