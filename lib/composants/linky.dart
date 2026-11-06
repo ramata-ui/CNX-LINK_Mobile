@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 // Linky, la mascotte de CNX LINK, reprise du site web
-// (fonctionnalites/assistant/utilitaires/avatars-linky.ts) : les mêmes images WebP animées.
+// (fonctionnalites/assistant/utilitaires/avatars-linky.ts) : les mêmes animations, converties en GIF (Flutter ne les jouait pas en WebP).
 
 enum ExpressionLinky {
   // Buste qui lève le pouce : tous les toasts de succès.
-  content('buste-content.webp'),
+  content('buste-content.gif'),
   // Tête « oups » : toasts d'erreur.
-  oups('tete-oups.webp'),
+  oups('tete-oups.gif'),
   // Buste qui réfléchit : recherche sans résultat.
-  reflechit('buste-reflechit.webp'),
+  reflechit('buste-reflechit.gif'),
   // Linky en pied qui saute de joie : profil complété à 100 %.
-  celebre('celebre.webp');
+  celebre('celebre.gif');
 
   const ExpressionLinky(this.fichier);
 
