@@ -119,13 +119,27 @@ class Evenement {
 
 // Document du module Documents (GET /documents) ou hérité des autres modules (GET /user-media).
 class DocumentResume {
-  const DocumentResume({required this.titre, this.url, this.extension, this.creeLe, this.nomAuteur});
+  const DocumentResume({
+    required this.titre,
+    this.url,
+    this.extension,
+    this.creeLe,
+    this.nomAuteur,
+    this.typeSource,
+    this.libelleDocument,
+    this.typeDocument,
+  });
 
   final String titre;
   final String? url;
   final String? extension;
   final DateTime? creeLe;
   final String? nomAuteur;
+
+  // Champs des documents hérités (/user-media), pour le niveau d'un document de projet.
+  final String? typeSource;
+  final String? libelleDocument;
+  final String? typeDocument;
 
   // Nom du fichier stocké, sert à ne pas compter deux fois le même document.
   String get nomStocke {
@@ -159,6 +173,9 @@ class DocumentResume {
       extension: json['extension'] as String?,
       creeLe: _date(json['created_at']) ?? _date(json['date']),
       nomAuteur: auteur is Map ? auteur['full_name'] as String? : null,
+      typeSource: json['source_type'] as String?,
+      libelleDocument: json['document_label'] as String?,
+      typeDocument: json['document_type'] as String?,
     );
   }
 }

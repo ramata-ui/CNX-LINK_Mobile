@@ -46,7 +46,8 @@ class _Carte extends StatelessWidget {
   // Les onglets de la barre du bas s'ouvrent avec go, les autres pages par-dessus.
   void _ouvrir(BuildContext context) {
     const onglets = {Routes.pipeline, Routes.documents, Routes.rendezVous, Routes.profil};
-    onglets.contains(carte.chemin) ? context.go(carte.chemin) : context.push(carte.chemin);
+    // Le chemin peut porter un filtre (?etape=, ?onglet=) : on compare sans lui.
+    onglets.contains(Uri.parse(carte.chemin).path) ? context.go(carte.chemin) : context.push(carte.chemin);
   }
 
   @override

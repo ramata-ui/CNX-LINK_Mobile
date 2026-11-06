@@ -15,14 +15,17 @@ import 'regles_pipeline.dart';
 // un onglet par étape autorisée (Opportunité, Offre, Projet), un filtre par phase
 // pour les projets, puis la liste des cartes. Un seul onglet visible : pas de barre d'onglets.
 class EcranPipeline extends ConsumerStatefulWidget {
-  const EcranPipeline({super.key});
+  const EcranPipeline({super.key, this.etapeInitiale});
+
+  // Étape ouverte d'office (« Projet » depuis la carte « Projets en cours »), si le compte y a droit.
+  final EtapePipeline? etapeInitiale;
 
   @override
   ConsumerState<EcranPipeline> createState() => _EcranPipelineState();
 }
 
 class _EcranPipelineState extends ConsumerState<EcranPipeline> {
-  EtapePipeline? _etape;
+  late EtapePipeline? _etape = widget.etapeInitiale;
   String? _phase;
 
   @override

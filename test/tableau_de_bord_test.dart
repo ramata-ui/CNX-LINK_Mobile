@@ -104,6 +104,23 @@ void main() {
     );
   });
 
+  test('documents hérités visibles selon le niveau des documents de projet', () {
+    const herites = [
+      DocumentResume(titre: 'Contrat signé.pdf', typeSource: 'project', typeDocument: 'contracts'),
+      DocumentResume(titre: 'Charte projet.pdf', typeSource: 'project'),
+      DocumentResume(titre: 'Compte rendu.docx', typeSource: 'project'),
+      DocumentResume(titre: 'Capture.png', typeSource: 'request'),
+    ];
+    expect(niveauDocumentProjet(herites[0]), NiveauDocumentProjet.strategique);
+    expect(niveauDocumentProjet(herites[1]), NiveauDocumentProjet.tactique);
+    expect(niveauDocumentProjet(herites[3]), isNull);
+    // Un copil ne voit pas les documents stratégiques ; un rôle d'entreprise voit tout.
+    expect(documentsVisibles(herites, 'copil').length, 3);
+    expect(documentsVisibles(herites, 'client-collaborateur').length, 4);
+    // Statut inconnu : seuls les documents hors projet restent.
+    expect(documentsVisibles(herites, null).length, 1);
+  });
+
   group('Droits', () {
     test('membre d\'entreprise avec droits détaillés : privilège et parents exigés', () {
       final manager = Utilisateur.depuisJson({

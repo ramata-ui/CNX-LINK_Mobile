@@ -19,14 +19,17 @@ import 'regles_support.dart';
 // défaut, comme sur le site web) ou la liste en cartes. Le bouton « + » suit le droit
 // de création ; un ticket CNXONE n'arrive que par l'assistant, il n'a donc pas de bouton.
 class EcranRequetes extends ConsumerStatefulWidget {
-  const EcranRequetes({super.key});
+  const EcranRequetes({super.key, this.ongletInitial});
+
+  // Onglet ouvert d'office (« En attente » depuis la carte du tableau de bord), s'il est visible.
+  final OngletRequetes? ongletInitial;
 
   @override
   ConsumerState<EcranRequetes> createState() => _EcranRequetesState();
 }
 
 class _EcranRequetesState extends ConsumerState<EcranRequetes> {
-  OngletRequetes? _onglet;
+  late OngletRequetes? _onglet = widget.ongletInitial;
   String? _statut;
   String _recherche = '';
 

@@ -201,6 +201,88 @@ const _types = {
 
 String typeDocument(DocumentResume document) => _typeParExtension[document.extensionReelle] ?? 'other';
 
+// Niveau d'un document de projet hérité, comme le site web (documents/utilitaires/meta-documents.ts) ;
+// null hors projet : ces documents restent toujours visibles.
+enum NiveauDocumentProjet { tactique, strategique, operationnel }
+
+const _motsTactiques = ['business_case', 'charte', 'livrable'];
+const _motsTactiquesFichier = ['business_case', 'chart', 'charte', 'livrable'];
+const _motsStrategiques = [
+  'contrat',
+  'tdr',
+  'offre',
+  'lettre_commande',
+  'lettre_administrative',
+  'lettre_acceptation',
+  'devis',
+  'facture',
+];
+const _typesStrategiques = ['contracts', 'tdr', 'offers', 'order_letters', 'administrative_letters', 'quotes', 'invoices'];
+const _motsStrategiquesFichier = [
+  'contrat',
+  'contract',
+  'tdr',
+  'offre',
+  'offer',
+  'order_letter',
+  'administrative_letter',
+  'devis',
+  'quote',
+  'facture',
+  'invoice',
+];
+
+const _accents = {
+  'à': 'a', 'â': 'a', 'ä': 'a', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'î': 'i', //
+  'ï': 'i', 'ô': 'o', 'ö': 'o', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ç': 'c',
+};
+
+String _simplifier(String texte) => texte.toLowerCase().split('').map((c) => _accents[c] ?? c).join();
+
+NiveauDocumentProjet? niveauDocumentProjet(DocumentResume document) {
+  if (document.typeSource != 'project' && document.typeSource != 'projet') return null;
+  String code(String? valeur) =>
+      valeur == null || valeur.trim().isEmpty ? '' : _simplifier(valeur.trim()).replaceAll(RegExp(r'\s+'), '_');
+  final libelle = code(document.libelleDocument);
+  final type = code(document.typeDocument);
+  final fichier = _simplifier(document.url ?? '');
+  final titre = _simplifier(document.titre);
+  bool contient(List<String> champs, List<String> mots) => champs.any((champ) => mots.any(champ.contains));
+  if (contient([libelle, type], _motsTactiques) || contient([fichier, titre], _motsTactiquesFichier)) {
+    return NiveauDocumentProjet.tactique;
+  }
+  if (contient([libelle, type], _motsStrategiques) ||
+      _typesStrategiques.contains(type) ||
+      contient([fichier, titre], _motsStrategiquesFichier)) {
+    return NiveauDocumentProjet.strategique;
+  }
+  return NiveauDocumentProjet.operationnel;
+}
+
+// Statuts qui voient chaque niveau (règle provisoire du site web) ; les rôles d'entreprise voient tout.
+const _rolesEntreprise = ['client-manager-admin', 'client-manager', 'client-collaborateur'];
+const _statutsParNiveau = {
+  NiveauDocumentProjet.tactique: [
+    'super-admin', 'admin', 'sponsor', 'copil', 'client', 'client-promoter', 'prospect', 'assistant', 'partenaire', //
+  ],
+  NiveauDocumentProjet.strategique: [
+    'super-admin', 'admin', 'sponsor', 'client', 'client-promoter', 'prospect', 'assistant', //
+  ],
+  NiveauDocumentProjet.operationnel: [
+    'super-admin', 'admin', 'sponsor', 'copil', 'cso', 'cs', 'client', 'client-promoter', 'prospect', 'assistant', //
+    'partenaire',
+  ],
+};
+
+bool _estVisible(NiveauDocumentProjet? niveau, String? statut) =>
+    niveau == null || _rolesEntreprise.contains(statut) || _statutsParNiveau[niveau]!.contains(statut);
+
+// Documents hérités que le compte peut voir, selon le niveau des documents de projet.
+List<DocumentResume> documentsVisibles(List<DocumentResume> herites, String? statut) => [
+      for (final document in herites)
+        if (_estVisible(niveauDocumentProjet(document), statut)) document,
+    ];
+
 // Documents hérités sans ceux déjà présents dans le module Documents (comptés une seule fois).
 List<DocumentResume> heritesSansDoublons(List<DocumentResume> herites, List<DocumentResume> geres) {
   final nomsGeres = geres.map((d) => d.nomStocke).where((nom) => nom.isNotEmpty).toSet();
