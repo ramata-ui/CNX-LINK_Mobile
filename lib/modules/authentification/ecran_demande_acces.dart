@@ -7,7 +7,7 @@ import '../../noyau/api/resultat.dart';
 import '../../noyau/navigation/routes.dart';
 import 'depot_authentification.dart';
 import 'modeles_authentification.dart';
-import 'style_sombre.dart';
+import 'style_acces.dart';
 import 'validations.dart';
 
 // Types d'organisation du formulaire. En cas d'échec, le champ est simplement masqué.
@@ -19,7 +19,7 @@ final _typesOrganisationProvider = FutureProvider.autoDispose<List<TypeOrganisat
   };
 });
 
-// Demande d'accès, dans le style sombre de la connexion : POST /access-requests.
+// Demande d'accès, dans le style de la connexion : POST /access-requests.
 // Champs repris du formulaire du site web, y compris le type d'organisation
 // et le rôle, absents de la maquette.
 class EcranDemandeAcces extends ConsumerStatefulWidget {
@@ -94,136 +94,114 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
   Widget build(BuildContext context) {
     final types = ref.watch(_typesOrganisationProvider).value ?? const <TypeOrganisation>[];
 
-    return EcranSombre(
-      enfant: Column(
-        children: [
-          Expanded(
-            child: Form(
-              key: _formulaire,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                children: [
-                  BoutonRetourSombre(surAppui: () => context.canPop() ? context.pop() : context.go(Routes.connexion)),
-                  const SizedBox(height: 8),
-                  const LogoSombre(),
-                  const SizedBox(height: 28),
-                  const TitreSombre(
-                    titre: "Demande d'accès",
-                    texte: "Remplissez ce formulaire : l'équipe CNX étudie votre demande et vous envoie vos accès par e-mail.",
-                  ),
-                  const SizedBox(height: 10),
-                  ..._champ(
-                    ChampSombre(
-                      libelle: 'Prénom *',
-                      indication: 'Votre prénom',
-                      controleur: _prenom,
-                      actionClavier: TextInputAction.next,
-                      erreur: _erreursChamps['first_name'],
-                      validation: (v) => exigerTexte(v, 'Le prénom'),
-                    ),
-                  ),
-                  ..._champ(
-                    ChampSombre(
-                      libelle: 'Nom *',
-                      indication: 'Votre nom',
-                      controleur: _nom,
-                      actionClavier: TextInputAction.next,
-                      erreur: _erreursChamps['last_name'],
-                      validation: (v) => exigerTexte(v, 'Le nom'),
-                    ),
-                  ),
-                  ..._champ(
-                    ChampSombre(
-                      libelle: 'Téléphone *',
-                      indication: '+241 07 12 34 56',
-                      controleur: _telephone,
-                      typeClavier: TextInputType.phone,
-                      actionClavier: TextInputAction.next,
-                      erreur: _erreursChamps['phone'],
-                      validation: validerTelephone,
-                    ),
-                  ),
-                  ..._champ(
-                    ChampSombre(
-                      libelle: 'E-mail *',
-                      indication: 'prenom.nom@entreprise.com',
-                      controleur: _email,
-                      typeClavier: TextInputType.emailAddress,
-                      actionClavier: TextInputAction.next,
-                      erreur: _erreursChamps['email'],
-                      validation: validerEmail,
-                    ),
-                  ),
-                  ..._champ(
-                    ChampSombre(
-                      libelle: "Domaine d'activité *",
-                      indication: "Secteur d'activité de votre entreprise",
-                      controleur: _domaine,
-                      actionClavier: TextInputAction.next,
-                      erreur: _erreursChamps['business_domain'],
-                      validation: (v) => exigerTexte(v, "Le domaine d'activité"),
-                    ),
-                  ),
-                  if (types.isNotEmpty) ..._champ(_SelecteurType(types: types, valeur: _type, surChoix: (t) => setState(() => _type = t))),
-                  if (!_estIndividu)
-                    ..._champ(
-                      ChampSombre(
-                        libelle: 'Organisation',
-                        indication: 'Nom de votre organisation',
-                        controleur: _organisation,
-                        actionClavier: TextInputAction.next,
-                        erreur: _erreursChamps['organization_name'],
-                      ),
-                    ),
-                  ..._champ(
-                    ChampSombre(
-                      libelle: _estIndividu ? 'Métier' : 'Rôle',
-                      indication: _estIndividu ? 'Votre métier' : 'Votre poste ou fonction',
-                      controleur: _poste,
-                      actionClavier: TextInputAction.next,
-                      erreur: _erreursChamps['moderator'],
-                    ),
-                  ),
-                  ..._champ(
-                    ChampSombre(
-                      libelle: 'Pays',
-                      indication: 'Votre pays',
-                      controleur: _pays,
-                      actionClavier: TextInputAction.done,
-                      erreur: _erreursChamps['country'],
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  const Text(
-                    "Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK.",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: CouleursSombres.texteDiscret, fontSize: 12.5, height: 1.45),
-                  ),
-                ],
-              ),
-            ),
+    return EcranAcces(
+      surRetour: () => context.canPop() ? context.pop() : context.go(Routes.connexion),
+      carte: CarteAcces(
+        enfants: [
+          const EnteteCarteAcces(
+            titre: "Demande d'accès",
+            texte: "Remplissez ce formulaire : l'équipe CNX étudie votre demande et vous envoie vos accès par e-mail.",
           ),
-          // Bouton d'envoi fixé en bas, sur une bande légèrement plus sombre.
-          Container(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 14),
-            decoration: const BoxDecoration(
-              color: Color(0xE60B111C),
-              border: Border(top: BorderSide(color: CouleursSombres.bordureChamp)),
-            ),
+          const SizedBox(height: 8),
+          Form(
+            key: _formulaire,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 10)],
-                BoutonDegrade(libelle: 'Envoyer la demande', enChargement: _enCours, surAppui: _envoyer),
+                ..._champ(
+                  ChampAcces(
+                    libelle: 'Prénom *',
+                    controleur: _prenom,
+                    actionClavier: TextInputAction.next,
+                    erreur: _erreursChamps['first_name'],
+                    validation: (v) => exigerTexte(v, 'Le prénom'),
+                  ),
+                ),
+                ..._champ(
+                  ChampAcces(
+                    libelle: 'Nom *',
+                    controleur: _nom,
+                    actionClavier: TextInputAction.next,
+                    erreur: _erreursChamps['last_name'],
+                    validation: (v) => exigerTexte(v, 'Le nom'),
+                  ),
+                ),
+                ..._champ(
+                  ChampAcces(
+                    libelle: 'Téléphone *',
+                    indication: '+241 07 12 34 56',
+                    controleur: _telephone,
+                    typeClavier: TextInputType.phone,
+                    actionClavier: TextInputAction.next,
+                    erreur: _erreursChamps['phone'],
+                    validation: validerTelephone,
+                  ),
+                ),
+                ..._champ(
+                  ChampAcces(
+                    libelle: 'E-mail *',
+                    indication: 'prenom.nom@entreprise.com',
+                    controleur: _email,
+                    typeClavier: TextInputType.emailAddress,
+                    actionClavier: TextInputAction.next,
+                    erreur: _erreursChamps['email'],
+                    validation: validerEmail,
+                  ),
+                ),
+                ..._champ(
+                  ChampAcces(
+                    libelle: "Domaine d'activité *",
+                    indication: "Secteur d'activité de votre entreprise",
+                    controleur: _domaine,
+                    actionClavier: TextInputAction.next,
+                    erreur: _erreursChamps['business_domain'],
+                    validation: (v) => exigerTexte(v, "Le domaine d'activité"),
+                  ),
+                ),
+                if (types.isNotEmpty) ..._champ(_SelecteurType(types: types, valeur: _type, surChoix: (t) => setState(() => _type = t))),
+                if (!_estIndividu)
+                  ..._champ(
+                    ChampAcces(
+                      libelle: 'Organisation',
+                      indication: 'Nom de votre organisation',
+                      controleur: _organisation,
+                      actionClavier: TextInputAction.next,
+                      erreur: _erreursChamps['organization_name'],
+                    ),
+                  ),
+                ..._champ(
+                  ChampAcces(
+                    libelle: _estIndividu ? 'Métier' : 'Rôle',
+                    indication: _estIndividu ? 'Votre métier' : 'Votre poste ou fonction',
+                    controleur: _poste,
+                    actionClavier: TextInputAction.next,
+                    erreur: _erreursChamps['moderator'],
+                  ),
+                ),
+                ..._champ(
+                  ChampAcces(
+                    libelle: 'Pays',
+                    controleur: _pays,
+                    actionClavier: TextInputAction.done,
+                    erreur: _erreursChamps['country'],
+                  ),
+                ),
               ],
             ),
           ),
+          const SizedBox(height: 22),
+          if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 12)],
+          BoutonDegrade(libelle: 'Envoyer la demande', enChargement: _enCours, surAppui: _envoyer),
+          const SizedBox(height: 18),
+          const TexteDiscretAcces("Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK."),
+          const SizedBox(height: 14),
+          const MentionLegale(),
         ],
       ),
     );
   }
 
-  List<Widget> _champ(Widget champ) => [const SizedBox(height: 14), champ];
+  List<Widget> _champ(Widget champ) => [const SizedBox(height: 16), champ];
 }
 
 class _SelecteurType extends StatelessWidget {
@@ -235,23 +213,14 @@ class _SelecteurType extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const LibelleSombre("Type d'organisation"),
-        DropdownButtonFormField<TypeOrganisation>(
-          initialValue: valeur,
-          isExpanded: true,
-          hint: const Text('Choisir un type', style: TextStyle(color: Color(0xFF8D97A5), fontSize: 15)),
-          dropdownColor: const Color(0xFF1F2937),
-          iconEnabledColor: CouleursSombres.texteDiscret,
-          style: const TextStyle(color: Colors.white, fontSize: 15),
-          decoration: decorationSombre(),
-          borderRadius: BorderRadius.circular(12),
-          items: [for (final type in types) DropdownMenuItem(value: type, child: Text(type.titre))],
-          onChanged: surChoix,
-        ),
-      ],
+    return DropdownButtonFormField<TypeOrganisation>(
+      initialValue: valeur,
+      isExpanded: true,
+      style: const TextStyle(color: CouleursAcces.texte, fontSize: 15),
+      decoration: decorationAcces(libelle: "Type d'organisation"),
+      borderRadius: BorderRadius.circular(12),
+      items: [for (final type in types) DropdownMenuItem(value: type, child: Text(type.titre))],
+      onChanged: surChoix,
     );
   }
 }

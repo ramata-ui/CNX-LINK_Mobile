@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../fournisseurs_noyau.dart';
 
-// Temps minimal d'affichage de l'écran de démarrage : un tour complet du logo.
-const dureeMinimaleDemarrage = Duration(seconds: 1);
+// Temps minimal d'affichage de l'écran de démarrage : deux tours complets du logo (0,6 s chacun).
+const dureeMinimaleDemarrage = Duration(milliseconds: 1200);
 
 enum EtatSession {
   // Lecture du stockage en cours au lancement, ou déconnexion en cours.

@@ -18,9 +18,9 @@ class EcranDemarrage extends ConsumerStatefulWidget {
 }
 
 class _EcranDemarrageState extends ConsumerState<EcranDemarrage> with SingleTickerProviderStateMixin {
-  // Un tour complet (360°) par seconde, qui accélère puis ralentit.
-  late final AnimationController _rotation = AnimationController(vsync: this, duration: dureeMinimaleDemarrage)..repeat();
-  late final Animation<double> _tour = CurvedAnimation(parent: _rotation, curve: Curves.easeInOutCubic);
+  // Un tour complet (360°) en 0,6 seconde, qui accélère puis ralentit.
+  late final AnimationController _rotation = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..repeat();
+  late final Animation<double> _tour = CurvedAnimation(parent: _rotation, curve: Curves.easeInOutSine);
 
   @override
   void initState() {
