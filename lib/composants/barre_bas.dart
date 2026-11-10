@@ -13,6 +13,9 @@ class BarreBas extends StatelessWidget {
   // Chemin de la page affichée, pour colorer l'onglet actif.
   final String cheminActuel;
 
+  // Chemins des onglets, de gauche à droite (sert aussi au glissement entre onglets).
+  static List<String> get chemins => [for (final onglet in _onglets) onglet.chemin];
+
   static const _onglets = [
     (chemin: Routes.pipeline, libelle: 'Pipeline', icone: Icons.work_outline_rounded, iconeActive: Icons.work_rounded),
     (chemin: Routes.rendezVous, libelle: 'Rendez-vous', icone: Icons.calendar_month_outlined, iconeActive: Icons.calendar_month_rounded),
