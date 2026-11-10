@@ -106,10 +106,10 @@ List<QuestionLinky> _questionsDeLEcran(String chemin) {
 // le compte a le privilège, complétées par les questions communes.
 List<QuestionLinky> questionsLinky(String chemin, bool Function(String privilege) peut) {
   final vues = <String>{};
-  return [..._questionsDeLEcran(chemin), ..._communes]
-      .where((q) => vues.add(q.texte) && (q.privilege == null || peut(q.privilege!)))
-      .take(_nombreQuestions)
-      .toList();
+  return [
+    ..._questionsDeLEcran(chemin),
+    ..._communes,
+  ].where((q) => vues.add(q.texte) && (q.privilege == null || peut(q.privilege!))).take(_nombreQuestions).toList();
 }
 
 // Écran de l'application traduit en adresse du site web (espace client /user) :

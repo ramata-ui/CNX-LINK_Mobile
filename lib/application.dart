@@ -18,12 +18,7 @@ class ApplicationCnx extends ConsumerWidget {
       theme: ThemeCnx.clair,
       routerConfig: ref.watch(routeurProvider),
       // Bulle flottante de Linky, au-dessus de toutes les pages.
-      builder: (context, enfant) => Stack(
-        children: [
-          EcouteDefilementLinky(child: enfant ?? const SizedBox.shrink()),
-          const BulleLinky(),
-        ],
-      ),
+      builder: (context, enfant) => Stack(children: [enfant ?? const SizedBox.shrink(), const BulleLinky()]),
       locale: const Locale('fr', 'FR'),
       supportedLocales: const [Locale('fr', 'FR')],
       localizationsDelegates: const [

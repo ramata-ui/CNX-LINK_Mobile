@@ -54,20 +54,34 @@ class _TexteLinkyState extends State<TexteLinky> {
         final libelle = texte == null || texte == adresse || texte.startsWith('http') ? nomLien(adresse) : texte;
         final reconnaisseur = TapGestureRecognizer()..onTap = () => widget.surLien(adresse);
         _reconnaisseurs.add(reconnaisseur);
-        segments.add(TextSpan(
-          text: libelle,
-          recognizer: reconnaisseur,
-          style: const TextStyle(color: CouleursCnx.primaire, fontWeight: FontWeight.w600, decoration: TextDecoration.underline),
-        ));
+        segments.add(
+          TextSpan(
+            text: libelle,
+            recognizer: reconnaisseur,
+            style: const TextStyle(color: CouleursCnx.primaire, fontWeight: FontWeight.w600, decoration: TextDecoration.underline),
+          ),
+        );
       } else if (m.group(5) != null || m.group(6) != null) {
-        segments.add(TextSpan(children: _segments(m.group(5) ?? m.group(6)!, base), style: const TextStyle(fontWeight: FontWeight.w700)));
+        segments.add(
+          TextSpan(
+            children: _segments(m.group(5) ?? m.group(6)!, base),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        );
       } else if (m.group(7) != null || m.group(8) != null) {
-        segments.add(TextSpan(children: _segments(m.group(7) ?? m.group(8)!, base), style: const TextStyle(fontStyle: FontStyle.italic)));
+        segments.add(
+          TextSpan(
+            children: _segments(m.group(7) ?? m.group(8)!, base),
+            style: const TextStyle(fontStyle: FontStyle.italic),
+          ),
+        );
       } else {
-        segments.add(TextSpan(
-          text: m.group(9),
-          style: TextStyle(fontFamily: 'monospace', fontSize: (base.fontSize ?? 14) - 1, backgroundColor: const Color(0x14111928)),
-        ));
+        segments.add(
+          TextSpan(
+            text: m.group(9),
+            style: TextStyle(fontFamily: 'monospace', fontSize: (base.fontSize ?? 14) - 1, backgroundColor: const Color(0x14111928)),
+          ),
+        );
       }
       position = m.end;
     }
@@ -97,19 +111,28 @@ class _TexteLinkyState extends State<TexteLinky> {
         fermerParagraphe();
       } else if (titre != null) {
         fermerParagraphe();
-        blocs.add(Text.rich(
-          TextSpan(children: _segments(titre.group(1)!, base)),
-          style: base.copyWith(fontWeight: FontWeight.w800, fontSize: (base.fontSize ?? 14) + 1),
-        ));
+        blocs.add(
+          Text.rich(
+            TextSpan(children: _segments(titre.group(1)!, base)),
+            style: base.copyWith(fontWeight: FontWeight.w800, fontSize: (base.fontSize ?? 14) + 1),
+          ),
+        );
       } else if (puce != null || numero != null) {
         fermerParagraphe();
-        blocs.add(Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(width: 20, child: Text(puce != null ? '•' : '${numero!.group(1)}.', style: base.copyWith(fontWeight: FontWeight.w700))),
-            Expanded(child: Text.rich(TextSpan(children: _segments(puce?.group(1) ?? numero!.group(2)!, base)), style: base)),
-          ],
-        ));
+        blocs.add(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 20,
+                child: Text(puce != null ? '•' : '${numero!.group(1)}.', style: base.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              Expanded(
+                child: Text.rich(TextSpan(children: _segments(puce?.group(1) ?? numero!.group(2)!, base)), style: base),
+              ),
+            ],
+          ),
+        );
       } else {
         paragraphe.add(ligne);
       }

@@ -28,9 +28,6 @@ List<Map<String, String>> versHistorique(List<MessageLinky> messages) {
   final derniers = vrais.length > maxToursHistorique ? vrais.sublist(vrais.length - maxToursHistorique) : vrais;
   return [
     for (final m in derniers)
-      {
-        'role': m.deLinky ? 'assistant' : 'user',
-        'content': m.contenu.length > longueurMaxMessage ? m.contenu.substring(0, longueurMaxMessage) : m.contenu,
-      },
+      {'role': m.deLinky ? 'assistant' : 'user', 'content': m.contenu.length > longueurMaxMessage ? m.contenu.substring(0, longueurMaxMessage) : m.contenu},
   ];
 }

@@ -13,6 +13,7 @@ import '../../noyau/theme/couleurs.dart';
 import 'conversation_linky.dart';
 import 'modeles_linky.dart';
 import 'regles_linky.dart';
+import 'bulle_linky.dart';
 import 'texte_linky.dart';
 
 // Ligne du support, la même que celle du pied du menu.
@@ -93,36 +94,6 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
     });
 
     final elements = <Widget>[
-      if (messages.isEmpty) ...[
-        const Center(child: ImageLinky(ExpressionLinky.coucou, taille: 96, description: 'Linky vous salue')),
-        const SizedBox(height: 8),
-      ],
-      _Bulle(
-        message: MessageLinky(role: RoleMessageLinky.assistant, contenu: messageAccueilLinky, heure: DateTime.now()),
-        avecLinky: true,
-        surLien: _ouvrirLien,
-        sansHeure: true,
-      ),
-      if (messages.isEmpty && questions.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(left: 44, top: 4),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final q in questions)
-                ActionChip(
-                  avatar: Icon(q.icone, size: 18, color: CouleursCnx.primaire),
-                  label: Text(q.texte),
-                  labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: CouleursCnx.texte),
-                  backgroundColor: CouleursCnx.surface,
-                  side: const BorderSide(color: CouleursCnx.bordure),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  onPressed: () => _envoyer(q.texte),
-                ),
-            ],
-          ),
-        ),
       for (final (index, message) in messages.indexed)
         _Bulle(
           message: message,
@@ -131,34 +102,69 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
           surReessai: message.estErreur && index == messages.length - 1 && !etat.enAttente ? () => _conversation.reessayer(chemin: widget.chemin) : null,
         ),
       if (etat.enAttente)
-        const Row(
+        Row(
           children: [
-            ImageLinky(ExpressionLinky.ecrit, taille: 36),
-            SizedBox(width: 8),
-            Text(
-              'Linky écrit…',
-              style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire, fontStyle: FontStyle.italic),
+            const SizedBox(width: 44),
+            Container(
+              padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ImageLinky(ExpressionLinky.ecrit, taille: 34),
+                  SizedBox(width: 6),
+                  Text(
+                    'Linky écrit…',
+                    style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire, fontStyle: FontStyle.italic),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
     ];
 
     return Scaffold(
-      backgroundColor: CouleursCnx.surface,
+      backgroundColor: _fondConversation,
       body: SafeArea(
         child: Column(
           children: [
             _EnteteLinky(surNouvelle: messages.any((m) => !m.deLinky) ? _conversation.reinitialiser : null, surFermer: _fermer),
-            const Divider(height: 1, color: CouleursCnx.bordure),
             Expanded(
-              // Inversée : la conversation part du bas et le dernier message reste visible.
-              child: ListView(
-                controller: _defilement,
-                reverse: true,
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-                children: [for (final element in elements.reversed) Padding(padding: const EdgeInsets.only(bottom: 10), child: element)],
-              ),
+              child: messages.isEmpty
+                  ? const _Accueil()
+                  // Inversée : la conversation part du bas et le dernier message reste visible.
+                  : ListView(
+                      controller: _defilement,
+                      reverse: true,
+                      padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+                      children: [for (final element in elements.reversed) Padding(padding: const EdgeInsets.only(bottom: 10), child: element)],
+                    ),
             ),
+            // Questions proposées, au-dessus de la saisie, tant que rien n'a été demandé.
+            if (messages.isEmpty && questions.isNotEmpty)
+              SizedBox(
+                height: 44,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  children: [
+                    for (final q in questions)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8, bottom: 6),
+                        child: ActionChip(
+                          avatar: Icon(q.icone, size: 18, color: CouleursCnx.primaire),
+                          label: Text(q.texte),
+                          labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: CouleursCnx.texte),
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: Color(0xFFE2E5E9)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                          onPressed: () => _envoyer(q.texte),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             _Saisie(
               controleur: _saisie,
               enAttente: etat.enAttente,
@@ -172,6 +178,10 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
   }
 }
 
+// Fond gris clair de la conversation, les réponses de Linky en bulles blanches.
+const _fondConversation = Color(0xFFF0F2F5);
+
+// En-tête d'une conversation, comme dans WhatsApp : retour, avatar, nom, menu.
 class _EnteteLinky extends StatelessWidget {
   const _EnteteLinky({required this.surNouvelle, required this.surFermer});
 
@@ -180,31 +190,75 @@ class _EnteteLinky extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 10),
-      child: Row(
-        children: [
-          const ImageLinky(ExpressionLinky.clignement, taille: 40),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Linky', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                Text('Assistant CNX LINK', style: TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire)),
+    return Material(
+      color: CouleursCnx.surface,
+      elevation: 0.5,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+        child: Row(
+          children: [
+            IconButton(tooltip: 'Retour', onPressed: surFermer, icon: const Icon(Icons.arrow_back_rounded)),
+            const BouleLinky(taille: 40, avecOmbre: false),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Linky', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  Text('Assistant IA · CNX LINK', style: TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire)),
+                ],
+              ),
+            ),
+            PopupMenuButton<void>(
+              tooltip: 'Plus d’options',
+              icon: const Icon(Icons.more_vert_rounded),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  enabled: surNouvelle != null,
+                  onTap: surNouvelle,
+                  child: const Row(children: [Icon(Icons.add_comment_outlined, size: 20), SizedBox(width: 12), Text('Nouvelle conversation')]),
+                ),
               ],
             ),
-          ),
-          if (surNouvelle != null) IconButton(tooltip: 'Nouvelle conversation', onPressed: surNouvelle, icon: const Icon(Icons.restart_alt_rounded)),
-          IconButton(tooltip: 'Fermer', onPressed: surFermer, icon: const Icon(Icons.close_rounded)),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Conversation vide : Linky salue et se présente au milieu de l'écran.
+class _Accueil extends StatelessWidget {
+  const _Accueil();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ImageLinky(ExpressionLinky.coucou, taille: 120, description: 'Linky vous salue'),
+            const SizedBox(height: 10),
+            const Text('Linky', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 2),
+            const Text('Assistant IA de CNX LINK', style: TextStyle(fontSize: 13.5, color: CouleursCnx.texteSecondaire)),
+            const SizedBox(height: 14),
+            Text(
+              messageAccueilLinky,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14.5, height: 1.45, color: CouleursCnx.texte),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _Bulle extends StatelessWidget {
-  const _Bulle({required this.message, required this.avecLinky, required this.surLien, this.surReessai, this.sansHeure = false});
+  const _Bulle({required this.message, required this.avecLinky, required this.surLien, this.surReessai});
 
   final MessageLinky message;
 
@@ -212,11 +266,10 @@ class _Bulle extends StatelessWidget {
   final bool avecLinky;
   final ValueChanged<String> surLien;
   final VoidCallback? surReessai;
-  final bool sansHeure;
 
   @override
   Widget build(BuildContext context) {
-    final heure = sansHeure ? null : FormatCnx.heure(message.heure);
+    final heure = FormatCnx.heure(message.heure);
     if (!message.deLinky) {
       return Align(
         alignment: Alignment.centerRight,
@@ -238,7 +291,7 @@ class _Bulle extends StatelessWidget {
                 ),
                 child: Text(message.contenu, style: const TextStyle(color: Colors.white, fontSize: 14.5, height: 1.4)),
               ),
-              if (heure != null) _Heure(heure),
+              _Heure(heure),
             ],
           ),
         ),
@@ -258,7 +311,7 @@ class _Bulle extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: erreur ? const Color(0xFFFFF1F0) : const Color(0xFFF3F4F6),
+                  color: erreur ? const Color(0xFFFFF1F0) : Colors.white,
                   border: erreur ? Border.all(color: const Color(0xFFF5C2BE)) : null,
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(4),
@@ -288,8 +341,8 @@ class _Bulle extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (heure != null) _Heure(heure),
-                  if (!erreur && !sansHeure) _Copier(message.contenu),
+                  _Heure(heure),
+                  if (!erreur) _Copier(message.contenu),
                   if (surReessai != null)
                     TextButton.icon(
                       onPressed: surReessai,

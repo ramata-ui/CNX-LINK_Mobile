@@ -14,22 +14,21 @@ class DepotLinky {
 
   final Dio _dio;
 
-  Future<Resultat<String>> poserQuestion(String message, {required List<Map<String, String>> historique, required String ecran}) =>
-      appelerApi(() async {
-        final reponse = await _dio.post<dynamic>(
-          '/assistant/ask',
-          data: {
-            'message': message,
-            if (historique.isNotEmpty) 'history': historique,
-            'current_screen': ecran.length > longueurMaxEcran ? ecran.substring(0, longueurMaxEcran) : ecran,
-          },
-          // Le modèle de langue peut mettre du temps à répondre.
-          options: Options(receiveTimeout: const Duration(seconds: 90)),
-        );
-        final donnees = reponse.data;
-        final reponseLinky = donnees is Map ? (donnees['data'] is Map ? donnees['data']['reply'] : null) : null;
-        return reponseLinky is String ? reponseLinky : '';
-      });
+  Future<Resultat<String>> poserQuestion(String message, {required List<Map<String, String>> historique, required String ecran}) => appelerApi(() async {
+    final reponse = await _dio.post<dynamic>(
+      '/assistant/ask',
+      data: {
+        'message': message,
+        if (historique.isNotEmpty) 'history': historique,
+        'current_screen': ecran.length > longueurMaxEcran ? ecran.substring(0, longueurMaxEcran) : ecran,
+      },
+      // Le modèle de langue peut mettre du temps à répondre.
+      options: Options(receiveTimeout: const Duration(seconds: 90)),
+    );
+    final donnees = reponse.data;
+    final reponseLinky = donnees is Map ? (donnees['data'] is Map ? donnees['data']['reply'] : null) : null;
+    return reponseLinky is String ? reponseLinky : '';
+  });
 }
 
 final depotLinkyProvider = Provider<DepotLinky>((ref) => DepotLinky(ref.read(dioProvider)));
@@ -76,19 +75,11 @@ class ConversationLinky extends Notifier<EtatLinky> {
       heure: DateTime.now(),
     );
     state = EtatLinky(messages: [...precedents, question], enAttente: true);
-    final resultat = await ref
-        .read(depotLinkyProvider)
-        .poserQuestion(question.contenu, historique: versHistorique(precedents), ecran: ecranWebDe(chemin));
+    final resultat = await ref.read(depotLinkyProvider).poserQuestion(question.contenu, historique: versHistorique(precedents), ecran: ecranWebDe(chemin));
     if (!ref.mounted) return;
     final reponse = switch (resultat) {
-      Succes(:final donnee) when donnee.trim().isNotEmpty =>
-        MessageLinky(role: RoleMessageLinky.assistant, contenu: donnee, heure: DateTime.now()),
-      Succes() => MessageLinky(
-          role: RoleMessageLinky.assistant,
-          contenu: "Linky n'a pas pu répondre, réessayez.",
-          heure: DateTime.now(),
-          estErreur: true,
-        ),
+      Succes(:final donnee) when donnee.trim().isNotEmpty => MessageLinky(role: RoleMessageLinky.assistant, contenu: donnee, heure: DateTime.now()),
+      Succes() => MessageLinky(role: RoleMessageLinky.assistant, contenu: "Linky n'a pas pu répondre, réessayez.", heure: DateTime.now(), estErreur: true),
       Echec(:final erreur) => MessageLinky(role: RoleMessageLinky.assistant, contenu: erreur.message, heure: DateTime.now(), estErreur: true),
     };
     state = EtatLinky(messages: [...state.messages, reponse]);

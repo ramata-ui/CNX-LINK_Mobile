@@ -149,18 +149,10 @@ final routeurProvider = Provider<GoRouter>((ref) {
       _page(Routes.documentation, 'Documentation'),
       GoRoute(path: Routes.mesInformations, builder: (_, _) => const EcranMesInformations()),
       GoRoute(path: Routes.securite, builder: (_, _) => const EcranParametres()),
-      // Chat Linky en plein écran, qui monte depuis le bas.
+      // Conversation avec Linky en plein écran, ouverte comme une discussion.
       GoRoute(
         path: Routes.linky,
-        pageBuilder: (_, etat) => CustomTransitionPage(
-          key: etat.pageKey,
-          child: EcranLinky(chemin: etat.uri.queryParameters['depuis'] ?? Routes.tableauDeBord),
-          transitionDuration: const Duration(milliseconds: 280),
-          transitionsBuilder: (_, animation, _, enfant) => SlideTransition(
-            position: Tween(begin: const Offset(0, 1), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
-            child: enfant,
-          ),
-        ),
+        builder: (_, etat) => EcranLinky(chemin: etat.uri.queryParameters['depuis'] ?? Routes.tableauDeBord),
       ),
     ],
   );
