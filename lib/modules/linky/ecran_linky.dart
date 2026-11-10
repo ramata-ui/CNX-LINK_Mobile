@@ -18,30 +18,21 @@ import 'texte_linky.dart';
 // Ligne du support, la même que celle du pied du menu.
 const _telephoneSupport = '+241 76 40 28 86';
 
-// Ouvre Linky par-dessus l'écran actuel, comme la fenêtre de chat du site web.
-// L'écran d'où il est ouvert part avec chaque question pour une réponse adaptée.
-Future<void> ouvrirLinky(BuildContext context) {
-  final chemin = GoRouter.of(context).routerDelegate.currentConfiguration.uri.toString();
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: CouleursCnx.surface,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-    builder: (_) => FractionallySizedBox(heightFactor: 0.92, child: FenetreLinky(chemin: chemin)),
-  );
-}
+// Onglets de la barre du bas : un lien vers eux change d'onglet au lieu d'empiler une page.
+const _onglets = {Routes.tableauDeBord, Routes.pipeline, Routes.rendezVous, Routes.documents, Routes.profil};
 
-class FenetreLinky extends ConsumerStatefulWidget {
-  const FenetreLinky({super.key, required this.chemin});
+// Chat Linky en plein écran, ouvert depuis la bulle flottante. `chemin` : l'écran
+// d'où il est ouvert, envoyé avec chaque question pour une réponse adaptée.
+class EcranLinky extends ConsumerStatefulWidget {
+  const EcranLinky({super.key, required this.chemin});
 
   final String chemin;
 
   @override
-  ConsumerState<FenetreLinky> createState() => _FenetreLinkyState();
+  ConsumerState<EcranLinky> createState() => _EcranLinkyState();
 }
 
-class _FenetreLinkyState extends ConsumerState<FenetreLinky> {
+class _EcranLinkyState extends ConsumerState<EcranLinky> {
   final _saisie = TextEditingController();
   final _defilement = ScrollController();
 
@@ -66,18 +57,24 @@ class _FenetreLinkyState extends ConsumerState<FenetreLinky> {
   Future<void> _ouvrirLien(String adresse) async {
     final route = routeAppDe(adresse);
     if (route != null) {
-      Navigator.of(context).pop();
-      GoRouter.of(context).push(route);
+      _fermerPuisOuvrir(route);
       return;
     }
     final uri = Uri.tryParse(adresse);
     if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
+  void _fermer() => context.canPop() ? context.pop() : context.go(Routes.tableauDeBord);
+
+  void _fermerPuisOuvrir(String route) {
+    final routeur = GoRouter.of(context);
+    _fermer();
+    _onglets.contains(route) ? routeur.go(route) : routeur.push(route);
+  }
+
   void _contacter(bool voitSupport) {
     if (voitSupport) {
-      Navigator.of(context).pop();
-      GoRouter.of(context).push(Routes.requetes);
+      _fermerPuisOuvrir(Routes.requetes);
     } else {
       launchUrl(Uri.parse('tel:${_telephoneSupport.replaceAll(' ', '')}'));
     }
@@ -100,7 +97,12 @@ class _FenetreLinkyState extends ConsumerState<FenetreLinky> {
         const Center(child: ImageLinky(ExpressionLinky.coucou, taille: 96, description: 'Linky vous salue')),
         const SizedBox(height: 8),
       ],
-      _Bulle(message: MessageLinky(role: RoleMessageLinky.assistant, contenu: messageAccueilLinky, heure: DateTime.now()), avecLinky: true, surLien: _ouvrirLien, sansHeure: true),
+      _Bulle(
+        message: MessageLinky(role: RoleMessageLinky.assistant, contenu: messageAccueilLinky, heure: DateTime.now()),
+        avecLinky: true,
+        surLien: _ouvrirLien,
+        sansHeure: true,
+      ),
       if (messages.isEmpty && questions.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(left: 44, top: 4),
@@ -126,45 +128,46 @@ class _FenetreLinkyState extends ConsumerState<FenetreLinky> {
           message: message,
           avecLinky: message.deLinky && (index == 0 || !messages[index - 1].deLinky),
           surLien: _ouvrirLien,
-          surReessai: message.estErreur && index == messages.length - 1 && !etat.enAttente
-              ? () => _conversation.reessayer(chemin: widget.chemin)
-              : null,
+          surReessai: message.estErreur && index == messages.length - 1 && !etat.enAttente ? () => _conversation.reessayer(chemin: widget.chemin) : null,
         ),
       if (etat.enAttente)
         const Row(
           children: [
             ImageLinky(ExpressionLinky.ecrit, taille: 36),
             SizedBox(width: 8),
-            Text('Linky écrit…', style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire, fontStyle: FontStyle.italic)),
+            Text(
+              'Linky écrit…',
+              style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire, fontStyle: FontStyle.italic),
+            ),
           ],
         ),
     ];
 
-    return Column(
-      children: [
-        _EnteteLinky(
-          surNouvelle: messages.any((m) => !m.deLinky) ? _conversation.reinitialiser : null,
-          surFermer: () => Navigator.of(context).pop(),
+    return Scaffold(
+      backgroundColor: CouleursCnx.surface,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _EnteteLinky(surNouvelle: messages.any((m) => !m.deLinky) ? _conversation.reinitialiser : null, surFermer: _fermer),
+            const Divider(height: 1, color: CouleursCnx.bordure),
+            Expanded(
+              // Inversée : la conversation part du bas et le dernier message reste visible.
+              child: ListView(
+                controller: _defilement,
+                reverse: true,
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                children: [for (final element in elements.reversed) Padding(padding: const EdgeInsets.only(bottom: 10), child: element)],
+              ),
+            ),
+            _Saisie(
+              controleur: _saisie,
+              enAttente: etat.enAttente,
+              surEnvoi: _envoyer,
+              surContact: () => _contacter(utilisateur?.peut('client.support') ?? false),
+            ),
+          ],
         ),
-        const Divider(height: 1, color: CouleursCnx.bordure),
-        Expanded(
-          // Inversée : la conversation part du bas et le dernier message reste visible.
-          child: ListView(
-            controller: _defilement,
-            reverse: true,
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-            children: [
-              for (final element in elements.reversed) Padding(padding: const EdgeInsets.only(bottom: 10), child: element),
-            ],
-          ),
-        ),
-        _Saisie(
-          controleur: _saisie,
-          enAttente: etat.enAttente,
-          surEnvoi: _envoyer,
-          surContact: () => _contacter(utilisateur?.peut('client.support') ?? false),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -192,8 +195,7 @@ class _EnteteLinky extends StatelessWidget {
               ],
             ),
           ),
-          if (surNouvelle != null)
-            IconButton(tooltip: 'Nouvelle conversation', onPressed: surNouvelle, icon: const Icon(Icons.restart_alt_rounded)),
+          if (surNouvelle != null) IconButton(tooltip: 'Nouvelle conversation', onPressed: surNouvelle, icon: const Icon(Icons.restart_alt_rounded)),
           IconButton(tooltip: 'Fermer', onPressed: surFermer, icon: const Icon(Icons.close_rounded)),
         ],
       ),
@@ -247,10 +249,7 @@ class _Bulle extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 36,
-          child: avecLinky ? ImageLinky(erreur ? ExpressionLinky.oups : ExpressionLinky.tete, taille: 36) : null,
-        ),
+        SizedBox(width: 36, child: avecLinky ? ImageLinky(erreur ? ExpressionLinky.oups : ExpressionLinky.tete, taille: 36) : null),
         const SizedBox(width: 8),
         Flexible(
           child: Column(
@@ -275,7 +274,9 @@ class _Bulle extends StatelessWidget {
                         children: [
                           const Icon(Icons.error_outline_rounded, size: 18, color: CouleursCnx.erreur),
                           const SizedBox(width: 8),
-                          Flexible(child: Text(message.contenu, style: const TextStyle(fontSize: 14, color: CouleursCnx.erreur))),
+                          Flexible(
+                            child: Text(message.contenu, style: const TextStyle(fontSize: 14, color: CouleursCnx.erreur)),
+                          ),
                         ],
                       )
                     : TexteLinky(
@@ -313,9 +314,9 @@ class _Heure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 3, left: 2, right: 2),
-        child: Text(heure, style: const TextStyle(fontSize: 11, color: CouleursCnx.texteSecondaire)),
-      );
+    padding: const EdgeInsets.only(top: 3, left: 2, right: 2),
+    child: Text(heure, style: const TextStyle(fontSize: 11, color: CouleursCnx.texteSecondaire)),
+  );
 }
 
 // Copie une réponse de Linky.
@@ -361,8 +362,10 @@ class _Saisie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(14, 10, 14, 10 + MediaQuery.viewInsetsOf(context).bottom),
-      decoration: const BoxDecoration(border: Border(top: BorderSide(color: CouleursCnx.bordure))),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: CouleursCnx.bordure)),
+      ),
       child: SafeArea(
         top: false,
         child: Column(

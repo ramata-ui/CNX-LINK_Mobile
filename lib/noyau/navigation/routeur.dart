@@ -12,6 +12,7 @@ import '../../modules/authentification/ecran_double_authentification.dart';
 import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
 import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/documents/ecran_documents.dart';
+import '../../modules/linky/ecran_linky.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/pages_legales/ecran_page_legale.dart';
 import '../../modules/notifications/ecran_notifications.dart';
@@ -148,6 +149,19 @@ final routeurProvider = Provider<GoRouter>((ref) {
       _page(Routes.documentation, 'Documentation'),
       GoRoute(path: Routes.mesInformations, builder: (_, _) => const EcranMesInformations()),
       GoRoute(path: Routes.securite, builder: (_, _) => const EcranParametres()),
+      // Chat Linky en plein écran, qui monte depuis le bas.
+      GoRoute(
+        path: Routes.linky,
+        pageBuilder: (_, etat) => CustomTransitionPage(
+          key: etat.pageKey,
+          child: EcranLinky(chemin: etat.uri.queryParameters['depuis'] ?? Routes.tableauDeBord),
+          transitionDuration: const Duration(milliseconds: 280),
+          transitionsBuilder: (_, animation, _, enfant) => SlideTransition(
+            position: Tween(begin: const Offset(0, 1), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
+            child: enfant,
+          ),
+        ),
+      ),
     ],
   );
 });

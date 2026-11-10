@@ -38,6 +38,10 @@ abstract final class Routes {
   static const documentation = '/documentation';
   static const mesInformations = '/profil/informations';
   static const securite = '/profil/securite';
+  static const linky = '/linky';
+
+  // ?depuis= : l'écran d'où Linky est ouvert, envoyé avec chaque question.
+  static String versLinky(String depuis) => Uri(path: linky, queryParameters: {'depuis': depuis}).toString();
 
   static String versFicheProjet(Object id) => '/pipeline/$id';
 
