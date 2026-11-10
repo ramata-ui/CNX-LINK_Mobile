@@ -68,27 +68,25 @@ final routeurProvider = Provider<GoRouter>((ref) {
         builder: (_, etat) => EcranPageLegale(slug: etat.pathParameters['slug'] ?? ''),
       ),
 
-      ShellRoute(
-        builder: (context, etat, enfant) => CoquillePrincipale(cheminActuel: etat.matchedLocation, enfant: enfant),
-        routes: [
-          GoRoute(
-            path: Routes.tableauDeBord,
-            pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()),
-          ),
+      // Les cinq onglets du bas, une branche chacun, dans l'ordre de la barre :
+      // posés côte à côte, ils défilent sous le doigt (voir coquille_principale.dart)
+      // et chacun garde son état quand on passe à un autre.
+      StatefulShellRoute(
+        builder: (context, etat, coquille) => CoquillePrincipale(cheminActuel: etat.matchedLocation, enfant: coquille),
+        navigatorContainerBuilder: (context, coquille, onglets) => PagesOnglets(coquille: coquille, onglets: onglets),
+        branches: [
           // ?etape= : étape ouverte d'office ; la clé recrée l'écran quand elle change.
-          GoRoute(
+          _onglet(GoRoute(
             path: Routes.pipeline,
             pageBuilder: (_, etat) {
               final etape = EtapePipeline.values.where((e) => e.name == etat.uri.queryParameters['etape']).firstOrNull;
               return NoTransitionPage(child: EcranPipeline(key: ValueKey(etape), etapeInitiale: etape));
             },
-          ),
-          GoRoute(
-            path: Routes.rendezVous,
-            pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous()),
-          ),
-          GoRoute(path: Routes.documents, pageBuilder: (_, _) => const NoTransitionPage(child: EcranDocuments())),
-          GoRoute(path: Routes.profil, pageBuilder: (_, _) => const NoTransitionPage(child: EcranProfil())),
+          )),
+          _onglet(GoRoute(path: Routes.rendezVous, pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous()))),
+          _onglet(GoRoute(path: Routes.tableauDeBord, pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()))),
+          _onglet(GoRoute(path: Routes.documents, pageBuilder: (_, _) => const NoTransitionPage(child: EcranDocuments()))),
+          _onglet(GoRoute(path: Routes.profil, pageBuilder: (_, _) => const NoTransitionPage(child: EcranProfil()))),
         ],
       ),
 
@@ -170,6 +168,9 @@ String? _rediriger(EtatSession session, String chemin) {
       return publique ? Routes.tableauDeBord : null;
   }
 }
+
+// Onglet chargé dès l'ouverture : l'onglet voisin est déjà prêt quand on glisse vers lui.
+StatefulShellBranch _onglet(GoRoute route) => StatefulShellBranch(preload: true, routes: [route]);
 
 GoRoute _page(String chemin, String titre) => GoRoute(
   path: chemin,
