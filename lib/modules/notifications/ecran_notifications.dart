@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../composants/defilement.dart';
 import '../../composants/etats_affichage.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
@@ -355,7 +356,12 @@ class _Categorie extends StatelessWidget {
         shape: StadiumBorder(side: BorderSide(color: choisie ? CouleursCnx.primaireVif : const Color(0xFFE2E5E9))),
         child: InkWell(
           customBorder: const StadiumBorder(),
-          onTap: choisie ? null : surAppui,
+          onTap: choisie
+              ? null
+              : () {
+                  revelerElement(context);
+                  surAppui();
+                },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,

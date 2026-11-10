@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../composants/defilement.dart';
 import '../../../composants/etats_affichage.dart';
 import '../../../noyau/navigation/routes.dart';
 import '../../../noyau/theme/couleurs.dart';
@@ -36,17 +37,14 @@ class _OngletRendezVousState extends ConsumerState<OngletRendezVous> {
       valeur: rendezVous,
       surReessai: () => ref.invalidate(rendezVousProjetProvider(widget.affaire.id)),
       contenu: (liste) {
-        final affiches = liste.where((r) => correspondALaPeriode(r, _periode)).toList()
-          ..sort((a, b) => b.debut.compareTo(a.debut));
+        final affiches = liste.where((r) => correspondALaPeriode(r, _periode)).toList()..sort((a, b) => b.debut.compareTo(a.debut));
 
         return ListeOnglet(
           surRechargement: () => ref.refresh(rendezVousProjetProvider(widget.affaire.id).future),
           enfants: [
             if (widget.peutReserver)
               FilledButton.icon(
-                onPressed: () => context.push(
-                  Routes.versPrendreRendezVous(idProjet: widget.affaire.id, idReferent: widget.affaire.idReferent),
-                ),
+                onPressed: () => context.push(Routes.versPrendreRendezVous(idProjet: widget.affaire.id, idReferent: widget.affaire.idReferent)),
                 icon: const Icon(Icons.event_available_rounded),
                 label: const Text('Prendre un rendez-vous'),
                 style: FilledButton.styleFrom(
@@ -60,22 +58,23 @@ class _OngletRendezVousState extends ConsumerState<OngletRendezVous> {
               child: Row(
                 children: [
                   for (final periode in PeriodeRendezVous.values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(periode.libelle),
-                        selected: periode == _periode,
-                        showCheckmark: false,
-                        onSelected: (_) => setState(() => _periode = periode),
-                        labelStyle: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: periode == _periode ? Colors.white : CouleursCnx.texte,
+                    ElementDefilant(
+                      constructeur: (reveler) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(periode.libelle),
+                          selected: periode == _periode,
+                          showCheckmark: false,
+                          onSelected: (_) {
+                            reveler();
+                            setState(() => _periode = periode);
+                          },
+                          labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: periode == _periode ? Colors.white : CouleursCnx.texte),
+                          selectedColor: CouleursCnx.texte,
+                          backgroundColor: CouleursCnx.surface,
+                          side: BorderSide(color: periode == _periode ? CouleursCnx.texte : CouleursCnx.bordure),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
-                        selectedColor: CouleursCnx.texte,
-                        backgroundColor: CouleursCnx.surface,
-                        side: BorderSide(color: periode == _periode ? CouleursCnx.texte : CouleursCnx.bordure),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                       ),
                     ),
                 ],
@@ -85,16 +84,11 @@ class _OngletRendezVousState extends ConsumerState<OngletRendezVous> {
               AffichageVide(
                 icone: Icons.event_outlined,
                 titre: 'Aucun rendez-vous',
-                texte: _periode == PeriodeRendezVous.tout
-                    ? "Aucun rendez-vous lié à cette affaire pour l'instant."
-                    : 'Aucun rendez-vous sur cette période.',
+                texte: _periode == PeriodeRendezVous.tout ? "Aucun rendez-vous lié à cette affaire pour l'instant." : 'Aucun rendez-vous sur cette période.',
               )
             else
               for (final r in affiches)
-                CarteRendezVous(
-                  rendezVous: r,
-                  surAppui: widget.peutOuvrir ? () => context.push(Routes.versDetailRendezVous(r.id)) : null,
-                ),
+                CarteRendezVous(rendezVous: r, surAppui: widget.peutOuvrir ? () => context.push(Routes.versDetailRendezVous(r.id)) : null),
           ],
         );
       },

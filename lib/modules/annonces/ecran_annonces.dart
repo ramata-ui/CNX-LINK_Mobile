@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../composants/defilement.dart';
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
 import '../../noyau/format/format_cnx.dart';
@@ -255,7 +256,10 @@ class _Pilule extends StatelessWidget {
       shape: StadiumBorder(side: BorderSide(color: actif ? CouleursCnx.primaireVif : const Color(0xFFE5E7EB))),
       child: InkWell(
         customBorder: const StadiumBorder(),
-        onTap: surAppui,
+        onTap: () {
+          revelerElement(context);
+          surAppui();
+        },
         child: Container(
           height: 40,
           padding: const EdgeInsets.symmetric(horizontal: 14),

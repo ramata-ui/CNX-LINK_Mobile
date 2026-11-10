@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../composants/defilement.dart';
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
 import '../../composants/linky.dart';
@@ -49,11 +50,7 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
           Expanded(
             child: utilisateur == null
                 ? const AffichageChargement()
-                : AffichageAsynchrone(
-                    valeur: requetes,
-                    surReessai: () => ref.invalidate(requetesProvider),
-                    contenu: (liste) => _contenu(liste, utilisateur),
-                  ),
+                : AffichageAsynchrone(valeur: requetes, surReessai: () => ref.invalidate(requetesProvider), contenu: (liste) => _contenu(liste, utilisateur)),
           ),
         ],
       ),
@@ -109,19 +106,13 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
                 TextField(
                   onChanged: (texte) => setState(() => _recherche = texte),
                   textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(
-                    hintText: 'Rechercher une requête',
-                    prefixIcon: Icon(Icons.search_rounded),
-                  ),
+                  decoration: const InputDecoration(hintText: 'Rechercher une requête', prefixIcon: Icon(Icons.search_rounded)),
                 ),
                 if (avecBascule) ...[
                   const SizedBox(height: 10),
                   BasculeVueRequetes(messagerie: messagerie, surChoix: (choix) => setState(() => _messagerie = choix)),
                 ],
-                if (avecStatut) ...[
-                  const SizedBox(height: 10),
-                  _FiltreStatuts(statut: _statut, surChoix: (statut) => setState(() => _statut = statut)),
-                ],
+                if (avecStatut) ...[const SizedBox(height: 10), _FiltreStatuts(statut: _statut, surChoix: (statut) => setState(() => _statut = statut))],
                 const SizedBox(height: 12),
                 if (affichees.isEmpty)
                   Padding(
@@ -140,19 +131,14 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
                           ),
                   )
                 else if (messagerie)
-                  ListeConversations(
-                    requetes: affichees,
-                    surAppui: (requete) => context.push(Routes.versMessagerieRequete(requete.id)),
-                  )
+                  ListeConversations(requetes: affichees, surAppui: (requete) => context.push(Routes.versMessagerieRequete(requete.id)))
                 else
                   for (final requete in affichees) ...[
                     CarteRequete(
                       requete: requete,
                       afficherAuteur: onglet != OngletRequetes.soumises || !estDeMoi(requete, utilisateur),
                       // Une requête annulée ne s'ouvre pas, comme sur le site web.
-                      surAppui: requete.statut == 'cancelled' || !droits.ouvrirDetail
-                          ? null
-                          : () => context.push(Routes.versConversation(requete.id)),
+                      surAppui: requete.statut == 'cancelled' || !droits.ouvrirDetail ? null : () => context.push(Routes.versConversation(requete.id)),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -165,11 +151,11 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
   }
 
   static String _texteVide(OngletRequetes onglet) => switch (onglet) {
-        OngletRequetes.soumises => 'Aucune requête soumise.',
-        OngletRequetes.recues => 'Aucune requête reçue.',
-        OngletRequetes.attente => 'Aucune requête en attente.',
-        OngletRequetes.cnxone => 'Aucun ticket CNXONE.',
-      };
+    OngletRequetes.soumises => 'Aucune requête soumise.',
+    OngletRequetes.recues => 'Aucune requête reçue.',
+    OngletRequetes.attente => 'Aucune requête en attente.',
+    OngletRequetes.cnxone => 'Aucun ticket CNXONE.',
+  };
 }
 
 class _BarreOnglets extends StatelessWidget {
@@ -189,26 +175,24 @@ class _BarreOnglets extends StatelessWidget {
         child: Row(
           children: [
             for (final onglet in onglets)
-              InkWell(
-                onTap: () => surChoix(onglet),
-                child: Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: onglet == actuel ? CouleursCnx.primaireVif : CouleursCnx.bordure,
-                        width: onglet == actuel ? 2.5 : 1,
+              ElementDefilant(
+                constructeur: (reveler) => InkWell(
+                  onTap: () {
+                    reveler();
+                    surChoix(onglet);
+                  },
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: onglet == actuel ? CouleursCnx.primaireVif : CouleursCnx.bordure, width: onglet == actuel ? 2.5 : 1),
                       ),
                     ),
-                  ),
-                  child: Text(
-                    '${onglet.libelle} ${comptes[onglet]}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: onglet == actuel ? CouleursCnx.texte : CouleursCnx.texteSecondaire,
+                    child: Text(
+                      '${onglet.libelle} ${comptes[onglet]}',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: onglet == actuel ? CouleursCnx.texte : CouleursCnx.texteSecondaire),
                     ),
                   ),
                 ),
@@ -231,30 +215,30 @@ class _FiltreStatuts extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget pastille(String libelle, String? valeur) {
       final actif = statut == valeur;
-      return Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: ChoiceChip(
-          label: Text(libelle),
-          selected: actif,
-          showCheckmark: false,
-          onSelected: (_) => surChoix(valeur),
-          labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: actif ? Colors.white : CouleursCnx.texte),
-          selectedColor: CouleursCnx.texte,
-          backgroundColor: CouleursCnx.surface,
-          side: BorderSide(color: actif ? CouleursCnx.texte : CouleursCnx.bordure),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      return ElementDefilant(
+        constructeur: (reveler) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ChoiceChip(
+            label: Text(libelle),
+            selected: actif,
+            showCheckmark: false,
+            onSelected: (_) {
+              reveler();
+              surChoix(valeur);
+            },
+            labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: actif ? Colors.white : CouleursCnx.texte),
+            selectedColor: CouleursCnx.texte,
+            backgroundColor: CouleursCnx.surface,
+            side: BorderSide(color: actif ? CouleursCnx.texte : CouleursCnx.bordure),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          ),
         ),
       );
     }
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          pastille('Tous', null),
-          for (final valeur in ordreStatuts) pastille(libelleStatut(valeur), valeur),
-        ],
-      ),
+      child: Row(children: [pastille('Tous', null), for (final valeur in ordreStatuts) pastille(libelleStatut(valeur), valeur)]),
     );
   }
 }
