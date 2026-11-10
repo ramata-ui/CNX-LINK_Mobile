@@ -10,6 +10,7 @@ import '../../composants/champ_texte.dart';
 import '../../composants/etats_affichage.dart';
 import '../../composants/linky.dart';
 import '../../composants/messages.dart';
+import '../../composants/recadrage_photo.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/format/format_cnx.dart';
 import '../../noyau/navigation/routes.dart';
@@ -129,7 +130,10 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
   Future<void> _choisirPhoto() async {
     final choisis = await FilePicker.pickFiles(type: FileType.image);
     final chemin = choisis.isEmpty ? null : choisis.first.path;
-    if (chemin != null && mounted) setState(() => _photo = File(chemin));
+    if (chemin == null || !mounted) return;
+    // Recadrée comme sur WhatsApp avant d'être retenue.
+    final recadree = await recadrerPhoto(context, File(chemin));
+    if (recadree != null && mounted) setState(() => _photo = recadree);
   }
 
   Future<void> _enregistrer() async {
