@@ -58,7 +58,6 @@ class _Contenu extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        BandeauBienvenue(nomComplet: donnees.utilisateur.nomComplet),
         if (completion != null) AlerteProfil(pourcentage: completion),
         if (donnees.cartes.isNotEmpty) ...[CartesStatistiques(cartes: donnees.cartes), espace],
         if (donnees.projetsEnCours != null) ...[
