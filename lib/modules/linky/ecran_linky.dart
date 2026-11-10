@@ -129,7 +129,14 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
       body: SafeArea(
         child: Column(
           children: [
-            _EnteteLinky(surNouvelle: messages.any((m) => !m.deLinky) ? _conversation.reinitialiser : null, surFermer: _fermer),
+            _EnteteLinky(
+              surNouvelle: messages.any((m) => !m.deLinky) ? _conversation.reinitialiser : null,
+              surFermer: _fermer,
+              surTerminer: () {
+                _conversation.reinitialiser();
+                _fermer();
+              },
+            ),
             Expanded(
               child: messages.isEmpty
                   ? const _Accueil()
@@ -183,10 +190,13 @@ const _fondConversation = Color(0xFFF0F2F5);
 
 // En-tête d'une conversation, comme dans WhatsApp : retour, avatar, nom, menu.
 class _EnteteLinky extends StatelessWidget {
-  const _EnteteLinky({required this.surNouvelle, required this.surFermer});
+  const _EnteteLinky({required this.surNouvelle, required this.surFermer, required this.surTerminer});
 
   final VoidCallback? surNouvelle;
+
+  // Retour : la conversation est gardée. Croix : elle est terminée, comme « Fermer » sur le site.
   final VoidCallback surFermer;
+  final VoidCallback surTerminer;
 
   @override
   Widget build(BuildContext context) {
@@ -220,6 +230,7 @@ class _EnteteLinky extends StatelessWidget {
                 ),
               ],
             ),
+            IconButton(tooltip: 'Fermer la conversation', onPressed: surTerminer, icon: const Icon(Icons.close_rounded)),
           ],
         ),
       ),
