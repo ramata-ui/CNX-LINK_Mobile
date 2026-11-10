@@ -198,7 +198,7 @@ class _EnteteLinky extends StatelessWidget {
         child: Row(
           children: [
             IconButton(tooltip: 'Retour', onPressed: surFermer, icon: const Icon(Icons.arrow_back_rounded)),
-            const BouleLinky(taille: 40, avecOmbre: false),
+            const BouleLinky(taille: 40),
             const SizedBox(width: 10),
             const Expanded(
               child: Column(

@@ -42,7 +42,7 @@ class BulleLinky extends ConsumerStatefulWidget {
 }
 
 class _BulleLinkyState extends ConsumerState<BulleLinky> {
-  static const _taille = 48.0;
+  static const _taille = 56.0;
   static const _hauteurBarreBas = 56.0;
   static const _tailleBoutonRond = 56.0;
   static const _marge = 16.0;
@@ -67,7 +67,7 @@ class _BulleLinkyState extends ConsumerState<BulleLinky> {
     return (haut: ecran.padding.top + 76, bas: basPage);
   }
 
-  void _ouvrir(GoRouter routeur) => routeur.push(Routes.versLinky(routeur.routerDelegate.currentConfiguration.uri.toString()));
+  void _ouvrir(GoRouter routeur) => routeur.push(Routes.versLinky(routeur.state.uri.toString()));
 
   void _relacher(MediaQueryData ecran, String chemin) {
     final position = _enGlissement;
@@ -90,7 +90,8 @@ class _BulleLinkyState extends ConsumerState<BulleLinky> {
     return ListenableBuilder(
       listenable: routeur.routerDelegate,
       builder: (context, _) {
-        final chemin = routeur.routerDelegate.currentConfiguration.uri.path;
+        // Page du dessus, y compris une page ouverte par-dessus (le chat, les Requêtes).
+        final chemin = routeur.state.uri.path;
         // Clavier ouvert : la bulle s'efface pour ne rien cacher.
         if (!connecte || !_pagesAvecLinky.contains(chemin) || ecran.viewInsets.bottom > 0) return const SizedBox.shrink();
 
@@ -114,19 +115,17 @@ class _BulleLinkyState extends ConsumerState<BulleLinky> {
               child: Semantics(
                 button: true,
                 label: 'Demander à Linky',
-                child: Tooltip(
-                  message: 'Demander à Linky',
-                  child: GestureDetector(
-                    onTap: () => _ouvrir(routeur),
-                    onPanStart: (_) => setState(() => _enGlissement = position),
-                    onPanUpdate: (details) => setState(() => _enGlissement = (_enGlissement ?? position) + details.delta),
-                    onPanEnd: (_) => _relacher(ecran, chemin),
-                    onPanCancel: () => _relacher(ecran, chemin),
-                    child: AnimatedScale(
-                      scale: glisse ? 1.1 : 1,
-                      duration: const Duration(milliseconds: 150),
-                      child: const BouleLinky(taille: _taille),
-                    ),
+                // Pas de Tooltip ici : la bulle est posée au-dessus du navigateur, sans Overlay.
+                child: GestureDetector(
+                  onTap: () => _ouvrir(routeur),
+                  onPanStart: (_) => setState(() => _enGlissement = position),
+                  onPanUpdate: (details) => setState(() => _enGlissement = (_enGlissement ?? position) + details.delta),
+                  onPanEnd: (_) => _relacher(ecran, chemin),
+                  onPanCancel: () => _relacher(ecran, chemin),
+                  child: AnimatedScale(
+                    scale: glisse ? 1.1 : 1,
+                    duration: const Duration(milliseconds: 150),
+                    child: const BouleLinky(taille: _taille),
                   ),
                 ),
               ),
@@ -138,31 +137,25 @@ class _BulleLinkyState extends ConsumerState<BulleLinky> {
   }
 }
 
-// Tête de Linky dans un rond blanc cerclé de vert : la bulle, et l'avatar du chat.
+// Tête de Linky dans un rond transparent cerclé de vert : la bulle, et l'avatar du chat.
 class BouleLinky extends StatelessWidget {
-  const BouleLinky({super.key, required this.taille, this.expression = ExpressionLinky.clignement, this.avecOmbre = true});
+  const BouleLinky({super.key, required this.taille, this.expression = ExpressionLinky.clignement});
 
   final double taille;
   final ExpressionLinky expression;
-  final bool avecOmbre;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: taille,
       height: taille,
-      padding: EdgeInsets.all(taille * 0.05),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF12B86A), Color(0xFF077A44)]),
-        boxShadow: avecOmbre ? const [BoxShadow(color: Color(0x40111928), blurRadius: 12, offset: Offset(0, 4))] : null,
+        border: Border.all(color: const Color(0xFF099955), width: taille >= 50 ? 3 : 2),
       ),
-      child: Container(
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        clipBehavior: Clip.antiAlias,
-        alignment: Alignment.bottomCenter,
-        child: ImageLinky(expression, taille: taille * 0.82),
-      ),
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.bottomCenter,
+      child: ImageLinky(expression, taille: taille * 0.84),
     );
   }
 }
