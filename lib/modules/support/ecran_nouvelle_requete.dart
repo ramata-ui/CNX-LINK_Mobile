@@ -24,9 +24,12 @@ import 'regles_support.dart';
 // priorité, objet, description (facultative en catégorie « Classique ») et une
 // pièce jointe selon le droit. Ouverte depuis une fiche projet, le projet est présélectionné.
 class EcranNouvelleRequete extends ConsumerStatefulWidget {
-  const EcranNouvelleRequete({super.key, this.idProjetInitial});
+  const EcranNouvelleRequete({super.key, this.idProjetInitial, this.preRemplissage});
 
   final int? idProjetInitial;
+
+  // Demande venue de Mes demandes (accès, offre, engagement, support) : champs pré-remplis.
+  final PreRemplissageRequete? preRemplissage;
 
   @override
   ConsumerState<EcranNouvelleRequete> createState() => _EcranNouvelleRequeteState();
@@ -44,15 +47,39 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
   bool _touche = false;
   String? _erreur;
 
+  // Type imposé par la cible de la demande : catégorie et type ne se changent pas.
+  bool _typeVerrouille = false;
+  bool _catalogueApplique = false;
+
   @override
   void initState() {
     super.initState();
+    final pre = widget.preRemplissage;
+    _sujet.text = pre?.sujet ?? '';
+    _description.text = pre?.description ?? '';
     // Après une première tentative, les erreurs disparaissent pendant la saisie.
     for (final controleur in [_sujet, _description]) {
       controleur.addListener(() {
         if (_touche) setState(() {});
       });
     }
+  }
+
+  // Une fois le catalogue et les priorités chargés : type de la cible (verrouillé),
+  // sinon type du libellé pré-rempli, et priorité retrouvée par son libellé ou son code.
+  void _appliquerPreRemplissage(List<CategorieSupport> categories, List<PrioriteRequete> priorites) {
+    final pre = widget.preRemplissage;
+    if (_catalogueApplique || pre == null) return;
+    _catalogueApplique = true;
+    final cible = typeDeLaCible(categories, pre.cible);
+    final choix = cible ?? typeDeLibelle(categories, pre.type);
+    if (choix != null) {
+      _categorie = choix.categorie;
+      _type = choix.type;
+      _typeVerrouille = cible != null;
+    }
+    final voulue = (pre.priorite ?? '').toLowerCase();
+    _priorite ??= priorites.where((p) => p.code.toLowerCase() == voulue || p.libelle.toLowerCase() == voulue).firstOrNull?.code;
   }
 
   @override
@@ -88,6 +115,7 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
   }
 
   Widget _formulaire(List<CategorieSupport> categories, List<PrioriteRequete> priorites) {
+    _appliquerPreRemplissage(categories, priorites);
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
     final droits = utilisateur == null ? null : DroitsSupport.de(utilisateur);
     final projets = _projetsPossibles(utilisateur?.peut('client.pipeline') ?? false);
@@ -105,7 +133,7 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
           valeur: _categorie,
           options: [for (final c in categories) if (c.actif) (valeur: c, libelle: c.libelle)],
           erreur: requis(_categorie == null),
-          surChoix: _envoiEnCours
+          surChoix: _envoiEnCours || _typeVerrouille
               ? null
               : (categorie) => setState(() {
                     _categorie = categorie;
@@ -121,7 +149,7 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
           valeur: _type,
           options: [for (final t in _categorie?.types ?? const <TypeSupport>[]) if (t.actif) (valeur: t, libelle: t.libelle)],
           erreur: requis(_type == null),
-          surChoix: _envoiEnCours || _categorie == null ? null : (type) => setState(() => _type = type),
+          surChoix: _envoiEnCours || _typeVerrouille || _categorie == null ? null : (type) => setState(() => _type = type),
         ),
         if (champProjet) ...[
           espace,
@@ -213,6 +241,8 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
           priorite: _priorite!,
           description: _description.text,
           idProjet: champProjet ? projetChoisi : null,
+          idOffre: widget.preRemplissage?.idOffre,
+          idDomaine: widget.preRemplissage?.idDomaine,
           fichier: _fichier,
         );
     if (!mounted) return;

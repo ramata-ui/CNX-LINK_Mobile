@@ -161,6 +161,7 @@ class RequeteSupport {
     this.assigneeAMoi,
     this.idProjet,
     this.nomProjet,
+    this.idOffre,
     this.source,
     this.corpsEmail,
     this.piecesJointes = const [],
@@ -197,6 +198,9 @@ class RequeteSupport {
   final bool? assigneeAMoi;
   final int? idProjet;
   final String? nomProjet;
+
+  // Offre d'un domaine de capacités sur laquelle porte la demande (Mes demandes).
+  final int? idOffre;
 
   // Absent pour une requête native, « cnxone » pour un ticket escaladé par CNXONE.
   final String? source;
@@ -252,7 +256,8 @@ class RequeteSupport {
           : null,
       agent: agent is Map ? PersonneRequete.depuisJson(Map<String, dynamic>.from(agent)) : null,
       assigneeAMoi: json['assigned_to_me'] is bool ? json['assigned_to_me'] as bool : null,
-      idProjet: projet is Map ? _entier(projet['id']) : null,
+      idProjet: projet is Map ? _entier(projet['id']) : _entier(json['project_id']),
+      idOffre: _entier(json['capability_domain_offer_id']) ?? (json['capability_domain_offer'] is Map ? _entier(json['capability_domain_offer']['id']) : null),
       nomProjet: projet is Map ? _texte(projet['name']) : null,
       source: _texte(json['source']),
       corpsEmail: _texte(json['email_body']),
@@ -307,7 +312,7 @@ class CommentaireRequete {
 
 // Type de requête du catalogue (deuxième niveau).
 class TypeSupport {
-  const TypeSupport({required this.id, required this.code, required this.libelle, required this.actif, this.ordre});
+  const TypeSupport({required this.id, required this.code, required this.libelle, required this.actif, this.ordre, this.idPlateforme, this.idDomaine});
 
   final int id;
   final String code;
@@ -315,12 +320,18 @@ class TypeSupport {
   final bool actif;
   final int? ordre;
 
+  // Type rattaché à une plateforme ou à un domaine de capacités (catalogue de support).
+  final int? idPlateforme;
+  final int? idDomaine;
+
   factory TypeSupport.depuisJson(Map<String, dynamic> json) => TypeSupport(
         id: _entier(json['id']) ?? 0,
         code: json['code'] as String? ?? '',
         libelle: json['label'] as String? ?? '',
         actif: json['is_active'] != false && json['is_active'] != 0,
         ordre: _entier(json['display_order']),
+        idPlateforme: _entier(json['cnx_platform_id']),
+        idDomaine: _entier(json['capability_domain_id']),
       );
 }
 
@@ -363,4 +374,34 @@ class PrioriteRequete {
 
   final String code;
   final String libelle;
+}
+
+// Cible d'une demande venue de Mes demandes : le type de requête correspondant est imposé.
+class CibleRequete {
+  const CibleRequete({this.idPlateforme, this.idDomaine, this.nom, this.code});
+
+  final int? idPlateforme;
+  final int? idDomaine;
+  final String? nom;
+  final String? code;
+}
+
+// Nouvelle requête pré-remplie (demande d'accès, d'offre, d'engagement, de support),
+// comme le tiroir du site web.
+class PreRemplissageRequete {
+  const PreRemplissageRequete({this.sujet, this.type, this.priorite, this.description, this.idOffre, this.idDomaine, this.cible});
+
+  final String? sujet;
+
+  // Libellé d'un type du catalogue, retrouvé à l'ouverture.
+  final String? type;
+
+  // Libellé ou code d'une priorité.
+  final String? priorite;
+  final String? description;
+
+  // Offre et domaine de capacités auxquels lier la requête.
+  final int? idOffre;
+  final int? idDomaine;
+  final CibleRequete? cible;
 }

@@ -88,6 +88,8 @@ class DepotSupport {
     required String priorite,
     required String description,
     int? idProjet,
+    int? idOffre,
+    int? idDomaine,
     FichierClasse? fichier,
   }) =>
       appelerApi(() async {
@@ -97,6 +99,9 @@ class DepotSupport {
           'priority': priorite,
           if (description.trim().isNotEmpty) 'description': texteVersHtml(description),
           if (idProjet != null) 'project_id': '$idProjet',
+          // Demande d'offre ou d'engagement depuis Mes demandes : l'opportunité générée en hérite.
+          if (idOffre != null) 'capability_domain_offer_id': '$idOffre',
+          if (idDomaine != null) 'capability_domain_id': '$idDomaine',
           ...?fichier?.classement.champs('attachment'),
         });
         if (fichier != null) donnees.files.add(MapEntry('attachment', await versEnvoi(fichier.fichier)));

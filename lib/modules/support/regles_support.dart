@@ -335,3 +335,40 @@ extension _TriPar<T> on Iterable<T> {
     return [for (final (_, element) in paires) element];
   }
 }
+
+// Texte compacté pour comparer des noms : sans accents, espaces ni ponctuation.
+String _compacter(String? texte) => _sansAccents(texte ?? '').replaceAll(RegExp('[^a-z0-9]'), '');
+
+// Type imposé par la cible d'une demande venue de Mes demandes, comme le site web :
+// le type rattaché à la plateforme ou au domaine, sinon celui de même code ou de même nom
+// dans une catégorie de la bonne source.
+({CategorieSupport categorie, TypeSupport type})? typeDeLaCible(List<CategorieSupport> categories, CibleRequete? cible) {
+  if (cible == null) return null;
+  final source = cible.idPlateforme != null ? 'cnx_platform' : cible.idDomaine != null ? 'capability_domain' : null;
+  if (source == null) return null;
+  final paires = [
+    for (final categorie in categories)
+      for (final type in categorie.types)
+        if (type.actif) (categorie: categorie, type: type),
+  ];
+  return paires
+          .where((p) => (cible.idPlateforme != null && p.type.idPlateforme == cible.idPlateforme) || (cible.idDomaine != null && p.type.idDomaine == cible.idDomaine))
+          .firstOrNull ??
+      paires
+          .where((p) =>
+              p.categorie.source == source &&
+              ((cible.code != null && cible.code!.isNotEmpty && _compacter(p.type.code) == _compacter(cible.code)) ||
+                  (cible.nom != null && cible.nom!.isNotEmpty && _compacter(p.type.libelle) == _compacter(cible.nom))))
+          .firstOrNull;
+}
+
+// Type pré-rempli par son libellé (« Technique »), sans cible.
+({CategorieSupport categorie, TypeSupport type})? typeDeLibelle(List<CategorieSupport> categories, String? libelle) {
+  if (libelle == null || libelle.isEmpty) return null;
+  for (final categorie in categories) {
+    for (final type in categorie.types) {
+      if (type.actif && _compacter(type.libelle) == _compacter(libelle)) return (categorie: categorie, type: type);
+    }
+  }
+  return null;
+}

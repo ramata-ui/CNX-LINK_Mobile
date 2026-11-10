@@ -13,6 +13,7 @@ import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
 import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/documents/ecran_documents.dart';
 import '../../modules/linky/ecran_linky.dart';
+import '../../modules/mes_demandes/ecran_mes_demandes.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/pages_legales/ecran_page_legale.dart';
 import '../../modules/notifications/ecran_notifications.dart';
@@ -30,6 +31,7 @@ import '../../modules/support/ecran_conversation_requete.dart';
 import '../../modules/support/ecran_nouvelle_requete.dart';
 import '../../modules/support/ecran_requete.dart';
 import '../../modules/support/ecran_requetes.dart';
+import '../../modules/support/modeles_support.dart';
 import '../../modules/support/regles_support.dart';
 import '../session/session.dart';
 import 'coquille_principale.dart';
@@ -122,7 +124,11 @@ final routeurProvider = Provider<GoRouter>((ref) {
       // ?projet= : ouverte depuis une fiche projet, le projet est présélectionné.
       GoRoute(
         path: Routes.nouvelleRequete,
-        builder: (_, etat) => EcranNouvelleRequete(idProjetInitial: int.tryParse(etat.uri.queryParameters['projet'] ?? '')),
+        // extra : demande pré-remplie depuis Mes demandes.
+        builder: (_, etat) => EcranNouvelleRequete(
+          idProjetInitial: int.tryParse(etat.uri.queryParameters['projet'] ?? ''),
+          preRemplissage: etat.extra is PreRemplissageRequete ? etat.extra! as PreRemplissageRequete : null,
+        ),
       ),
       GoRoute(
         path: Routes.messagerieRequete,
@@ -132,7 +138,7 @@ final routeurProvider = Provider<GoRouter>((ref) {
         path: Routes.conversation,
         builder: (_, etat) => EcranRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
-      _page(Routes.mesDemandes, 'Mes demandes'),
+      GoRoute(path: Routes.mesDemandes, builder: (_, _) => const EcranMesDemandes()),
       GoRoute(
         path: Routes.annonces,
         builder: (_, etat) => EcranAnnonces(moisEnCoursSeulement: etat.uri.queryParameters['periode'] == 'mois'),

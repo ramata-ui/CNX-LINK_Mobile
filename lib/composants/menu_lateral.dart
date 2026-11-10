@@ -41,7 +41,8 @@ class MenuLateral extends ConsumerWidget {
               const SizedBox(height: 18),
               const Divider(height: 1, color: _CouleursMenu.trait),
               const SizedBox(height: 12),
-              const _EntreeMenu(icone: Icons.assignment_outlined, libelle: 'Mes demandes', chemin: Routes.mesDemandes),
+              if (utilisateur?.peut('client.home') ?? false)
+                const _EntreeMenu(icone: Icons.assignment_outlined, libelle: 'Mes demandes', chemin: Routes.mesDemandes),
               if (voitSupport)
                 _EntreeMenu(
                   icone: Icons.support_agent_rounded,
