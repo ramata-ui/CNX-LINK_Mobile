@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../modules/linky/fenetre_linky.dart';
 import '../modules/notifications/depot_notifications.dart';
+import 'linky.dart';
 import '../noyau/navigation/routes.dart';
 import '../noyau/theme/couleurs.dart';
 
@@ -68,6 +70,8 @@ class Entete extends StatelessWidget {
               if (action != null) ...[const SizedBox(width: 8), action!],
               if (afficherNotifications) ...[
                 const SizedBox(width: 8),
+                const _BoutonLinky(),
+                const SizedBox(width: 8),
                 _BoutonNotifications(nonLuesForcees: notificationsNonLues),
               ],
             ],
@@ -100,6 +104,31 @@ class BoutonRond extends StatelessWidget {
             width: 44,
             height: 44,
             child: Icon(icone, size: 22, color: CouleursCnx.texte),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Linky qui cligne des yeux, comme la bulle du site web : ouvre le chat.
+class _BoutonLinky extends StatelessWidget {
+  const _BoutonLinky();
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Demander à Linky',
+      child: Material(
+        color: CouleursCnx.fondBoutonRond,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => ouvrirLinky(context),
+          child: const SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(child: ImageLinky(ExpressionLinky.clignement, taille: 34)),
           ),
         ),
       ),
