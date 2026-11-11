@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../modules/cnx_brand/depot_cnx_brand.dart';
 import '../modules/support/depot_support.dart';
 import '../noyau/format/format_cnx.dart';
 import '../noyau/navigation/routes.dart';
@@ -24,6 +25,8 @@ class MenuLateral extends ConsumerWidget {
     final nonLus = voitSupport
         ? (ref.watch(requetesProvider).value ?? const []).fold<int>(0, (total, requete) => total + requete.nonLus)
         : 0;
+    // Point vert tant qu'un document mis en avant n'a pas été ouvert, comme sur le site.
+    final voitBrand = utilisateur?.peut('client.brand') ?? false;
 
     return Drawer(
       width: 280,
@@ -51,7 +54,13 @@ class MenuLateral extends ConsumerWidget {
                   pastille: nonLus > 0 ? (nonLus > 99 ? '99+' : '$nonLus') : null,
                 ),
               const _EntreeMenu(icone: Icons.campaign_outlined, libelle: 'Annonces', chemin: Routes.annonces),
-              const _EntreeMenu(icone: Icons.palette_outlined, libelle: 'CNX Brand', chemin: Routes.cnxBrand),
+              if (voitBrand)
+                _EntreeMenu(
+                  icone: Icons.palette_outlined,
+                  libelle: 'CNX Brand',
+                  chemin: Routes.cnxBrand,
+                  point: ref.watch(nouveauteBrandProvider),
+                ),
               const _EntreeMenu(icone: Icons.settings_outlined, libelle: 'Paramètres', chemin: Routes.securite),
               const _EntreeMenu(icone: Icons.menu_book_outlined, libelle: 'Documentation', chemin: Routes.documentation),
               const Spacer(),
@@ -149,12 +158,15 @@ class _EnteteUtilisateur extends StatelessWidget {
 }
 
 class _EntreeMenu extends StatelessWidget {
-  const _EntreeMenu({required this.icone, required this.libelle, required this.chemin, this.pastille});
+  const _EntreeMenu({required this.icone, required this.libelle, required this.chemin, this.pastille, this.point = false});
 
   final IconData icone;
   final String libelle;
   final String chemin;
   final String? pastille;
+
+  // Simple point vert de nouveauté, sans nombre.
+  final bool point;
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +196,13 @@ class _EntreeMenu extends StatelessWidget {
                   pastille!,
                   style: const TextStyle(color: _CouleursMenu.textePastille, fontSize: 12, fontWeight: FontWeight.w700),
                 ),
+              ),
+            if (point && pastille == null)
+              Container(
+                width: 10,
+                height: 10,
+                margin: const EdgeInsets.only(right: 6),
+                decoration: const BoxDecoration(color: _CouleursMenu.pastille, shape: BoxShape.circle),
               ),
           ],
         ),

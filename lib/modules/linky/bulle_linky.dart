@@ -26,6 +26,7 @@ const _pagesAvecLinky = {
   Routes.requetes,
   Routes.annonces,
   Routes.notifications,
+  Routes.cnxBrand,
 };
 
 // Onglets de la barre du bas : la bulle se pose au-dessus de la barre.

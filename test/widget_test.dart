@@ -37,6 +37,12 @@ class _FaussesPreferences implements PreferencesLocales {
 
   @override
   Future<void> enregistrerResterConnecte(bool valeur) async {}
+
+  @override
+  Future<Set<int>> documentsBrandVus(int idUtilisateur) async => {};
+
+  @override
+  Future<void> enregistrerDocumentsBrandVus(int idUtilisateur, Set<int> ids) async {}
 }
 
 Future<void> _lancer(WidgetTester tester, {String? jeton, bool presentationVue = false}) async {

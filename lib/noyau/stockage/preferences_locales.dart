@@ -18,4 +18,14 @@ class PreferencesLocales {
   Future<bool> resterConnecte() async => await _preferences.getBool(_cleResterConnecte) ?? true;
 
   Future<void> enregistrerResterConnecte(bool valeur) => _preferences.setBool(_cleResterConnecte, valeur);
+
+  // Documents CNX Brand mis en avant déjà ouverts, par utilisateur : le badge
+  // « Nouveau » disparaît dès l'ouverture, comme sur le site web.
+  Future<Set<int>> documentsBrandVus(int idUtilisateur) async {
+    final ids = await _preferences.getStringList('cnx_brand_vus_$idUtilisateur') ?? const [];
+    return {for (final id in ids) ?int.tryParse(id)};
+  }
+
+  Future<void> enregistrerDocumentsBrandVus(int idUtilisateur, Set<int> ids) =>
+      _preferences.setStringList('cnx_brand_vus_$idUtilisateur', [for (final id in ids) '$id']);
 }

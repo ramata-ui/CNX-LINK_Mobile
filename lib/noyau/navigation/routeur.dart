@@ -10,6 +10,7 @@ import '../../modules/authentification/ecran_connexion.dart';
 import '../../modules/authentification/ecran_demande_acces.dart';
 import '../../modules/authentification/ecran_double_authentification.dart';
 import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
+import '../../modules/cnx_brand/ecran_cnx_brand.dart';
 import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/documents/ecran_documents.dart';
 import '../../modules/linky/ecran_linky.dart';
@@ -151,7 +152,7 @@ final routeurProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: Routes.notifications, builder: (_, _) => const EcranNotifications()),
-      _page(Routes.cnxBrand, 'CNX Brand'),
+      GoRoute(path: Routes.cnxBrand, builder: (_, _) => const EcranCnxBrand()),
       _page(Routes.documentation, 'Documentation'),
       GoRoute(path: Routes.mesInformations, builder: (_, _) => const EcranMesInformations()),
       GoRoute(path: Routes.securite, builder: (_, _) => const EcranParametres()),
