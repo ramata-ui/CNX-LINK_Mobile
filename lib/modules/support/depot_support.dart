@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../noyau/api/exceptions_reseau.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/fichiers/classement_document.dart';
-import '../../noyau/fichiers/gestion_fichiers.dart';
 import '../../noyau/format/texte_html.dart';
 import '../../noyau/fournisseurs_noyau.dart';
 import 'modeles_support.dart';
@@ -54,8 +53,9 @@ class DepotSupport {
   // Le fichier part avec son classement (catégorie, sous-catégorie, type de document).
   Future<Resultat<void>> envoyerCommentaire(int id, String texte, {FichierClasse? fichier}) => appelerApi(() async {
         final contenu = texte.trim().isNotEmpty ? texte.trim() : (fichier?.nom ?? '');
-        final donnees = FormData.fromMap({'description': contenu, ...?fichier?.classement.champs('attachment')});
-        if (fichier != null) donnees.files.add(MapEntry('attachment', await versEnvoi(fichier.fichier)));
+        final donnees = FormData.fromMap({'description': contenu});
+        // Fichier du téléphone avec son classement, ou document du Drive par son id.
+        await fichier?.ajouterA(donnees, 'attachment');
         await _dio.post<dynamic>('/requests/$id/comments', data: donnees);
       });
 
@@ -102,9 +102,9 @@ class DepotSupport {
           // Demande d'offre ou d'engagement depuis Mes demandes : l'opportunité générée en hérite.
           if (idOffre != null) 'capability_domain_offer_id': '$idOffre',
           if (idDomaine != null) 'capability_domain_id': '$idDomaine',
-          ...?fichier?.classement.champs('attachment'),
         });
-        if (fichier != null) donnees.files.add(MapEntry('attachment', await versEnvoi(fichier.fichier)));
+        // Fichier du téléphone avec son classement, ou document du Drive par son id.
+        await fichier?.ajouterA(donnees, 'attachment');
         await _dio.post<dynamic>('/requests', data: donnees);
       });
 

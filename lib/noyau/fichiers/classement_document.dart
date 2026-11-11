@@ -8,6 +8,7 @@ import '../api/exceptions_reseau.dart';
 import '../api/resultat.dart';
 import '../fournisseurs_noyau.dart';
 import '../theme/couleurs.dart';
+import 'drive.dart';
 import 'gestion_fichiers.dart';
 
 // Classement d'un fichier déposé, comme le composant de dépôt du site web
@@ -96,22 +97,56 @@ class ClassementDocument {
 
 // Fichier choisi sur le téléphone, avec son classement.
 class FichierClasse {
-  const FichierClasse(this.fichier, this.classement);
+  const FichierClasse(File this.fichier, ClassementDocument this.classement) : drive = null;
 
-  final File fichier;
-  final ClassementDocument classement;
+  // Document déjà dans le Drive, rattaché par son id : ni copie, ni classement à choisir.
+  const FichierClasse.duDrive(DocumentDrive this.drive)
+      : fichier = null,
+        classement = null;
 
-  String get nom => fichier.uri.pathSegments.last;
+  final File? fichier;
+  final ClassementDocument? classement;
+  final DocumentDrive? drive;
+
+  String get nom => drive?.nom ?? fichier!.uri.pathSegments.last;
 
   // « devis.pdf · Offre » : nom et type choisi, pour la pastille du fichier joint.
-  String get libelle => classement.libelleType == null ? nom : '$nom · ${classement.libelleType}';
+  String get libelle => switch ((drive, classement?.libelleType)) {
+        (DocumentDrive(), _) => '$nom · Drive',
+        (_, final type?) => '$nom · $type',
+        _ => nom,
+      };
+
+  // Ajoute la pièce au formulaire : `{champ}` et son classement pour un fichier,
+  // `{champ}_document_id` pour un document du Drive (exclusif avec le fichier).
+  Future<void> ajouterA(FormData donnees, String champ) async {
+    final id = drive?.idDocument;
+    if (id != null) {
+      donnees.fields.add(MapEntry('${champ}_document_id', '$id'));
+      return;
+    }
+    donnees.fields.addAll(classement!.champs(champ).entries);
+    donnees.files.add(MapEntry(champ, await versEnvoi(fichier!)));
+  }
 }
 
-// Choix d'un fichier puis de son classement ; null si l'utilisateur renonce à l'une des deux étapes.
+// Choix d'un fichier (téléphone ou Drive CNX LINK) puis, pour un fichier du téléphone,
+// de son classement ; null si l'utilisateur renonce à l'une des étapes.
 Future<FichierClasse?> choisirFichierClasse(BuildContext context, WidgetRef ref, {required String module}) async {
-  final choisis = await ref.read(gestionFichiersProvider).choisir();
-  if (choisis.isEmpty || !context.mounted) return null;
-  final fichier = choisis.first;
+  final source = await choisirSourceFichier(context);
+  if (source == null || !context.mounted) return null;
+  File? fichier;
+  if (source == SourceFichier.drive) {
+    final choisi = (await choisirDansDrive(context, nombreMax: 1)).firstOrNull;
+    if (choisi == null || !context.mounted) return null;
+    if (choisi.parReference) return FichierClasse.duDrive(choisi);
+    // Sans id, le document est copié : il faut alors le classer comme un fichier du téléphone.
+    final copie = await ref.read(depotDriveProvider).copie(choisi);
+    if (copie case Succes(:final donnee)) fichier = donnee;
+  } else {
+    fichier = (await ref.read(gestionFichiersProvider).choisir()).firstOrNull;
+  }
+  if (fichier == null || !context.mounted) return null;
   final classement = await choisirClassement(context, nomFichier: fichier.uri.pathSegments.last, module: module);
   return classement == null ? null : FichierClasse(fichier, classement);
 }

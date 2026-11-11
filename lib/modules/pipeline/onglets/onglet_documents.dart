@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../composants/etats_affichage.dart';
 import '../../../composants/messages.dart';
 import '../../../noyau/api/resultat.dart';
+import '../../../noyau/fichiers/drive.dart';
 import '../../../noyau/fichiers/gestion_fichiers.dart';
 import '../../../noyau/format/format_cnx.dart';
 import '../../../noyau/theme/couleurs.dart';
@@ -50,15 +51,17 @@ class _OngletDocumentsState extends ConsumerState<OngletDocuments> {
   }
 
   Future<void> _deposer() async {
-    final fichiers = await ref.read(gestionFichiersProvider).choisir();
-    if (fichiers.isEmpty || !mounted) return;
+    // Téléphone ou Drive CNX LINK ; un document du Drive est rattaché par son id.
+    final choisis = await choisirPiecesJointes(context, ref);
+    if (choisis == null || !mounted) return;
+    final nombre = choisis.fichiers.length + choisis.idsDrive.length;
     setState(() => _depotEnCours = true);
-    final resultat = await ref.read(depotPipelineProvider).deposerDocuments(widget.affaire.id, fichiers);
+    final resultat = await ref.read(depotPipelineProvider).deposerDocuments(widget.affaire.id, choisis.fichiers, idsDrive: choisis.idsDrive);
     if (!mounted) return;
     setState(() => _depotEnCours = false);
     switch (resultat) {
       case Succes():
-        afficherMessage(context, fichiers.length > 1 ? '${fichiers.length} documents déposés.' : 'Document déposé.');
+        afficherMessage(context, nombre > 1 ? '$nombre documents déposés.' : 'Document déposé.');
         ref.invalidate(affaireProvider(widget.affaire.id));
       case Echec(:final erreur):
         afficherMessage(context, erreur.message, erreur: true);

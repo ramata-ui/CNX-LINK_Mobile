@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../composants/etats_affichage.dart';
 import '../../../composants/messages.dart';
 import '../../../noyau/api/resultat.dart';
+import '../../../noyau/fichiers/drive.dart';
 import '../../../noyau/fichiers/gestion_fichiers.dart';
 import '../../../noyau/format/format_cnx.dart';
 import '../../../noyau/theme/couleurs.dart';
@@ -46,6 +47,9 @@ class OngletEchanges extends ConsumerStatefulWidget {
 class _OngletEchangesState extends ConsumerState<OngletEchanges> {
   final _saisie = TextEditingController();
   final List<File> _fichiers = [];
+
+  // Documents du Drive rattachés par leur id, jamais copiés.
+  final List<({int id, String nom})> _documentsDrive = [];
   MessageProjet? _enModification;
   bool _envoiEnCours = false;
 
@@ -62,24 +66,31 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
   }
 
   Future<void> _joindre() async {
-    final choisis = await ref.read(gestionFichiersProvider).choisir();
-    if (choisis.isNotEmpty) setState(() => _fichiers.addAll(choisis));
+    // Téléphone ou Drive CNX LINK, comme « Joindre un fichier » du site web.
+    final choisis = await choisirPiecesJointes(context, ref);
+    if (choisis == null || !mounted) return;
+    final noms = {for (final d in await ref.read(documentsDriveProvider.future)) ?d.idDocument: d.nom};
+    setState(() {
+      _fichiers.addAll(choisis.fichiers);
+      _documentsDrive.addAll([for (final id in choisis.idsDrive) (id: id, nom: noms[id] ?? 'Document')]);
+    });
   }
 
   Future<void> _envoyer() async {
     final texte = _saisie.text.trim();
-    if (_envoiEnCours || (texte.isEmpty && _fichiers.isEmpty)) return;
+    if (_envoiEnCours || (texte.isEmpty && _fichiers.isEmpty && _documentsDrive.isEmpty)) return;
     setState(() => _envoiEnCours = true);
     final depot = ref.read(depotPipelineProvider);
     final resultat = _enModification != null
         ? await depot.modifierMessage(_enModification!.id, texte)
-        : await depot.envoyerMessage(widget.idDiscussion, texte, fichiers: List.of(_fichiers));
+        : await depot.envoyerMessage(widget.idDiscussion, texte, fichiers: List.of(_fichiers), documentsDrive: List.of(_documentsDrive));
     if (!mounted) return;
     setState(() => _envoiEnCours = false);
     if (resultat is Succes) {
       _saisie.clear();
       setState(() {
         _fichiers.clear();
+        _documentsDrive.clear();
         _enModification = null;
       });
       _recharger();
@@ -121,6 +132,7 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
       setState(() {
         _enModification = message;
         _fichiers.clear();
+        _documentsDrive.clear();
       });
       _saisie.text = message.contenu;
     } else if (action == 'supprimer' && await _confirmerSuppression()) {
@@ -229,7 +241,7 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
                   ),
                 ],
               ),
-            if (_fichiers.isNotEmpty)
+            if (_fichiers.isNotEmpty || _documentsDrive.isNotEmpty)
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
@@ -239,6 +251,12 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
                       label: Text(fichier.uri.pathSegments.last, overflow: TextOverflow.ellipsis),
                       avatar: const Icon(Icons.attach_file_rounded, size: 16),
                       onDeleted: () => setState(() => _fichiers.remove(fichier)),
+                    ),
+                  for (final document in _documentsDrive)
+                    InputChip(
+                      label: Text(document.nom, overflow: TextOverflow.ellipsis),
+                      avatar: const Icon(Icons.folder_shared_outlined, size: 16),
+                      onDeleted: () => setState(() => _documentsDrive.remove(document)),
                     ),
                 ],
               ),

@@ -54,8 +54,12 @@ class DepotPipeline {
       });
 
   // Dépôt d'un membre du projet : les fichiers vont dans la rubrique « Documents ».
-  Future<Resultat<void>> deposerDocuments(int idProjet, List<File> fichiers) => appelerApi(() async {
+  // Un document du Drive y est rattaché par son id (`documents_document_ids[]`), jamais copié.
+  Future<Resultat<void>> deposerDocuments(int idProjet, List<File> fichiers, {List<int> idsDrive = const []}) => appelerApi(() async {
         final donnees = FormData();
+        for (final id in idsDrive) {
+          donnees.fields.add(MapEntry('documents_document_ids[]', '$id'));
+        }
         for (final fichier in fichiers) {
           donnees.files.add(MapEntry('documents[]', await versEnvoi(fichier)));
         }
@@ -74,16 +78,24 @@ class DepotPipeline {
 
   // Message texte, avec ou sans pièces jointes. L'éditeur du site web attend du HTML :
   // chaque ligne devient un paragraphe. Sans texte, le message liste les fichiers joints.
-  Future<Resultat<void>> envoyerMessage(int idDiscussion, String texte, {List<File> fichiers = const []}) =>
+  // Les documents du Drive sont rattachés par leur id (`attachment_document_ids[]`), jamais copiés.
+  Future<Resultat<void>> envoyerMessage(
+    int idDiscussion,
+    String texte, {
+    List<File> fichiers = const [],
+    List<({int id, String nom})> documentsDrive = const [],
+  }) =>
       appelerApi(() async {
-        final contenu = texte.trim().isNotEmpty
-            ? texteVersHtml(texte)
-            : '<p>📎 ${fichiers.map((f) => f.uri.pathSegments.last).join(', ')}</p>';
-        if (fichiers.isEmpty) {
+        final noms = [...fichiers.map((f) => f.uri.pathSegments.last), ...documentsDrive.map((d) => d.nom)];
+        final contenu = texte.trim().isNotEmpty ? texteVersHtml(texte) : '<p>📎 ${noms.join(', ')}</p>';
+        if (fichiers.isEmpty && documentsDrive.isEmpty) {
           await _dio.post<dynamic>('/messages', data: {'content': contenu, 'discussion_id': idDiscussion});
           return;
         }
         final donnees = FormData.fromMap({'content': contenu, 'discussion_id': '$idDiscussion'});
+        for (final document in documentsDrive) {
+          donnees.fields.add(MapEntry('attachment_document_ids[]', '${document.id}'));
+        }
         for (final fichier in fichiers) {
           donnees.files.add(MapEntry('attachments[]', await versEnvoi(fichier)));
         }
