@@ -32,9 +32,15 @@ class DepotRendezVous {
         return tous..sort((a, b) => a.debut.compareTo(b.debut));
       });
 
-  Future<Resultat<RendezVous>> detail(int id) => appelerApi(() async {
+  // La fiche ne renvoie pas toujours ses invités : `invitesConnus` les cherche
+  // alors dans la liste des rendez-vous, comme le site web.
+  Future<Resultat<RendezVous>> detail(int id, {Future<List<InviteRendezVous>?> Function(int? idProjet)? invitesConnus}) => appelerApi(() async {
         final reponse = await _dio.get<dynamic>('/appointments/$id');
-        return RendezVous.depuisJson(_objet(reponse.data));
+        final json = _objet(reponse.data);
+        final projet = json['project'];
+        final idProjet = int.tryParse('${json['project_id'] ?? (projet is Map ? projet['id'] : '')}');
+        final connus = json['invitees'] is List || invitesConnus == null ? null : await invitesConnus(idProjet);
+        return RendezVous.depuisJson(json, invitesConnus: connus);
       });
 
   // Comptes du cabinet (statuts de gestion), pour savoir qui a créé un rendez-vous.
@@ -144,7 +150,22 @@ final rendezVousProjetProvider = FutureProvider.family<List<RendezVous>, int>((r
 });
 
 final detailRendezVousProvider = FutureProvider.family<RendezVous, int>((ref, id) async {
-  return (await ref.read(depotRendezVousProvider).detail(id)).deballer();
+  // Mes rendez-vous d'abord, puis ceux du projet (visibles de ses membres, même non invités).
+  Future<List<InviteRendezVous>?> invitesConnus(int? idProjet) async {
+    Future<List<InviteRendezVous>?> chercher(Future<List<RendezVous>> liste) async {
+      try {
+        return (await liste).where((r) => r.id == id).firstOrNull?.invites;
+      } on Object {
+        // Liste indisponible : la fiche s'affiche sans invités plutôt que d'échouer.
+        return null;
+      }
+    }
+
+    return await chercher(ref.read(rendezVousProvider.future)) ??
+        (idProjet == null ? null : await chercher(ref.read(rendezVousProjetProvider(idProjet).future)));
+  }
+
+  return (await ref.read(depotRendezVousProvider).detail(id, invitesConnus: invitesConnus)).deballer();
 });
 
 // Un échec (compte sans accès à l'annuaire) laisse les règles se replier sur le créateur.

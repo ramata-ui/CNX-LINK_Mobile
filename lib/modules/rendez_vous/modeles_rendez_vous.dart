@@ -102,7 +102,9 @@ class RendezVous {
 
   InviteRendezVous? get invitePrincipal => invites.where((i) => i.id == idInvitePrincipal).firstOrNull;
 
-  factory RendezVous.depuisJson(Map<String, dynamic> json) {
+  // `invitesConnus` : invités déjà reçus avec la liste, gardés quand la fiche
+  // (GET /appointments/{id}) ne renvoie pas `invitees`, comme sur le site web.
+  factory RendezVous.depuisJson(Map<String, dynamic> json, {List<InviteRendezVous>? invitesConnus}) {
     final organisateur = json['organizer'] is Map ? json['organizer'] as Map : const {};
     final createur = json['creator'] is Map ? json['creator'] as Map : const {};
     final projet = json['project'] is Map ? json['project'] as Map : const {};
@@ -127,7 +129,7 @@ class RendezVous {
       idInvitePrincipal: _entier(json['principal_invitee_id']),
       invites: json['invitees'] is List
           ? (json['invitees'] as List).whereType<Map>().map((i) => InviteRendezVous.depuisJson(Map<String, dynamic>.from(i))).toList()
-          : const [],
+          : (invitesConnus ?? const []),
       nomOrganisateur: _texte(organisateur['full_name']),
       nomCreateur: _texte(createur['full_name']),
       emailCreateur: _texte(createur['email']),
