@@ -13,7 +13,9 @@ import '../configuration/environnement.dart';
 import '../format/format_cnx.dart';
 import '../fournisseurs_noyau.dart';
 import '../theme/couleurs.dart';
+import 'classement_document.dart';
 import 'gestion_fichiers.dart';
+import 'import_drive.dart';
 
 // Le Drive de CNX LINK, comme la fenêtre « Joindre un fichier » du site web
 // (fonctionnalites/documents, selecteur-drive) : tout ce que le compte peut lire,
@@ -195,6 +197,45 @@ class DepotDrive {
     return Succes(fusionnerDrive(de(resultats[0]), de(resultats[1])));
   }
 
+  // Dossiers personnels du Drive (« Mes dossiers »), où ranger un fichier importé.
+  Future<Resultat<List<({int id, String nom})>>> dossiers() => appelerApi(() async {
+        final corps = (await _dio.get<dynamic>('/document-folders')).data;
+        final lot = _liste(corps is Map ? corps['data'] : corps);
+        return [
+          for (final d in lot)
+            if (_entier(d['id']) != null) (id: _entier(d['id'])!, nom: _texte(d['name']).isEmpty ? 'Dossier' : _texte(d['name'])),
+        ];
+      });
+
+  // Dépose un fichier du téléphone dans le Drive avec son classement, comme
+  // l'import du site web (POST /documents). Un fichier identique déjà présent est
+  // refusé par le serveur (422 avec existing_document_id) : ce document est repris.
+  Future<Resultat<({DocumentDrive document, bool repris})>> deposer(File fichier, ClassementDocument? classement, {int? idDossier}) =>
+      appelerApi(() async {
+        final donnees = FormData.fromMap({
+          'file': await versEnvoi(fichier),
+          if (idDossier != null) 'folder_id': '$idDossier',
+          if (classement?.idCategorie != null) 'category_id': '${classement!.idCategorie}',
+          if (classement?.idSousCategorie != null) 'subcategory_id': '${classement!.idSousCategorie}',
+          'document_type': ?classement?.codeType,
+        });
+        try {
+          final reponse = await _dio.post<dynamic>('/documents', data: donnees);
+          return (document: documentDepuisModule(_objet(reponse.data)), repris: false);
+        } on DioException catch (erreur) {
+          final corps = erreur.response?.data;
+          final idExistant = corps is Map ? _entier(corps['existing_document_id']) : null;
+          if (erreur.response?.statusCode != 422 || idExistant == null || idExistant <= 0) rethrow;
+          final existant = await _dio.get<dynamic>('/documents/$idExistant');
+          return (document: documentDepuisModule(_objet(existant.data)), repris: true);
+        }
+      });
+
+  static Map<String, dynamic> _objet(Object? corps) {
+    final donnees = corps is Map && corps['data'] is Map ? corps['data'] : corps;
+    return donnees is Map ? Map<String, dynamic>.from(donnees) : const {};
+  }
+
   // Copie locale d'un document sans id, pour l'envoyer comme un fichier.
   Future<Resultat<File>> copie(DocumentDrive document) => appelerApi(() async {
         final adresse = document.idDocument != null
@@ -215,77 +256,24 @@ final documentsDriveProvider = FutureProvider.autoDispose<List<DocumentDrive>>((
   return (await ref.read(depotDriveProvider).documents()).deballer();
 });
 
-// ——— Choix de la source et fenêtre du Drive ———
-
-enum SourceFichier { appareil, drive }
-
-// « Depuis le téléphone » ou « Depuis mon Drive CNX LINK » ; null si l'utilisateur renonce.
-Future<SourceFichier?> choisirSourceFichier(BuildContext context) => showModalBottomSheet<SourceFichier>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: CouleursCnx.surface,
-      builder: (contexte) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('Joindre un fichier', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            ),
-            ListTile(
-              leading: const _PastilleIcone(Icons.phone_android_rounded),
-              title: const Text('Depuis le téléphone', style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: const Text('Un fichier enregistré sur cet appareil'),
-              onTap: () => Navigator.of(contexte).pop(SourceFichier.appareil),
-            ),
-            ListTile(
-              leading: const _PastilleIcone(Icons.folder_shared_outlined),
-              title: const Text('Depuis mon Drive CNX LINK', style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: const Text('Un document déjà présent dans CNX LINK'),
-              onTap: () => Navigator.of(contexte).pop(SourceFichier.drive),
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-
-class _PastilleIcone extends StatelessWidget {
-  const _PastilleIcone(this.icone);
-
-  final IconData icone;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(color: CouleursCnx.primaireClair, borderRadius: BorderRadius.circular(12)),
-        child: Icon(icone, color: CouleursCnx.primaire),
-      );
-}
+// ——— Fenêtre « Joindre un fichier » ———
 
 // Ouvre le Drive ; renvoie les documents choisis (au plus `nombreMax`), ou une liste vide.
-Future<List<DocumentDrive>> choisirDansDrive(BuildContext context, {int nombreMax = 10}) async =>
+// `module` propose la catégorie des fichiers importés (« support » pour une requête).
+Future<List<DocumentDrive>> choisirDansDrive(BuildContext context, {int nombreMax = 10, String module = ''}) async =>
     await Navigator.of(context).push<List<DocumentDrive>>(
-      MaterialPageRoute(fullscreenDialog: true, builder: (_) => _EcranDrive(nombreMax: nombreMax)),
+      MaterialPageRoute(fullscreenDialog: true, builder: (_) => _EcranDrive(nombreMax: nombreMax, module: module)),
     ) ??
     const [];
 
 // Pièces jointes choisies : fichiers locaux à envoyer, et documents du Drive à rattacher par id.
 typedef PiecesJointes = ({List<File> fichiers, List<int> idsDrive});
 
-// Choix complet pour un envoi qui accepte plusieurs pièces (échanges, dépôt dans un projet) :
-// source, puis fichiers du téléphone ou documents du Drive. Un document du Drive sans id
-// est téléchargé et joint comme un fichier. null si l'utilisateur renonce.
-Future<PiecesJointes?> choisirPiecesJointes(BuildContext context, WidgetRef ref, {int nombreMax = 10}) async {
-  final source = await choisirSourceFichier(context);
-  if (source == null || !context.mounted) return null;
-  if (source == SourceFichier.appareil) {
-    final fichiers = await ref.read(gestionFichiersProvider).choisir();
-    return fichiers.isEmpty ? null : (fichiers: fichiers, idsDrive: const <int>[]);
-  }
-  final choisis = await choisirDansDrive(context, nombreMax: nombreMax);
+// Choix pour un envoi qui accepte plusieurs pièces (échanges, dépôt dans un projet),
+// toujours par le Drive comme sur le site web. Une ancienne pièce sans id est
+// téléchargée et jointe comme un fichier. null si l'utilisateur renonce.
+Future<PiecesJointes?> choisirPiecesJointes(BuildContext context, WidgetRef ref, {int nombreMax = 10, String module = ''}) async {
+  final choisis = await choisirDansDrive(context, nombreMax: nombreMax, module: module);
   if (choisis.isEmpty) return null;
   final copies = <File>[];
   for (final document in choisis.where((d) => !d.parReference)) {
@@ -296,9 +284,10 @@ Future<PiecesJointes?> choisirPiecesJointes(BuildContext context, WidgetRef ref,
 }
 
 class _EcranDrive extends ConsumerStatefulWidget {
-  const _EcranDrive({required this.nombreMax});
+  const _EcranDrive({required this.nombreMax, required this.module});
 
   final int nombreMax;
+  final String module;
 
   @override
   ConsumerState<_EcranDrive> createState() => _EcranDriveState();
@@ -308,6 +297,24 @@ class _EcranDriveState extends ConsumerState<_EcranDrive> {
   final _recherche = TextEditingController();
   SourceDrive? _source;
   final _choisis = <String, DocumentDrive>{};
+
+  // Fichiers importés pendant cette ouverture : en tête de liste et déjà cochés.
+  final _importes = <DocumentDrive>[];
+
+  Future<void> _importer() async {
+    final importes = await importerDansDrive(context, module: widget.module, nombreMax: widget.nombreMax);
+    if (importes.isEmpty || !mounted) return;
+    setState(() {
+      _importes.removeWhere((d) => importes.any((i) => i.cle == d.cle));
+      _importes.insertAll(0, importes);
+      _recherche.clear();
+      _source = null;
+      if (widget.nombreMax == 1) _choisis.clear();
+      for (final document in importes) {
+        if (_choisis.length < widget.nombreMax) _choisis[document.cle] = document;
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -339,7 +346,22 @@ class _EcranDriveState extends ConsumerState<_EcranDrive> {
         backgroundColor: CouleursCnx.surface,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(tooltip: 'Fermer', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
-        title: const Text('Mon Drive CNX LINK', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        title: const Text('Joindre un fichier', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton.icon(
+              onPressed: _importer,
+              style: FilledButton.styleFrom(
+                backgroundColor: CouleursCnx.primaireVif,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+              ),
+              icon: const Icon(Icons.cloud_upload_outlined, size: 18),
+              label: const Text('Importer', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -393,7 +415,8 @@ class _EcranDriveState extends ConsumerState<_EcranDrive> {
             child: AffichageAsynchrone(
               valeur: documents,
               surReessai: () => ref.invalidate(documentsDriveProvider),
-              contenu: (tous) {
+              contenu: (charges) {
+                final tous = [..._importes, ...charges.where((d) => !_importes.any((i) => i.cle == d.cle))];
                 final recherche = _recherche.text.trim().toLowerCase();
                 final visibles = tous
                     .where((d) => (_source == null || d.source == _source) && (recherche.isEmpty || '${d.nom} ${d.origine ?? ''}'.toLowerCase().contains(recherche)))
@@ -402,7 +425,7 @@ class _EcranDriveState extends ConsumerState<_EcranDrive> {
                   return AffichageVide(
                     icone: Icons.folder_off_outlined,
                     titre: tous.isEmpty ? 'Votre Drive est vide' : 'Aucun document',
-                    texte: tous.isEmpty ? "Aucun document n'est encore disponible pour votre compte." : 'Aucun document ne correspond à cette recherche.',
+                    texte: tous.isEmpty ? 'Touchez « Importer » pour ajouter un fichier du téléphone.' : 'Aucun document ne correspond à cette recherche.',
                   );
                 }
                 return ListView.separated(
@@ -445,7 +468,7 @@ class _EcranDriveState extends ConsumerState<_EcranDrive> {
               minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text(_choisis.isEmpty ? 'Choisissez un document' : 'Joindre (${_choisis.length})'),
+            child: Text(_choisis.isEmpty ? 'Choisissez un document ou importez-en un' : 'Joindre (${_choisis.length})'),
           ),
         ),
       ),

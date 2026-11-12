@@ -74,7 +74,8 @@ void main() {
 
     testWidgets('session enregistrée : tableau de bord et barre du bas', (tester) async {
       await _lancer(tester, jeton: 'jeton-test');
-      expect(find.text('Tableau de bord'), findsOneWidget);
+      // Accueil façon Facebook : le logo CNX Link à la place du titre.
+      expect(find.bySemanticsLabel('CNX Link'), findsOneWidget);
       // Barre du bas en icônes seules : les onglets se retrouvent par leur info-bulle.
       expect(find.byTooltip('Pipeline'), findsOneWidget);
       expect(find.byTooltip('Accueil'), findsOneWidget);

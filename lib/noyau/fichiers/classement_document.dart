@@ -80,12 +80,16 @@ ElementClassement? categorieSuggeree(String module, List<ElementClassement> cate
 
 // Classement choisi pour un fichier.
 class ClassementDocument {
-  const ClassementDocument({this.idCategorie, this.idSousCategorie, this.codeType, this.libelleType});
+  const ClassementDocument({this.idCategorie, this.idSousCategorie, this.codeType, this.libelleType, this.libelleCategorie});
 
   final int? idCategorie;
   final int? idSousCategorie;
   final String? codeType;
   final String? libelleType;
+  final String? libelleCategorie;
+
+  // « Support · Capture d'écran » : rappel du classement choisi.
+  String get resume => [?libelleCategorie, ?libelleType].join(' · ');
 
   // Champs envoyés avec le fichier : `{prefixe}_category_id`, `_subcategory_id`, `_document_type`.
   Map<String, String> champs(String prefixe) => {
@@ -130,25 +134,18 @@ class FichierClasse {
   }
 }
 
-// Choix d'un fichier (téléphone ou Drive CNX LINK) puis, pour un fichier du téléphone,
-// de son classement ; null si l'utilisateur renonce à l'une des étapes.
+// Comme sur le site web, toute pièce jointe passe par le Drive : on choisit un
+// document déjà présent, ou on importe un fichier du téléphone, qui est déposé et
+// classé dans le Drive puis joint par son id. null si l'utilisateur renonce.
 Future<FichierClasse?> choisirFichierClasse(BuildContext context, WidgetRef ref, {required String module}) async {
-  final source = await choisirSourceFichier(context);
-  if (source == null || !context.mounted) return null;
-  File? fichier;
-  if (source == SourceFichier.drive) {
-    final choisi = (await choisirDansDrive(context, nombreMax: 1)).firstOrNull;
-    if (choisi == null || !context.mounted) return null;
-    if (choisi.parReference) return FichierClasse.duDrive(choisi);
-    // Sans id, le document est copié : il faut alors le classer comme un fichier du téléphone.
-    final copie = await ref.read(depotDriveProvider).copie(choisi);
-    if (copie case Succes(:final donnee)) fichier = donnee;
-  } else {
-    fichier = (await ref.read(gestionFichiersProvider).choisir()).firstOrNull;
-  }
-  if (fichier == null || !context.mounted) return null;
-  final classement = await choisirClassement(context, nomFichier: fichier.uri.pathSegments.last, module: module);
-  return classement == null ? null : FichierClasse(fichier, classement);
+  final choisi = (await choisirDansDrive(context, nombreMax: 1, module: module)).firstOrNull;
+  if (choisi == null || !context.mounted) return null;
+  if (choisi.parReference) return FichierClasse.duDrive(choisi);
+  // Pièce sans id (ancienne pièce jointe) : copiée, puis classée comme un fichier.
+  final copie = await ref.read(depotDriveProvider).copie(choisi);
+  if (copie is! Succes<File> || !context.mounted) return null;
+  final classement = await choisirClassement(context, nomFichier: choisi.nom, module: module);
+  return classement == null ? null : FichierClasse(copie.donnee, classement);
 }
 
 // Catégories, sous-catégories et types, lus une fois et partagés.
@@ -178,20 +175,30 @@ final taxonomieDocumentsProvider = FutureProvider<TaxonomieDocuments>((ref) asyn
 });
 
 // Ouvre la fenêtre de classement d'un fichier ; null si l'utilisateur renonce.
-Future<ClassementDocument?> choisirClassement(BuildContext context, {required String nomFichier, required String module}) {
+Future<ClassementDocument?> choisirClassement(
+  BuildContext context, {
+  required String nomFichier,
+  required String module,
+  String libelleBouton = 'Joindre le fichier',
+  ClassementDocument? initial,
+}) {
   return showModalBottomSheet<ClassementDocument>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _FenetreClassement(nomFichier: nomFichier, module: module),
+    builder: (_) => _FenetreClassement(nomFichier: nomFichier, module: module, libelleBouton: libelleBouton, initial: initial),
   );
 }
 
 class _FenetreClassement extends ConsumerStatefulWidget {
-  const _FenetreClassement({required this.nomFichier, required this.module});
+  const _FenetreClassement({required this.nomFichier, required this.module, required this.libelleBouton, this.initial});
 
   final String nomFichier;
   final String module;
+  final String libelleBouton;
+
+  // Classement déjà choisi, repris à la réouverture.
+  final ClassementDocument? initial;
 
   @override
   ConsumerState<_FenetreClassement> createState() => _FenetreClassementState();
@@ -206,6 +213,13 @@ class _FenetreClassementState extends ConsumerState<_FenetreClassement> {
   void _proposer(TaxonomieDocuments taxonomie) {
     if (_suggestionFaite) return;
     _suggestionFaite = true;
+    final initial = widget.initial;
+    if (initial != null && initial.idCategorie != null) {
+      _idCategorie = initial.idCategorie;
+      _idSousCategorie = initial.idSousCategorie;
+      _codeType = initial.codeType;
+      return;
+    }
     _idCategorie = categorieSuggeree(widget.module, taxonomie.categories)?.id;
     _typeUnique(taxonomie);
   }
@@ -296,6 +310,7 @@ class _FenetreClassementState extends ConsumerState<_FenetreClassement> {
                             idSousCategorie: _idSousCategorie,
                             codeType: _codeType,
                             libelleType: types.where((t) => t.code == _codeType).firstOrNull?.libelle,
+                            libelleCategorie: taxonomie.categories.where((c) => c.id == _idCategorie).firstOrNull?.libelle,
                           ),
                         )
                     : null,
@@ -304,7 +319,7 @@ class _FenetreClassementState extends ConsumerState<_FenetreClassement> {
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('Joindre le fichier', style: TextStyle(fontWeight: FontWeight.w700)),
+                child: Text(widget.libelleBouton, style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ],
           );

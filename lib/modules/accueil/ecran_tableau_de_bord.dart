@@ -24,7 +24,7 @@ class EcranTableauDeBord extends ConsumerWidget {
 
     return Column(
       children: [
-        const Entete(titre: 'Tableau de bord'),
+        const Entete(titre: 'Tableau de bord', avecMarque: true),
         Expanded(
           child: AffichageAsynchrone(
             valeur: donnees,
