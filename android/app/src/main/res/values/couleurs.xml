@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vert CNX, teinte de l'icône des notifications push. -->
+    <color name="vert_cnx">#077A44</color>
+</resources>

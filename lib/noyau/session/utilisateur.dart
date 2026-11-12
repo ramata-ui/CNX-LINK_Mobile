@@ -27,6 +27,7 @@ class Utilisateur {
     this.motDePasseModifieLe,
     this.derniereConnexion,
     this.estActif = true,
+    this.pushAcceptes = false,
   });
 
   final int id;
@@ -74,6 +75,10 @@ class Utilisateur {
   final DateTime? derniereConnexion;
   final bool estActif;
 
+  // Notifications push acceptées pour le compte (`notification_accepted`) : le
+  // serveur n'envoie rien à un compte qui les a refusées.
+  final bool pushAcceptes;
+
   // Nom affiché de l'organisation : l'entreprise réelle prime sur l'ancien texte libre.
   String get organisation => entreprise ?? organisationLibre ?? '';
 
@@ -116,6 +121,7 @@ class Utilisateur {
       motDePasseModifieLe: _date(json['password_updated_at']),
       derniereConnexion: _date(json['last_connection']),
       estActif: json['is_active'] != false && json['is_active'] != 0,
+      pushAcceptes: json['notification_accepted'] == true || json['notification_accepted'] == 1,
     );
   }
 

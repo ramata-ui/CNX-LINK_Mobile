@@ -7,6 +7,7 @@ import '../../composants/etats_affichage.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/format/format_cnx.dart';
+import '../../noyau/push/service_push.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
@@ -181,6 +182,47 @@ class _Notifications extends ConsumerStatefulWidget {
 class _NotificationsState extends ConsumerState<_Notifications> {
   bool? _emailEnCours;
 
+  // Interrupteur push : valeur affichée pendant l'envoi, puis celle du compte.
+  bool? _pushEnCours;
+  bool? _pushActif;
+  bool _testEnCours = false;
+
+  Future<void> _basculerPush(int idUtilisateur, bool activer) async {
+    setState(() => _pushEnCours = activer);
+    final resultat = await ref.read(servicePushProvider).changerAccord(idUtilisateur, activer);
+    if (!mounted) return;
+    setState(() => _pushEnCours = null);
+    switch (resultat) {
+      case Succes(:final donnee):
+        setState(() => _pushActif = donnee);
+        ref.read(utilisateurConnecteProvider.notifier).recharger();
+        afficherMessage(
+          context,
+          donnee
+              ? 'Notifications push activées sur ce téléphone.'
+              : activer
+                  ? 'Autorisez les notifications de CNX Link dans les réglages du téléphone.'
+                  : 'Notifications push désactivées.',
+          erreur: activer && !donnee,
+        );
+      case Echec(:final erreur):
+        afficherMessage(context, erreur.message, erreur: true);
+    }
+  }
+
+  Future<void> _envoyerTest() async {
+    setState(() => _testEnCours = true);
+    final resultat = await ref.read(servicePushProvider).envoyerTest();
+    if (!mounted) return;
+    setState(() => _testEnCours = false);
+    switch (resultat) {
+      case Succes():
+        afficherMessage(context, 'Notification de test envoyée : elle arrive dans quelques secondes.');
+      case Echec(:final erreur):
+        afficherMessage(context, erreur.message, erreur: true);
+    }
+  }
+
   Future<void> _basculerEmail(bool activer) async {
     setState(() => _emailEnCours = activer);
     final resultat = await ref.read(depotProfilProvider).modifierPreferenceEmail(activer);
@@ -199,16 +241,42 @@ class _NotificationsState extends ConsumerState<_Notifications> {
   Widget build(BuildContext context) {
     final email = ref.watch(preferenceEmailProvider);
     final valeurEmail = _emailEnCours ?? email.value ?? true;
+    final utilisateur = ref.watch(utilisateurConnecteProvider).value;
+    final valeurPush = _pushEnCours ?? _pushActif ?? utilisateur?.pushAcceptes ?? false;
+    // Android seulement : l'iPhone attend la clé APNs du compte Apple de CNX 4.0.
+    final pushPossible = pushDisponible && utilisateur != null;
     return _Carte(
       enfants: [
-        // Les notifications push du téléphone arrivent avec la tâche 15 (changement côté serveur).
         Row(
           children: [
             const Expanded(child: Text('Notifications Push', style: _styleTitre)),
-            Switch(value: false, onChanged: null, activeTrackColor: CouleursCnx.primaire),
+            Switch(
+              value: valeurPush,
+              activeTrackColor: CouleursCnx.primaire,
+              onChanged: pushPossible && _pushEnCours == null ? (activer) => _basculerPush(utilisateur.id, activer) : null,
+            ),
           ],
         ),
-        const Text('Bientôt disponibles sur le téléphone.', style: _styleTexte),
+        Text(
+          pushPossible
+              ? 'Alertes sur ce téléphone, même quand CNX Link est fermée.'
+              : 'Disponibles sur les téléphones Android.',
+          style: _styleTexte,
+        ),
+        if (pushPossible && valeurPush) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _testEnCours ? null : _envoyerTest,
+              style: TextButton.styleFrom(foregroundColor: CouleursCnx.primaire, padding: EdgeInsets.zero),
+              icon: _testEnCours
+                  ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.notifications_active_outlined, size: 18),
+              label: const Text('Envoyer une notification de test', style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         Row(
           children: [

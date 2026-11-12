@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Garde l'icône des notifications dans l'APK de livraison : elle n'est citée que
+     par le manifeste et par le code Dart, que l'optimisation des ressources ne voit pas. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

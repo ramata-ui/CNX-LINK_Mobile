@@ -4,6 +4,8 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Firebase Cloud Messaging : configuration du projet cnx-link (google-services.json).
+    id("com.google.gms.google-services")
 }
 
 // Clé de signature de l'APK de livraison : android/key.properties (jamais commité,
@@ -22,6 +24,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Exigé par flutter_local_notifications (notifications affichées application ouverte).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -51,6 +55,10 @@ android {
             signingConfig = signingConfigs.getByName(if (cleDeLivraison) "livraison" else "debug")
         }
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 kotlin {
