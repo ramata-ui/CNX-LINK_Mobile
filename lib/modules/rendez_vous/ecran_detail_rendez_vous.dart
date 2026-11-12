@@ -200,6 +200,7 @@ class _DetailState extends ConsumerState<_Detail> {
                 idMonInvitation: peutRepondre ? invitation.id : null,
                 enCours: _actionEnCours,
                 surReponse: (invite, accepte, motif) => _repondre(r, etat, invite, accepte, motif),
+                annuaire: annuaire ?? AnnuaireRendezVous.vide,
               ),
             ),
           ],
@@ -291,6 +292,7 @@ class _Invites extends StatelessWidget {
     required this.idMonInvitation,
     required this.enCours,
     required this.surReponse,
+    required this.annuaire,
   });
 
   final RendezVous rendezVous;
@@ -299,9 +301,33 @@ class _Invites extends StatelessWidget {
   final bool enCours;
   final void Function(InviteRendezVous invite, bool accepte, String? motif) surReponse;
 
+  // Noms et e-mails des comptes, comme le site web.
+  final AnnuaireRendezVous annuaire;
+
   bool _doitRepondre(InviteRendezVous invite) =>
       idMonInvitation == invite.id &&
       (invite.reponse == 'pending' || (etat.estReponseRouverte && invite.id == rendezVous.idInvitePrincipal));
+
+  // Nom affiché : celui du compte dans l'annuaire, sinon celui reçu avec l'invitation.
+  String _nom(InviteRendezVous invite) {
+    final nom = annuaire.personnes[invite.idUtilisateur]?.nom ?? '';
+    return nom.isNotEmpty ? nom : invite.nomAffiche;
+  }
+
+  String? _email(InviteRendezVous invite) {
+    final email = annuaire.personnes[invite.idUtilisateur]?.email ?? '';
+    return email.isNotEmpty ? email : invite.email;
+  }
+
+  // Membre du cabinet qui a approuvé la demande du client, affiché en tête comme sur le site.
+  ({String nom, String email})? get _approbateur {
+    final id = rendezVous.approuvePar;
+    if (!etat.estDemandeClient || id == null) return null;
+    final personne = annuaire.personnes[id];
+    if (personne != null && personne.nom.isNotEmpty) return (nom: personne.nom, email: personne.email);
+    if (id == rendezVous.idOrganisateur && rendezVous.nomOrganisateur != null) return (nom: rendezVous.nomOrganisateur!, email: '');
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -309,14 +335,50 @@ class _Invites extends StatelessWidget {
     final affiches = rendezVous.invites
         .where((i) => !(etat.estDemandeClient && i.idUtilisateur == rendezVous.idCreateur) || _doitRepondre(i))
         .toList();
-    if (affiches.isEmpty) {
+    final approbateur = _approbateur;
+    if (affiches.isEmpty && approbateur == null) {
       return const Text("Aucun invité pour l'instant.", style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire));
     }
 
     return Column(
       children: [
+        if (approbateur != null) _ligneApprobateur(approbateur),
         for (final invite in affiches) _ligne(context, invite),
       ],
+    );
+  }
+
+  Widget _ligneApprobateur(({String nom, String email}) approbateur) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 17,
+            backgroundColor: CouleursCnx.fondAvatar,
+            child: Text(
+              FormatCnx.initiales(approbateur.nom),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.texteAvatar),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(approbateur.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                if (approbateur.email.isNotEmpty)
+                  Text(approbateur.email, style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire)),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(color: const Color(0xFFF2F8F5), borderRadius: BorderRadius.circular(10)),
+            child: const Text('A approuvé', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF077A44))),
+          ),
+        ],
+      ),
     );
   }
 
@@ -340,7 +402,7 @@ class _Invites extends StatelessWidget {
                 radius: 17,
                 backgroundColor: CouleursCnx.fondAvatar,
                 child: Text(
-                  FormatCnx.initiales(invite.nomAffiche),
+                  FormatCnx.initiales(_nom(invite)),
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.texteAvatar),
                 ),
               ),
@@ -353,7 +415,7 @@ class _Invites extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            invite.nomAffiche,
+                            _nom(invite),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
@@ -365,8 +427,8 @@ class _Invites extends StatelessWidget {
                         ],
                       ],
                     ),
-                    if (invite.email != null && invite.email != invite.nomAffiche)
-                      Text(invite.email!, style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire)),
+                    if (_email(invite) case final email? when email != _nom(invite))
+                      Text(email, style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire)),
                     if (invite.reponse == 'declined' && invite.motifRefus != null)
                       Text('Raison : ${invite.motifRefus}', style: const TextStyle(fontSize: 11.5, color: Color(0xFFB53434))),
                   ],

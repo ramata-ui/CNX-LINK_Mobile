@@ -62,6 +62,7 @@ class RendezVous {
     this.idProjet,
     this.nomProjet,
     this.approuveLe,
+    this.approuvePar,
   });
 
   final int id;
@@ -97,6 +98,9 @@ class RendezVous {
 
   // Demande client dont le cabinet a fixé la date, en attente de l'acceptation du client.
   final DateTime? approuveLe;
+
+  // Membre du cabinet qui a approuvé la demande (`approved_by`), en tête des invités.
+  final int? approuvePar;
 
   bool get enLigne => typeLieu == 'online';
 
@@ -136,6 +140,7 @@ class RendezVous {
       idProjet: _entier(json['project_id']) ?? _entier(projet['id']),
       nomProjet: _texte(projet['name']),
       approuveLe: _date(json['approved_at']),
+      approuvePar: _entier(json['approved_by']),
     );
   }
 }
@@ -170,4 +175,45 @@ class JetonSalle {
 
   final String jeton;
   final String adresse;
+}
+
+// Personne de l'annuaire : nom et e-mail affichés pour un invité ou un approbateur.
+class PersonneAnnuaire {
+  const PersonneAnnuaire({required this.id, required this.nom, required this.email, required this.estInterne});
+
+  final int id;
+  final String nom;
+  final String email;
+  final bool estInterne;
+}
+
+// Annuaire des comptes, lu comme le site web : qui est du cabinet, et le nom de chacun.
+class AnnuaireRendezVous {
+  const AnnuaireRendezVous({required this.personnes});
+
+  static const vide = AnnuaireRendezVous(personnes: {});
+
+  final Map<int, PersonneAnnuaire> personnes;
+
+  Set<int> get connus => personnes.keys.toSet();
+  Set<int> get internes => {for (final p in personnes.values) if (p.estInterne) p.id};
+
+  // Statuts de gestion du cabinet, quand le compte n'indique pas son audience.
+  static const _statutsGestion = {'admin', 'super-admin', 'viewer', 'assistant', 'support', 'tech'};
+
+  factory AnnuaireRendezVous.depuisComptes(List<Map> comptes) {
+    final personnes = <int, PersonneAnnuaire>{};
+    for (final c in comptes) {
+      final id = _entier(c['id']);
+      if (id == null) continue;
+      final audience = _texte(c['audience']);
+      personnes[id] = PersonneAnnuaire(
+        id: id,
+        nom: _texte(c['full_name']) ?? [?_texte(c['first_name']), ?_texte(c['last_name'])].join(' '),
+        email: _texte(c['email']) ?? '',
+        estInterne: audience == 'admin' || (audience == null && _statutsGestion.contains(c['status'])),
+      );
+    }
+    return AnnuaireRendezVous(personnes: personnes);
+  }
 }

@@ -105,4 +105,26 @@ void main() {
     expect(sontRappelsPermis(DateTime(2026, 11, 5, 9), maintenant: maintenant), isFalse);
     expect(rappelsRapides.map(libelleRappel), ['1 jour avant', '1 heure avant', '15 min avant']);
   });
+
+  test("annuaire : noms, cabinet par l'audience ou le statut, approbateur lu", () {
+    final annuaire = AnnuaireRendezVous.depuisComptes([
+      {'id': 1, 'full_name': 'Awa Admin', 'email': 'awa@cnx.test', 'audience': 'admin'},
+      {'id': 2, 'first_name': 'Jean', 'last_name': 'Client', 'email': 'jean@client.test', 'status': 'client'},
+      {'id': 3, 'full_name': 'Sam Support', 'status': 'support'},
+      {'full_name': 'Sans id'},
+    ]);
+    expect(annuaire.connus, {1, 2, 3});
+    expect(annuaire.internes, {1, 3});
+    expect(annuaire.personnes[2]?.nom, 'Jean Client');
+    final rdv = RendezVous.depuisJson({'id': 9, 'start_at': '2026-11-20T10:00:00Z', 'approved_by': 1});
+    expect(rdv.approuvePar, 1);
+  });
+
+  test('fiche sans invitees : les invités déjà connus sont gardés', () {
+    const connu = InviteRendezVous(id: 4, reponse: 'accepted', idUtilisateur: 2);
+    final sans = RendezVous.depuisJson({'id': 9, 'start_at': '2026-11-20T10:00:00Z'}, invitesConnus: [connu]);
+    expect(sans.invites.single.id, 4);
+    final avec = RendezVous.depuisJson({'id': 9, 'start_at': '2026-11-20T10:00:00Z', 'invitees': []}, invitesConnus: [connu]);
+    expect(avec.invites, isEmpty);
+  });
 }

@@ -43,23 +43,29 @@ class DepotRendezVous {
         return RendezVous.depuisJson(json, invitesConnus: connus);
       });
 
-  // Comptes du cabinet (statuts de gestion), pour savoir qui a créé un rendez-vous.
-  // Un compte client n'y a pas toujours accès : null dans ce cas.
-  Future<Resultat<({Set<int> connus, Set<int> internes})>> annuaire() => appelerApi(() async {
-        const statutsGestion = {'admin', 'super-admin', 'viewer', 'assistant', 'support', 'tech'};
-        final reponse = await _dio.get<dynamic>('/users', queryParameters: {'is_active': true, 'per_page': 1000, 'page': 1});
-        final corps = reponse.data;
-        final pagination = corps is Map ? corps['data'] : null;
-        final liste = pagination is Map ? pagination['data'] : pagination;
-        final comptes = liste is List ? liste.whereType<Map>().toList() : const <Map>[];
-        int? id(Map c) => c['id'] is int ? c['id'] as int : int.tryParse('${c['id']}');
-        return (
-          connus: {for (final c in comptes) ?id(c)},
-          internes: {
-            for (final c in comptes)
-              if (c['audience'] == 'admin' || (c['audience'] == null && statutsGestion.contains(c['status']))) ?id(c),
-          },
-        );
+  // Annuaire des comptes actifs, comme le site web (rendez-vous/api/annuaire) :
+  // toutes les pages de /users, sinon la liste légère /users/options quand
+  // l'annuaire est refusé ou vide (compte client). Sert à savoir qui est du
+  // cabinet et à nommer les invités et la personne qui a approuvé une demande.
+  Future<Resultat<AnnuaireRendezVous>> annuaire() => appelerApi(() async {
+        var comptes = <Map>[];
+        try {
+          for (var page = 1; page <= 20; page++) {
+            final corps = (await _dio.get<dynamic>('/users', queryParameters: {'is_active': true, 'per_page': 1000, 'page': page})).data;
+            final pagination = corps is Map ? corps['data'] : null;
+            final liste = pagination is Map ? pagination['data'] : pagination;
+            if (liste is List) comptes.addAll(liste.whereType<Map>());
+            if (pagination is! Map || pagination['next_page_url'] == null) break;
+          }
+        } on DioException {
+          comptes = [];
+        }
+        if (comptes.isEmpty) {
+          final corps = (await _dio.get<dynamic>('/users/options')).data;
+          final liste = corps is List ? corps : (corps is Map ? corps['data'] : null);
+          comptes = liste is List ? liste.whereType<Map>().toList() : <Map>[];
+        }
+        return AnnuaireRendezVous.depuisComptes(comptes);
       });
 
   // Créneaux réservables entre deux jours (AAAA-MM-JJ, 60 jours au plus), d'un référent si demandé.
@@ -169,10 +175,10 @@ final detailRendezVousProvider = FutureProvider.family<RendezVous, int>((ref, id
 });
 
 // Un échec (compte sans accès à l'annuaire) laisse les règles se replier sur le créateur.
-final annuaireRendezVousProvider = FutureProvider<({Set<int> connus, Set<int> internes})>((ref) async {
+final annuaireRendezVousProvider = FutureProvider<AnnuaireRendezVous>((ref) async {
   final resultat = await ref.read(depotRendezVousProvider).annuaire();
   return switch (resultat) {
     Succes(:final donnee) => donnee,
-    Echec() => (connus: <int>{}, internes: <int>{}),
+    Echec() => AnnuaireRendezVous.vide,
   };
 });
