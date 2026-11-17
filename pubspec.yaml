@@ -86,6 +86,12 @@ flutter:
     - assets/images/linky/novembre-bleu/
     - assets/images/linky/noel/
 
+  # Police de la landing CNX 4.0 (brand book), variable de 100 à 900.
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/polices/Outfit.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

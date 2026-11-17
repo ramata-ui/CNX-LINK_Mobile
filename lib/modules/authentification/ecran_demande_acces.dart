@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../composants/marque_landing.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/navigation/routes.dart';
@@ -195,7 +196,7 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
           ),
           const SizedBox(height: 22),
           if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 12)],
-          BoutonDegrade(libelle: 'Envoyer la demande', enChargement: _enCours, surAppui: _envoyer),
+          BoutonMarque(libelle: 'Envoyer la demande', enChargement: _enCours, surAppui: _envoyer),
           const SizedBox(height: 20),
           const MentionLegale(),
         ],
@@ -215,14 +216,17 @@ class _SelecteurType extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<TypeOrganisation>(
-      initialValue: valeur,
-      isExpanded: true,
-      style: const TextStyle(color: CouleursAcces.texte, fontSize: 15),
-      decoration: decorationAcces(libelle: "Type d'organisation"),
-      borderRadius: BorderRadius.circular(12),
-      items: [for (final type in types) DropdownMenuItem(value: type, child: Text(type.titre))],
-      onChanged: surChoix,
+    return ChampAvecLibelle(
+      libelle: "Type d'organisation",
+      enfant: DropdownButtonFormField<TypeOrganisation>(
+        initialValue: valeur,
+        isExpanded: true,
+        style: styleOutfit(taille: 15.5, couleur: CouleursMarque.encre),
+        decoration: decorationAcces(indication: 'Choisir'),
+        borderRadius: BorderRadius.circular(10),
+        items: [for (final type in types) DropdownMenuItem(value: type, child: Text(type.titre))],
+        onChanged: surChoix,
+      ),
     );
   }
 }

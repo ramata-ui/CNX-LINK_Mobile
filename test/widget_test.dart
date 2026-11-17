@@ -55,7 +55,10 @@ Future<void> _lancer(WidgetTester tester, {String? jeton, bool presentationVue =
       builder: (context, ref, _) => MaterialApp.router(routerConfig: ref.watch(routeurProvider)),
     ),
   ));
-  await tester.pumpAndSettle();
+  // Sphère et vagues de la landing tournent sans fin : on avance de 3 s au lieu d'attendre la fin des animations.
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 void main() {
