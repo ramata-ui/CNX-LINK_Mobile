@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../composants/page_en_construction.dart';
 import '../../modules/accueil/ecran_tableau_de_bord.dart';
 import '../../modules/annonces/ecran_annonces.dart';
 import '../../modules/annonces/ecran_detail_annonce.dart';
@@ -11,6 +10,8 @@ import '../../modules/authentification/ecran_demande_acces.dart';
 import '../../modules/authentification/ecran_double_authentification.dart';
 import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
 import '../../modules/cnx_brand/ecran_cnx_brand.dart';
+import '../../modules/documentation/ecran_documentation.dart';
+import '../../modules/documentation/ecran_module_documentation.dart';
 import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/documents/ecran_documents.dart';
 import '../../modules/linky/ecran_linky.dart';
@@ -41,7 +42,6 @@ import 'routes.dart';
 // Routeur de l'application. Les redirections suivent l'état de la session :
 // sans session, seules les pages publiques sont accessibles ; avec une session,
 // les pages publiques renvoient au tableau de bord.
-// Les PageEnConstruction seront remplacées par les vrais écrans, module par module.
 final routeurProvider = Provider<GoRouter>((ref) {
   // GoRouter attend un Listenable pour réévaluer ses redirections.
   final changementSession = ValueNotifier(ref.read(sessionProvider));
@@ -153,7 +153,11 @@ final routeurProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.notifications, builder: (_, _) => const EcranNotifications()),
       GoRoute(path: Routes.cnxBrand, builder: (_, _) => const EcranCnxBrand()),
-      _page(Routes.documentation, 'Documentation'),
+      GoRoute(path: Routes.documentation, builder: (_, _) => const EcranDocumentation()),
+      GoRoute(
+        path: Routes.moduleDocumentation,
+        builder: (_, etat) => EcranModuleDocumentation(idModule: etat.pathParameters['id'] ?? ''),
+      ),
       GoRoute(path: Routes.mesInformations, builder: (_, _) => const EcranMesInformations()),
       GoRoute(path: Routes.securite, builder: (_, _) => const EcranParametres()),
       // Conversation avec Linky en plein écran, ouverte comme une discussion.
@@ -184,8 +188,3 @@ String? _rediriger(EtatSession session, String chemin) {
 
 // Onglet chargé dès l'ouverture : l'onglet voisin est déjà prêt quand on glisse vers lui.
 StatefulShellBranch _onglet(GoRoute route) => StatefulShellBranch(preload: true, routes: [route]);
-
-GoRoute _page(String chemin, String titre) => GoRoute(
-  path: chemin,
-  builder: (_, _) => PageEnConstruction(titre: titre, avecRetour: true),
-);

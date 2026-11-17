@@ -36,6 +36,7 @@ abstract final class Routes {
   static const notifications = '/notifications';
   static const cnxBrand = '/cnx-brand';
   static const documentation = '/documentation';
+  static const moduleDocumentation = '/documentation/:id';
   static const mesInformations = '/profil/informations';
   static const securite = '/profil/securite';
   static const linky = '/linky';
@@ -44,6 +45,8 @@ abstract final class Routes {
   static String versLinky(String depuis) => Uri(path: linky, queryParameters: {'depuis': depuis}).toString();
 
   static String versFicheProjet(Object id) => '/pipeline/$id';
+
+  static String versModuleDocumentation(String id) => '/documentation/$id';
 
   static String versDetailRendezVous(Object id) => '/rendez-vous/$id';
 
