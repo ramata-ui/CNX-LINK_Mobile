@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' show Color;
 
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -191,8 +190,8 @@ class ServicePush {
           channelDescription: _canal.description,
           importance: Importance.high,
           priority: Priority.high,
+          // Disque blanc, sans teinte verte.
           icon: 'ic_notification',
-          color: const Color(0xFF077A44),
         ),
       ),
     );
