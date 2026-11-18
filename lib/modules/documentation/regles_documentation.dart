@@ -20,7 +20,8 @@ List<ModuleDocumentation> filtrerParDroits(
   final permis = aLaPermission ?? (_) => true;
   return [
     for (final module in modules)
-      if (_articlesVisibles(module, aLeDroit, permis) case final articles when articles.isNotEmpty) module.avecArticles(articles),
+      if (_articlesVisibles(module, aLeDroit, permis) case final articles when articles.isNotEmpty)
+        module.avecArticles(articles),
   ];
 }
 
@@ -31,11 +32,19 @@ List<ArticleDocumentation> _articlesVisibles(
 ) => [
   for (final article in module.articles)
     if (article.etapes
-            .where((etape) =>
-                (etape.privilege == null || aLeDroit(etape.privilege!)) && (etape.permission == null || aLaPermission(etape.permission!)))
+            .where(
+              (etape) =>
+                  (etape.privilege == null || aLeDroit(etape.privilege!)) &&
+                  (etape.permission == null || aLaPermission(etape.permission!)),
+            )
             .toList()
         case final etapes when etapes.isNotEmpty)
-      ArticleDocumentation(id: article.id, titre: article.titre, resume: article.resume, etapes: etapes),
+      ArticleDocumentation(
+        id: article.id,
+        titre: article.titre,
+        resume: article.resume,
+        etapes: etapes,
+      ),
 ];
 
 // Texte en minuscules et sans accents, pour une recherche tolérante.
@@ -82,8 +91,27 @@ List<CategorieDocumentation> regrouperParCategorie(List<ModuleDocumentation> mod
     });
   return [
     for (final categorie in categories)
-      (categorie: categorie, modules: [...parCategorie[categorie]!]..sort((a, b) => a.ordre.compareTo(b.ordre))),
+      (
+        categorie: categorie,
+        modules: [...parCategorie[categorie]!]..sort((a, b) => a.ordre.compareTo(b.ordre)),
+      ),
   ];
+}
+
+// Modules qui correspondent à la recherche, rangés par catégorie.
+List<CategorieDocumentation> chercherModules(List<ModuleDocumentation> modules, String recherche) {
+  final terme = recherche.trim();
+  if (terme.isEmpty) return regrouperParCategorie(modules);
+  return regrouperParCategorie(modules.where((m) => correspondARecherche(m, terme)).toList());
+}
+
+// « 3 modules correspondent à « requête ». », ou null sans recherche ni résultat.
+String? resumeRecherche(List<CategorieDocumentation> categories, String recherche) {
+  final terme = recherche.trim();
+  final nombre = categories.fold<int>(0, (total, categorie) => total + categorie.modules.length);
+  if (terme.isEmpty || nombre == 0) return null;
+  final verbe = nombre > 1 ? 'modules correspondent' : 'module correspond';
+  return '$nombre $verbe à « $terme ».';
 }
 
 // Temps de lecture du module, en minutes (au moins une).

@@ -55,8 +55,8 @@ class DocumentBrand {
   NatureBrand get nature => typeMime.startsWith('image/')
       ? NatureBrand.image
       : typeMime.startsWith('video/')
-          ? NatureBrand.video
-          : NatureBrand.autre;
+      ? NatureBrand.video
+      : NatureBrand.autre;
 
   bool get estPdf => extension.toLowerCase() == 'pdf' || typeMime == 'application/pdf';
 
@@ -81,11 +81,15 @@ class DocumentBrand {
       id: (json['id'] as num).toInt(),
       nom: _texte(json['name']) ?? _texte(json['original_filename']) ?? 'Document',
       description: _texte(json['description']),
-      categorie: categorie is Map ? CategorieBrand.depuisJson(Map<String, dynamic>.from(categorie)) : null,
+      categorie: categorie is Map
+          ? CategorieBrand.depuisJson(Map<String, dynamic>.from(categorie))
+          : null,
       extension: (_texte(json['extension']) ?? '').replaceFirst('.', ''),
       typeMime: (_texte(json['mime_type']) ?? '').toLowerCase(),
       taille: (json['size_bytes'] as num?)?.toInt() ?? 0,
-      adresse: url != null ? Environnement.urlFichier(url) : (chemin != null ? Environnement.urlFichier(chemin) : null),
+      adresse: url != null
+          ? Environnement.urlFichier(url)
+          : (chemin != null ? Environnement.urlFichier(chemin) : null),
       miniature: miniature != null ? Environnement.urlFichier(miniature) : null,
       auteur: auteur is Map ? _texte(auteur['full_name']) : null,
       enAvant: json['is_featured'] == true || json['is_featured'] == 1,

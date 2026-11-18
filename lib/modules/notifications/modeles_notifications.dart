@@ -1,4 +1,5 @@
 import '../../noyau/configuration/environnement.dart';
+import '../../noyau/format/format_cnx.dart';
 import '../../noyau/navigation/routes.dart';
 
 // Notifications du compte (GET /notifications/user/{id}/paginated), lues et
@@ -6,7 +7,8 @@ import '../../noyau/navigation/routes.dart';
 
 int? _entier(Object? valeur) => valeur is int ? valeur : int.tryParse('${valeur ?? ''}');
 
-String? _texte(Object? valeur) => valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
+String? _texte(Object? valeur) =>
+    valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
 
 // Catégorie calculée par le serveur.
 enum CategorieNotification {
@@ -41,8 +43,14 @@ class NotificationRecue {
 
   bool get estLue => lueLe != null;
 
-  NotificationRecue marqueeLue(DateTime quand) =>
-      NotificationRecue(id: id, classe: classe, donnees: donnees, creeLe: creeLe, lueLe: lueLe ?? quand, categorie: categorie);
+  NotificationRecue marqueeLue(DateTime quand) => NotificationRecue(
+    id: id,
+    classe: classe,
+    donnees: donnees,
+    creeLe: creeLe,
+    lueLe: lueLe ?? quand,
+    categorie: categorie,
+  );
 
   factory NotificationRecue.depuisJson(Map<String, dynamic> json) {
     final type = json['type'] as String? ?? '';
@@ -72,7 +80,10 @@ class PageNotifications {
     final liste = donnees['notifications'];
     return PageNotifications(
       notifications: liste is List
-          ? liste.whereType<Map>().map((n) => NotificationRecue.depuisJson(Map<String, dynamic>.from(n))).toList()
+          ? liste
+                .whereType<Map>()
+                .map((n) => NotificationRecue.depuisJson(Map<String, dynamic>.from(n)))
+                .toList()
           : const [],
       nonLues: _entier(donnees['unread_count']) ?? 0,
     );
@@ -174,7 +185,10 @@ NotificationFormatee formaterNotification(NotificationRecue notification) {
   final explicite = _texte(d['url']) ?? _texte(d['action_url']) ?? _texte(d['link']);
   if (explicite != null) {
     final tache = RegExp(r'task_?assigned', caseSensitive: false).hasMatch(classe);
-    return avec(_lienDepuisAdresseWeb(explicite), autreTitre: titreServeur ?? (tache ? 'Tâche assignée' : null));
+    return avec(
+      _lienDepuisAdresseWeb(explicite),
+      autreTitre: titreServeur ?? (tache ? 'Tâche assignée' : null),
+    );
   }
 
   final idAnnonce = _entier(d['event_id']);
@@ -183,8 +197,11 @@ NotificationFormatee formaterNotification(NotificationRecue notification) {
   if (idProjet != null) return avec(Routes.versFicheProjet(idProjet));
   if (d['ticket_number'] != null) return avec(Routes.requetes);
   if (d['document_id'] != null) return avec(Routes.documents);
-  if (RegExp('DocumentShared', caseSensitive: false).hasMatch(classe)) return avec(Routes.documents, autreTitre: titreServeur ?? 'Document partagé');
-  if (RegExp('Request', caseSensitive: false).hasMatch(classe) && !RegExp('AccessRequest', caseSensitive: false).hasMatch(classe)) {
+  if (RegExp('DocumentShared', caseSensitive: false).hasMatch(classe)) {
+    return avec(Routes.documents, autreTitre: titreServeur ?? 'Document partagé');
+  }
+  if (RegExp('Request', caseSensitive: false).hasMatch(classe) &&
+      !RegExp('AccessRequest', caseSensitive: false).hasMatch(classe)) {
     return avec(Routes.requetes);
   }
   return avec(null);
@@ -215,19 +232,40 @@ PeriodeNotification periodeNotification(DateTime? creeLe, {DateTime? maintenant}
 
 // Notifications des plus récentes aux plus anciennes, rangées par période ;
 // les périodes vides sont omises.
-List<(PeriodeNotification, List<NotificationRecue>)> grouperParPeriode(List<NotificationRecue> liste, {DateTime? maintenant}) {
-  final triees = [...liste]..sort((a, b) => (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+List<(PeriodeNotification, List<NotificationRecue>)> grouperParPeriode(
+  List<NotificationRecue> liste, {
+  DateTime? maintenant,
+}) {
+  final triees = [...liste]
+    ..sort((a, b) => (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
   return [
     for (final periode in PeriodeNotification.values)
-      if (triees.where((n) => periodeNotification(n.creeLe, maintenant: maintenant) == periode).toList() case final groupe
-          when groupe.isNotEmpty)
+      if (triees
+              .where((n) => periodeNotification(n.creeLe, maintenant: maintenant) == periode)
+              .toList()
+          case final groupe when groupe.isNotEmpty)
         (periode, groupe),
   ];
 }
 
+// Heure sous le texte : relative aujourd'hui, l'heure hier, le jour cette
+// semaine, la date complète au-delà.
+String momentNotification(DateTime? creeLe) {
+  if (creeLe == null) return '';
+  return switch (periodeNotification(creeLe)) {
+    PeriodeNotification.aujourdhui => FormatCnx.depuis(creeLe),
+    PeriodeNotification.hier => FormatCnx.heure(creeLe),
+    PeriodeNotification.semaine =>
+      '${FormatCnx.jourSansAnnee(creeLe).split(' ').first} à ${FormatCnx.heure(creeLe)}',
+    PeriodeNotification.plusAncien =>
+      '${FormatCnx.dateLongue(creeLe)} à ${FormatCnx.heure(creeLe)}',
+  };
+}
+
 // Non lues d'abord, puis des plus récentes aux plus anciennes.
-List<NotificationRecue> trierNotifications(List<NotificationRecue> liste) => [...liste]..sort((a, b) {
-    if (!a.estLue && b.estLue) return -1;
-    if (a.estLue && !b.estLue) return 1;
-    return (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0));
-  });
+List<NotificationRecue> trierNotifications(List<NotificationRecue> liste) =>
+    [...liste]..sort((a, b) {
+      if (!a.estLue && b.estLue) return -1;
+      if (a.estLue && !b.estLue) return 1;
+      return (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0));
+    });

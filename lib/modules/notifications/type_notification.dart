@@ -28,14 +28,20 @@ TypeNotification typeNotification(NotificationRecue notification) {
   bool contient(String motif) => RegExp(motif, caseSensitive: false).hasMatch(classe);
   final acces = d['access_request_id'] != null || contient('AccessRequest');
 
-  if (classe == 'NewMessageNotification' || d['discussion_id'] != null) return TypeNotification.message;
+  if (classe == 'NewMessageNotification' || d['discussion_id'] != null) {
+    return TypeNotification.message;
+  }
   if (d['appointment_id'] != null || contient('Appointment')) return TypeNotification.rendezVous;
   if (acces) return TypeNotification.acces;
-  if (d['request_id'] != null || d['ticket_number'] != null || contient('Request')) return TypeNotification.requete;
+  if (d['request_id'] != null || d['ticket_number'] != null || contient('Request')) {
+    return TypeNotification.requete;
+  }
   if (contient('Comment')) return TypeNotification.commentaire;
   if (d['event_id'] != null || contient('Event|Announcement')) return TypeNotification.annonce;
   if (contient('Task')) return TypeNotification.tache;
-  if (d['project_id'] != null || contient('Project|Offer|Opportunit')) return TypeNotification.projet;
+  if (d['project_id'] != null || contient('Project|Offer|Opportunit')) {
+    return TypeNotification.projet;
+  }
   if (d['document_id'] != null || contient('Document')) return TypeNotification.document;
   if (contient('Message')) return TypeNotification.message;
   return TypeNotification.autre;

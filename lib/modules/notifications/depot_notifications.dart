@@ -24,30 +24,31 @@ class DepotNotifications {
     required int numero,
     bool nonLuesSeulement = false,
     CategorieNotification? categorie,
-  }) =>
-      appelerApi(() async {
-        final reponse = await _dio.get<dynamic>(
-          '/notifications/user/$idUtilisateur/paginated',
-          queryParameters: {
-            'per_page': taillePage,
-            'page': numero,
-            if (nonLuesSeulement) 'unread_only': 1,
-            'category': ?categorie?.code,
-          },
-        );
-        return PageNotifications.depuisJson(reponse.data);
-      });
+  }) => appelerApi(() async {
+    final reponse = await _dio.get<dynamic>(
+      '/notifications/user/$idUtilisateur/paginated',
+      queryParameters: {
+        'per_page': taillePage,
+        'page': numero,
+        if (nonLuesSeulement) 'unread_only': 1,
+        'category': ?categorie?.code,
+      },
+    );
+    return PageNotifications.depuisJson(reponse.data);
+  });
 
   Future<Resultat<void>> marquerLue(String id) => appelerApi(() async {
-        await _dio.patch<dynamic>('/notifications/$id/read', data: const <String, dynamic>{});
-      });
+    await _dio.patch<dynamic>('/notifications/$id/read', data: const <String, dynamic>{});
+  });
 
   Future<Resultat<void>> toutMarquerLu() => appelerApi(() async {
-        await _dio.patch<dynamic>('/notifications/mark-all-read', data: const <String, dynamic>{});
-      });
+    await _dio.patch<dynamic>('/notifications/mark-all-read', data: const <String, dynamic>{});
+  });
 }
 
-final depotNotificationsProvider = Provider<DepotNotifications>((ref) => DepotNotifications(ref.read(dioProvider)));
+final depotNotificationsProvider = Provider<DepotNotifications>(
+  (ref) => DepotNotifications(ref.read(dioProvider)),
+);
 
 // Nombre de non lues pour la pastille de la cloche, relu chaque minute
 // (le site web le reçoit en temps réel, ce que l'application ne fait pas).
@@ -56,7 +57,9 @@ final nombreNotificationsNonLuesProvider = FutureProvider<int>((ref) async {
   ref.onDispose(minuteur.cancel);
   final utilisateur = await ref.watch(utilisateurConnecteProvider.future);
   if (utilisateur == null) return 0;
-  final resultat = await ref.read(depotNotificationsProvider).page(utilisateur.id, numero: 1, nonLuesSeulement: true);
+  final resultat = await ref
+      .read(depotNotificationsProvider)
+      .page(utilisateur.id, numero: 1, nonLuesSeulement: true);
   return switch (resultat) {
     Succes(:final donnee) => donnee.nonLues,
     Echec() => 0,

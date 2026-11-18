@@ -15,26 +15,37 @@ class DepotCnxBrand {
   final Dio _dio;
 
   Future<Resultat<List<CategorieBrand>>> categories() => appelerApi(() async {
-        final reponse = await _dio.get<dynamic>('/cnx-brand-categories');
-        return _liste(reponse.data).map(CategorieBrand.depuisJson).where((c) => c.nom.isNotEmpty).toList();
-      });
+    final reponse = await _dio.get<dynamic>('/cnx-brand-categories');
+    return _liste(
+      reponse.data,
+    ).map(CategorieBrand.depuisJson).where((c) => c.nom.isNotEmpty).toList();
+  });
 
   // Une page filtrée côté serveur : recherche, catégorie, mis en avant seulement.
-  Future<Resultat<PageBrand>> documents({String? recherche, int? idCategorie, bool enAvantSeulement = false, int page = 1}) =>
-      appelerApi(() async {
-        final reponse = await _dio.get<dynamic>('/cnx-brand-assets', queryParameters: {
-          if (recherche != null && recherche.trim().isNotEmpty) 'q': recherche.trim(),
-          'category_id': ?idCategorie,
-          if (enAvantSeulement) 'featured': 1,
-          'page': page,
-        });
-        return pageDepuisJson(reponse.data);
-      });
+  Future<Resultat<PageBrand>> documents({
+    String? recherche,
+    int? idCategorie,
+    bool enAvantSeulement = false,
+    int page = 1,
+  }) => appelerApi(() async {
+    final reponse = await _dio.get<dynamic>(
+      '/cnx-brand-assets',
+      queryParameters: {
+        if (recherche != null && recherche.trim().isNotEmpty) 'q': recherche.trim(),
+        'category_id': ?idCategorie,
+        if (enAvantSeulement) 'featured': 1,
+        'page': page,
+      },
+    );
+    return pageDepuisJson(reponse.data);
+  });
 
   // Accepte une liste directe ou { data: [...] }.
   static List<Map<String, dynamic>> _liste(Object? corps) {
     final valeur = corps is Map ? corps['data'] : corps;
-    return valeur is List ? valeur.whereType<Map>().map(Map<String, dynamic>.from).toList() : const [];
+    return valeur is List
+        ? valeur.whereType<Map>().map(Map<String, dynamic>.from).toList()
+        : const [];
   }
 }
 
@@ -42,13 +53,19 @@ class DepotCnxBrand {
 PageBrand pageDepuisJson(Object? corps) {
   final paginateur = corps is Map && corps['data'] is Map ? corps['data'] as Map : corps;
   if (paginateur is List) {
-    final documents = paginateur.whereType<Map>().map((d) => DocumentBrand.depuisJson(Map<String, dynamic>.from(d))).toList();
+    final documents = paginateur
+        .whereType<Map>()
+        .map((d) => DocumentBrand.depuisJson(Map<String, dynamic>.from(d)))
+        .toList();
     return PageBrand(documents: documents, derniere: 1, total: documents.length);
   }
   if (paginateur is! Map) return const PageBrand(documents: [], derniere: 1, total: 0);
   final brut = paginateur['data'];
   final documents = brut is List
-      ? brut.whereType<Map>().map((d) => DocumentBrand.depuisJson(Map<String, dynamic>.from(d))).toList()
+      ? brut
+            .whereType<Map>()
+            .map((d) => DocumentBrand.depuisJson(Map<String, dynamic>.from(d)))
+            .toList()
       : <DocumentBrand>[];
   return PageBrand(
     documents: documents,
@@ -57,7 +74,9 @@ PageBrand pageDepuisJson(Object? corps) {
   );
 }
 
-final depotCnxBrandProvider = Provider<DepotCnxBrand>((ref) => DepotCnxBrand(ref.read(dioProvider)));
+final depotCnxBrandProvider = Provider<DepotCnxBrand>(
+  (ref) => DepotCnxBrand(ref.read(dioProvider)),
+);
 
 final categoriesBrandProvider = FutureProvider.autoDispose<List<CategorieBrand>>((ref) async {
   return (await ref.read(depotCnxBrandProvider).categories()).deballer();
@@ -66,7 +85,9 @@ final categoriesBrandProvider = FutureProvider.autoDispose<List<CategorieBrand>>
 // Documents mis en avant, dans leur ordre de mise en avant (première page, comme le site web).
 // Relus à chaque ouverture du menu ou de la page.
 final misEnAvantBrandProvider = FutureProvider.autoDispose<List<DocumentBrand>>((ref) async {
-  return (await ref.read(depotCnxBrandProvider).documents(enAvantSeulement: true)).deballer().documents;
+  return (await ref.read(depotCnxBrandProvider).documents(enAvantSeulement: true))
+      .deballer()
+      .documents;
 });
 
 // Documents mis en avant déjà ouverts par l'utilisateur, gardés sur le téléphone.
@@ -88,7 +109,9 @@ class DocumentsBrandVus extends AsyncNotifier<Set<int>> {
   }
 }
 
-final documentsBrandVusProvider = AsyncNotifierProvider<DocumentsBrandVus, Set<int>>(DocumentsBrandVus.new);
+final documentsBrandVusProvider = AsyncNotifierProvider<DocumentsBrandVus, Set<int>>(
+  DocumentsBrandVus.new,
+);
 
 // Vrai si un document mis en avant n'a pas encore été ouvert : point vert dans le menu.
 final nouveauteBrandProvider = Provider.autoDispose<bool>((ref) {
