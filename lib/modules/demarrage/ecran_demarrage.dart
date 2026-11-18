@@ -21,15 +21,11 @@ class EcranDemarrage extends ConsumerStatefulWidget {
 
 class _EcranDemarrageState extends ConsumerState<EcranDemarrage>
     with SingleTickerProviderStateMixin {
-  // Un tour complet (360°) en 0,6 seconde, qui accélère puis ralentit.
-  late final AnimationController _rotation = AnimationController(
+  // Le logo tourne vite et sans à-coups : un tour complet (360°) en 0,5 seconde.
+  late final AnimationController _tour = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 600),
+    duration: const Duration(milliseconds: 500),
   )..repeat();
-  late final Animation<double> _tour = CurvedAnimation(
-    parent: _rotation,
-    curve: Curves.easeInOutSine,
-  );
 
   @override
   void initState() {
@@ -41,7 +37,7 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage>
 
   @override
   void dispose() {
-    _rotation.dispose();
+    _tour.dispose();
     super.dispose();
   }
 

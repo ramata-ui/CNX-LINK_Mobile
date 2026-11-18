@@ -3,6 +3,7 @@ import 'package:cnx_mobile/noyau/api/resultat.dart';
 import 'package:cnx_mobile/noyau/format/format_cnx.dart';
 import 'package:cnx_mobile/noyau/fournisseurs_noyau.dart';
 import 'package:cnx_mobile/noyau/navigation/routeur.dart';
+import 'package:cnx_mobile/noyau/session/session.dart';
 import 'package:cnx_mobile/noyau/stockage/preferences_locales.dart';
 import 'package:cnx_mobile/noyau/stockage/stockage_securise.dart';
 import 'package:dio/dio.dart';
@@ -56,8 +57,10 @@ Future<void> _lancer(WidgetTester tester, {String? jeton, bool presentationVue =
       ),
     ),
   );
-  // Sphère et vagues de la landing tournent sans fin : on avance de 3 s au lieu d'attendre la fin des animations.
-  for (var i = 0; i < 30; i++) {
+  // Sphère et vagues de la landing tournent sans fin : on avance du temps minimal
+  // du démarrage plus une seconde, au lieu d'attendre la fin des animations.
+  final etapes = dureeMinimaleDemarrage.inMilliseconds ~/ 100 + 10;
+  for (var i = 0; i < etapes; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
