@@ -89,10 +89,15 @@ class _DetailState extends ConsumerState<_Detail> {
   void _recharger() {
     ref.invalidate(detailRendezVousProvider(widget.rendezVous.id));
     ref.invalidate(rendezVousProvider);
-    if (widget.rendezVous.idProjet != null) ref.invalidate(rendezVousProjetProvider(widget.rendezVous.idProjet!));
+    if (widget.rendezVous.idProjet != null) {
+      ref.invalidate(rendezVousProjetProvider(widget.rendezVous.idProjet!));
+    }
   }
 
-  Future<void> _executer(Future<Resultat<void>> Function(DepotRendezVous depot) appel, String succes) async {
+  Future<void> _executer(
+    Future<Resultat<void>> Function(DepotRendezVous depot) appel,
+    String succes,
+  ) async {
     setState(() => _actionEnCours = true);
     final resultat = await appel(ref.read(depotRendezVousProvider));
     if (!mounted) return;
@@ -112,20 +117,35 @@ class _DetailState extends ConsumerState<_Detail> {
     final moi = widget.utilisateur;
     final droits = DroitsRendezVous.de(moi);
     final annuaire = ref.watch(annuaireRendezVousProvider).value;
-    final etat = EtatDemande.de(r, moi.id, idsInternes: annuaire?.internes ?? const {}, idsConnus: annuaire?.connus ?? const {});
+    final etat = EtatDemande.de(
+      r,
+      moi.id,
+      idsInternes: annuaire?.internes ?? const {},
+      idsConnus: annuaire?.connus ?? const {},
+    );
     final invitation = monInvitation(r, moi);
     final maintenant = DateTime.now();
     final estAVenir = r.statut == 'pending' || r.statut == 'confirmed';
     final estModifiable = estAVenir && r.debut.isAfter(maintenant);
     final peutAgir = (r.idOrganisateur == moi.id || r.idCreateur == moi.id) && droits.gerer;
-    final estOuvert = r.statut != 'cancelled' && r.statut != 'completed' && r.fin.isAfter(maintenant);
+    final estOuvert =
+        r.statut != 'cancelled' && r.statut != 'completed' && r.fin.isAfter(maintenant);
     // Le créateur ne répond pas à son propre rendez-vous, sauf à la date fixée de sa demande.
-    final peutRepondre = estOuvert && invitation != null && (r.idCreateur != moi.id || etat.estDateFixee) && droits.repondre;
-    final doisConfirmer = etat.estEnAttenteClient &&
+    final peutRepondre =
+        estOuvert &&
+        invitation != null &&
+        (r.idCreateur != moi.id || etat.estDateFixee) &&
+        droits.repondre;
+    final doisConfirmer =
+        etat.estEnAttenteClient &&
         peutRepondre &&
         invitation.id == r.idInvitePrincipal &&
         (invitation.reponse == 'pending' || etat.estReponseRouverte);
-    final peutTerminer = r.statut == 'confirmed' && !r.debut.isAfter(maintenant) && r.idOrganisateur == moi.id && droits.gerer;
+    final peutTerminer =
+        r.statut == 'confirmed' &&
+        !r.debut.isAfter(maintenant) &&
+        r.idOrganisateur == moi.id &&
+        droits.gerer;
 
     return RefreshIndicator(
       color: CouleursCnx.primaire,
@@ -153,24 +173,40 @@ class _DetailState extends ConsumerState<_Detail> {
               children: [
                 PastilleStatutRendezVous(statut: r.statut),
                 const SizedBox(height: 10),
-                Text(r.titre, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, height: 1.25)),
+                Text(
+                  r.titre,
+                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, height: 1.25),
+                ),
                 if (r.description != null) ...[
                   const SizedBox(height: 8),
-                  Text(r.description!, style: const TextStyle(fontSize: 14, height: 1.45, color: CouleursCnx.texteCorps)),
+                  Text(
+                    r.description!,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.45,
+                      color: CouleursCnx.texteCorps,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 14),
                 _Ligne(icone: Icons.event_rounded, texte: libelleHoraire(r)),
-                _Ligne(icone: r.enLigne ? Icons.videocam_outlined : Icons.place_outlined, texte: libelleLieu(r, avecAdresse: true)),
+                _Ligne(
+                  icone: r.enLigne ? Icons.videocam_outlined : Icons.place_outlined,
+                  texte: libelleLieu(r, avecAdresse: true),
+                ),
                 if (r.idProjet != null)
                   _Ligne(
                     icone: Icons.folder_outlined,
                     texte: r.nomProjet ?? 'Projet #${r.idProjet}',
-                    surAppui: moi.peut('client.pipeline') ? () => context.push(Routes.versFicheProjet(r.idProjet!)) : null,
+                    surAppui: moi.peut('client.pipeline')
+                        ? () => context.push(Routes.versFicheProjet(r.idProjet!))
+                        : null,
                   ),
                 if (r.nomCreateur != null)
                   _Ligne(
                     icone: Icons.person_outline_rounded,
-                    texte: 'Organisé par ${r.nomCreateur}${r.emailCreateur == null ? '' : ' · ${r.emailCreateur}'}',
+                    texte:
+                        'Organisé par ${r.nomCreateur}${r.emailCreateur == null ? '' : ' · ${r.emailCreateur}'}',
                   ),
               ],
             ),
@@ -185,11 +221,14 @@ class _DetailState extends ConsumerState<_Detail> {
             _Alerte(
               doisConfirmer
                   ? (etat.estDateFixee
-                      ? 'Le cabinet a fixé la date de votre rendez-vous : acceptez-la ci-dessous pour le confirmer.'
-                      : 'Le cabinet vous propose ce rendez-vous : acceptez-le ci-dessous pour le confirmer.')
-                  : (etat.estDateFixee ? 'Date proposée au client, en attente de sa confirmation.' : 'En attente de la confirmation du client.'),
+                        ? 'Le cabinet a fixé la date de votre rendez-vous : acceptez-la ci-dessous pour le confirmer.'
+                        : 'Le cabinet vous propose ce rendez-vous : acceptez-le ci-dessous pour le confirmer.')
+                  : (etat.estDateFixee
+                        ? 'Date proposée au client, en attente de sa confirmation.'
+                        : 'En attente de la confirmation du client.'),
             ),
-          if (r.enLigne && r.statut == 'confirmed' && droits.rejoindre) _BoutonRejoindre(rendezVous: r),
+          if (r.enLigne && r.statut == 'confirmed' && droits.rejoindre)
+            _BoutonRejoindre(rendezVous: r),
           if (!etat.estDemandeEnAttente) ...[
             const SizedBox(height: 16),
             BlocFiche(
@@ -211,7 +250,9 @@ class _DetailState extends ConsumerState<_Detail> {
               libelle: 'Terminer le rendez-vous',
               icone: Icons.task_alt_rounded,
               plein: true,
-              surAppui: _actionEnCours ? null : () => _executer((d) => d.terminer(r.id), 'Rendez-vous marqué comme terminé.'),
+              surAppui: _actionEnCours
+                  ? null
+                  : () => _executer((d) => d.terminer(r.id), 'Rendez-vous marqué comme terminé.'),
             ),
           if (peutAgir && estModifiable)
             _Action(
@@ -225,14 +266,24 @@ class _DetailState extends ConsumerState<_Detail> {
     );
   }
 
-  void _repondre(RendezVous r, EtatDemande etat, InviteRendezVous invite, bool accepte, String? motif) {
+  void _repondre(
+    RendezVous r,
+    EtatDemande etat,
+    InviteRendezVous invite,
+    bool accepte,
+    String? motif,
+  ) {
     final confirme = r.statut == 'pending' && invite.id == r.idInvitePrincipal;
     final messageRefus = confirme && r.type == 'client'
-        ? (etat.estDemandeClient ? 'Date refusée : le cabinet va vous proposer une autre date.' : 'Rendez-vous décliné : il est annulé.')
+        ? (etat.estDemandeClient
+              ? 'Date refusée : le cabinet va vous proposer une autre date.'
+              : 'Rendez-vous décliné : il est annulé.')
         : 'Réponse envoyée : le rendez-vous est maintenu.';
     _executer(
       (d) => d.repondre(r.id, invite.id, accepte: accepte, motif: motif),
-      accepte ? (confirme ? 'Rendez-vous accepté.' : 'Réponse enregistrée : vous participez.') : messageRefus,
+      accepte
+          ? (confirme ? 'Rendez-vous accepté.' : 'Réponse enregistrée : vous participez.')
+          : messageRefus,
     );
   }
 
@@ -241,7 +292,8 @@ class _DetailState extends ConsumerState<_Detail> {
       context: context,
       builder: (_) => const _FenetreMotif(
         titre: 'Annuler ce rendez-vous ?',
-        explication: "Cette action est irréversible : un e-mail d'annulation est envoyé aux participants.",
+        explication:
+            "Cette action est irréversible : un e-mail d'annulation est envoyé aux participants.",
         libelle: "Motif d'annulation (optionnel)",
         bouton: 'Annuler le rendez-vous',
         obligatoire: false,
@@ -265,8 +317,8 @@ class _BoutonRejoindre extends ConsumerWidget {
     final libelle = sansLien
         ? 'Lien Google Meet indisponible'
         : commencee
-            ? (meet ? 'Ouvrir Google Meet' : 'Rejoindre la visio')
-            : '${meet ? 'Google Meet ouvert' : 'Visio ouverte'} ${libelleOuverture(rendezVous.debut)}';
+        ? (meet ? 'Ouvrir Google Meet' : 'Rejoindre la visio')
+        : '${meet ? 'Google Meet ouvert' : 'Visio ouverte'} ${libelleOuverture(rendezVous.debut)}';
 
     return Padding(
       padding: const EdgeInsets.only(top: 14),
@@ -306,7 +358,8 @@ class _Invites extends StatelessWidget {
 
   bool _doitRepondre(InviteRendezVous invite) =>
       idMonInvitation == invite.id &&
-      (invite.reponse == 'pending' || (etat.estReponseRouverte && invite.id == rendezVous.idInvitePrincipal));
+      (invite.reponse == 'pending' ||
+          (etat.estReponseRouverte && invite.id == rendezVous.idInvitePrincipal));
 
   // Nom affiché : celui du compte dans l'annuaire, sinon celui reçu avec l'invitation.
   String _nom(InviteRendezVous invite) {
@@ -324,8 +377,12 @@ class _Invites extends StatelessWidget {
     final id = rendezVous.approuvePar;
     if (!etat.estDemandeClient || id == null) return null;
     final personne = annuaire.personnes[id];
-    if (personne != null && personne.nom.isNotEmpty) return (nom: personne.nom, email: personne.email);
-    if (id == rendezVous.idOrganisateur && rendezVous.nomOrganisateur != null) return (nom: rendezVous.nomOrganisateur!, email: '');
+    if (personne != null && personne.nom.isNotEmpty) {
+      return (nom: personne.nom, email: personne.email);
+    }
+    if (id == rendezVous.idOrganisateur && rendezVous.nomOrganisateur != null) {
+      return (nom: rendezVous.nomOrganisateur!, email: '');
+    }
     return null;
   }
 
@@ -333,11 +390,18 @@ class _Invites extends StatelessWidget {
   Widget build(BuildContext context) {
     // Le créateur d'une demande n'apparaît pas parmi les invités, sauf s'il doit répondre.
     final affiches = rendezVous.invites
-        .where((i) => !(etat.estDemandeClient && i.idUtilisateur == rendezVous.idCreateur) || _doitRepondre(i))
+        .where(
+          (i) =>
+              !(etat.estDemandeClient && i.idUtilisateur == rendezVous.idCreateur) ||
+              _doitRepondre(i),
+        )
         .toList();
     final approbateur = _approbateur;
     if (affiches.isEmpty && approbateur == null) {
-      return const Text("Aucun invité pour l'instant.", style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire));
+      return const Text(
+        "Aucun invité pour l'instant.",
+        style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+      );
     }
 
     return Column(
@@ -358,7 +422,11 @@ class _Invites extends StatelessWidget {
             backgroundColor: CouleursCnx.fondAvatar,
             child: Text(
               FormatCnx.initiales(approbateur.nom),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.texteAvatar),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: CouleursCnx.texteAvatar,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -366,16 +434,30 @@ class _Invites extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(approbateur.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                Text(
+                  approbateur.nom,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                ),
                 if (approbateur.email.isNotEmpty)
-                  Text(approbateur.email, style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire)),
+                  Text(
+                    approbateur.email,
+                    style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire),
+                  ),
               ],
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(color: const Color(0xFFF2F8F5), borderRadius: BorderRadius.circular(10)),
-            child: const Text('A approuvé', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF077A44))),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF2F8F5),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Text(
+              'A approuvé',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF077A44)),
+            ),
           ),
         ],
       ),
@@ -403,7 +485,11 @@ class _Invites extends StatelessWidget {
                 backgroundColor: CouleursCnx.fondAvatar,
                 child: Text(
                   FormatCnx.initiales(_nom(invite)),
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.texteAvatar),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: CouleursCnx.texteAvatar,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -423,14 +509,27 @@ class _Invites extends StatelessWidget {
                         ),
                         if (invite.id == rendezVous.idInvitePrincipal) ...[
                           const SizedBox(width: 6),
-                          const Text('Principal', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: CouleursCnx.information)),
+                          const Text(
+                            'Principal',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: CouleursCnx.information,
+                            ),
+                          ),
                         ],
                       ],
                     ),
                     if (_email(invite) case final email? when email != _nom(invite))
-                      Text(email, style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire)),
+                      Text(
+                        email,
+                        style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire),
+                      ),
                     if (invite.reponse == 'declined' && invite.motifRefus != null)
-                      Text('Raison : ${invite.motifRefus}', style: const TextStyle(fontSize: 11.5, color: Color(0xFFB53434))),
+                      Text(
+                        'Raison : ${invite.motifRefus}',
+                        style: const TextStyle(fontSize: 11.5, color: Color(0xFFB53434)),
+                      ),
                   ],
                 ),
               ),
@@ -438,7 +537,10 @@ class _Invites extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(10)),
-                  child: Text(libellesReponse[invite.reponse] ?? invite.reponse, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: couleur)),
+                  child: Text(
+                    libellesReponse[invite.reponse] ?? invite.reponse,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: couleur),
+                  ),
                 ),
             ],
           ),
@@ -447,11 +549,11 @@ class _Invites extends StatelessWidget {
             Text(
               confirme
                   ? (etat.estDemandeClient
-                      ? 'Le cabinet a fixé la date de votre demande : votre acceptation confirme le rendez-vous.'
-                      : 'Le cabinet vous propose ce rendez-vous : votre acceptation le confirme.')
+                        ? 'Le cabinet a fixé la date de votre demande : votre acceptation confirme le rendez-vous.'
+                        : 'Le cabinet vous propose ce rendez-vous : votre acceptation le confirme.')
                   : rendezVous.statut == 'confirmed'
-                      ? 'Le rendez-vous est confirmé. Indiquez si vous y participerez.'
-                      : 'Indiquez si vous participerez à ce rendez-vous.',
+                  ? 'Le rendez-vous est confirmé. Indiquez si vous y participerez.'
+                  : 'Indiquez si vous participerez à ce rendez-vous.',
               style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
             ),
             const SizedBox(height: 8),
@@ -469,7 +571,9 @@ class _Invites extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: enCours ? null : () => _decliner(context, invite, confirme),
                     style: OutlinedButton.styleFrom(foregroundColor: CouleursCnx.erreur),
-                    child: FittedBox(child: Text(confirme ? 'Décliner' : 'Je ne pourrai pas venir')),
+                    child: FittedBox(
+                      child: Text(confirme ? 'Décliner' : 'Je ne pourrai pas venir'),
+                    ),
                   ),
                 ),
               ],
@@ -484,8 +588,8 @@ class _Invites extends StatelessWidget {
     final effet = !confirme || rendezVous.type != 'client'
         ? "Le rendez-vous est maintenu ; l'organisateur est informé de votre réponse."
         : etat.estDemandeClient
-            ? 'Le cabinet est informé de votre raison et vous proposera une autre date.'
-            : 'Le rendez-vous sera annulé ; le cabinet est informé de votre raison.';
+        ? 'Le cabinet est informé de votre raison et vous proposera une autre date.'
+        : 'Le rendez-vous sera annulé ; le cabinet est informé de votre raison.';
     final motif = await showDialog<String>(
       context: context,
       builder: (_) => _FenetreMotif(
@@ -537,7 +641,10 @@ class _FenetreMotifState extends State<_FenetreMotif> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.explication, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
+          Text(
+            widget.explication,
+            style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+          ),
           const SizedBox(height: 12),
           Text(widget.libelle, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
@@ -617,14 +724,24 @@ class _Alerte extends StatelessWidget {
       ),
       child: Text(
         texte,
-        style: TextStyle(fontSize: 13, height: 1.4, color: danger ? const Color(0xFFB53434) : CouleursCnx.ambre),
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.4,
+          color: danger ? const Color(0xFFB53434) : CouleursCnx.ambre,
+        ),
       ),
     );
   }
 }
 
 class _Action extends StatelessWidget {
-  const _Action({required this.libelle, required this.icone, required this.surAppui, this.plein = false, this.danger = false});
+  const _Action({
+    required this.libelle,
+    required this.icone,
+    required this.surAppui,
+    this.plein = false,
+    this.danger = false,
+  });
 
   final String libelle;
   final IconData icone;
@@ -643,7 +760,11 @@ class _Action extends StatelessWidget {
               onPressed: surAppui,
               icon: Icon(icone),
               label: Text(libelle),
-              style: FilledButton.styleFrom(backgroundColor: couleur, minimumSize: const Size.fromHeight(46), shape: forme),
+              style: FilledButton.styleFrom(
+                backgroundColor: couleur,
+                minimumSize: const Size.fromHeight(46),
+                shape: forme,
+              ),
             )
           : OutlinedButton.icon(
               onPressed: surAppui,

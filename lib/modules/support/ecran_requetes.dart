@@ -50,7 +50,11 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
           Expanded(
             child: utilisateur == null
                 ? const AffichageChargement()
-                : AffichageAsynchrone(valeur: requetes, surReessai: () => ref.invalidate(requetesProvider), contenu: (liste) => _contenu(liste, utilisateur)),
+                : AffichageAsynchrone(
+                    valeur: requetes,
+                    surReessai: () => ref.invalidate(requetesProvider),
+                    contenu: (liste) => _contenu(liste, utilisateur),
+                  ),
           ),
         ],
       ),
@@ -59,7 +63,11 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
   }
 
   Widget? _boutonNouvelle(Utilisateur? utilisateur) {
-    if (utilisateur == null || !DroitsSupport.de(utilisateur).creer || _onglet == OngletRequetes.cnxone) return null;
+    if (utilisateur == null ||
+        !DroitsSupport.de(utilisateur).creer ||
+        _onglet == OngletRequetes.cnxone) {
+      return null;
+    }
     return FloatingActionButton(
       onPressed: () => context.push(Routes.nouvelleRequete),
       tooltip: 'Nouvelle requête',
@@ -74,11 +82,18 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
     final droits = DroitsSupport.de(utilisateur);
     final classees = classerRequetes(liste, utilisateur, droits);
     if (classees.isEmpty) {
-      return const AffichageVide(titre: 'Requêtes indisponibles', texte: "Votre compte n'a accès à aucune liste de requêtes.");
+      return const AffichageVide(
+        titre: 'Requêtes indisponibles',
+        texte: "Votre compte n'a accès à aucune liste de requêtes.",
+      );
     }
     final onglet = classees.containsKey(_onglet) ? _onglet! : classees.keys.first;
     final avecStatut = onglet != OngletRequetes.attente;
-    final affichees = filtrerRequetes(classees[onglet]!, recherche: _recherche, statut: avecStatut ? _statut : null);
+    final affichees = filtrerRequetes(
+      classees[onglet]!,
+      recherche: _recherche,
+      statut: avecStatut ? _statut : null,
+    );
     // Les tickets CNXONE se lisent en liste, comme sur le site web.
     final avecBascule = droits.voirMessagerie && onglet != OngletRequetes.cnxone;
     final messagerie = avecBascule && _messagerie;
@@ -106,13 +121,25 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
                 TextField(
                   onChanged: (texte) => setState(() => _recherche = texte),
                   textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(hintText: 'Rechercher une requête', prefixIcon: Icon(Icons.search_rounded)),
+                  decoration: const InputDecoration(
+                    hintText: 'Rechercher une requête',
+                    prefixIcon: Icon(Icons.search_rounded),
+                  ),
                 ),
                 if (avecBascule) ...[
                   const SizedBox(height: 10),
-                  BasculeVueRequetes(messagerie: messagerie, surChoix: (choix) => setState(() => _messagerie = choix)),
+                  BasculeVueRequetes(
+                    messagerie: messagerie,
+                    surChoix: (choix) => setState(() => _messagerie = choix),
+                  ),
                 ],
-                if (avecStatut) ...[const SizedBox(height: 10), _FiltreStatuts(statut: _statut, surChoix: (statut) => setState(() => _statut = statut))],
+                if (avecStatut) ...[
+                  const SizedBox(height: 10),
+                  _FiltreStatuts(
+                    statut: _statut,
+                    surChoix: (statut) => setState(() => _statut = statut),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 if (affichees.isEmpty)
                   Padding(
@@ -127,18 +154,26 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
                         : AffichageVide(
                             icone: Icons.support_agent_rounded,
                             titre: 'Aucune requête',
-                            texte: _statut != null ? 'Aucune requête ne correspond à ces filtres.' : _texteVide(onglet),
+                            texte: _statut != null
+                                ? 'Aucune requête ne correspond à ces filtres.'
+                                : _texteVide(onglet),
                           ),
                   )
                 else if (messagerie)
-                  ListeConversations(requetes: affichees, surAppui: (requete) => context.push(Routes.versMessagerieRequete(requete.id)))
+                  ListeConversations(
+                    requetes: affichees,
+                    surAppui: (requete) => context.push(Routes.versMessagerieRequete(requete.id)),
+                  )
                 else
                   for (final requete in affichees) ...[
                     CarteRequete(
                       requete: requete,
-                      afficherAuteur: onglet != OngletRequetes.soumises || !estDeMoi(requete, utilisateur),
+                      afficherAuteur:
+                          onglet != OngletRequetes.soumises || !estDeMoi(requete, utilisateur),
                       // Une requête annulée ne s'ouvre pas, comme sur le site web.
-                      surAppui: requete.statut == 'cancelled' || !droits.ouvrirDetail ? null : () => context.push(Routes.versConversation(requete.id)),
+                      surAppui: requete.statut == 'cancelled' || !droits.ouvrirDetail
+                          ? null
+                          : () => context.push(Routes.versConversation(requete.id)),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -159,7 +194,12 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
 }
 
 class _BarreOnglets extends StatelessWidget {
-  const _BarreOnglets({required this.onglets, required this.actuel, required this.comptes, required this.surChoix});
+  const _BarreOnglets({
+    required this.onglets,
+    required this.actuel,
+    required this.comptes,
+    required this.surChoix,
+  });
 
   final List<OngletRequetes> onglets;
   final OngletRequetes actuel;
@@ -187,12 +227,19 @@ class _BarreOnglets extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       border: Border(
-                        bottom: BorderSide(color: onglet == actuel ? CouleursCnx.primaireVif : CouleursCnx.bordure, width: onglet == actuel ? 2.5 : 1),
+                        bottom: BorderSide(
+                          color: onglet == actuel ? CouleursCnx.primaireVif : CouleursCnx.bordure,
+                          width: onglet == actuel ? 2.5 : 1,
+                        ),
                       ),
                     ),
                     child: Text(
                       '${onglet.libelle} ${comptes[onglet]}',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: onglet == actuel ? CouleursCnx.texte : CouleursCnx.texteSecondaire),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: onglet == actuel ? CouleursCnx.texte : CouleursCnx.texteSecondaire,
+                      ),
                     ),
                   ),
                 ),
@@ -226,7 +273,11 @@ class _FiltreStatuts extends StatelessWidget {
               reveler();
               surChoix(valeur);
             },
-            labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: actif ? Colors.white : CouleursCnx.texte),
+            labelStyle: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: actif ? Colors.white : CouleursCnx.texte,
+            ),
             selectedColor: CouleursCnx.texte,
             backgroundColor: CouleursCnx.surface,
             side: BorderSide(color: actif ? CouleursCnx.texte : CouleursCnx.bordure),
@@ -238,7 +289,12 @@ class _FiltreStatuts extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(children: [pastille('Tous', null), for (final valeur in ordreStatuts) pastille(libelleStatut(valeur), valeur)]),
+      child: Row(
+        children: [
+          pastille('Tous', null),
+          for (final valeur in ordreStatuts) pastille(libelleStatut(valeur), valeur),
+        ],
+      ),
     );
   }
 }

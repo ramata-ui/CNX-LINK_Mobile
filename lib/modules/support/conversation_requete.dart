@@ -41,7 +41,9 @@ class _ZoneSaisieRequeteState extends ConsumerState<ZoneSaisieRequete> {
   Future<void> _envoyer() async {
     if (_envoiEnCours || (_saisie.text.trim().isEmpty && _fichier == null)) return;
     setState(() => _envoiEnCours = true);
-    final resultat = await ref.read(depotSupportProvider).envoyerCommentaire(widget.idRequete, _saisie.text, fichier: _fichier);
+    final resultat = await ref
+        .read(depotSupportProvider)
+        .envoyerCommentaire(widget.idRequete, _saisie.text, fichier: _fichier);
     if (!mounted) return;
     setState(() => _envoiEnCours = false);
     switch (resultat) {
@@ -98,7 +100,11 @@ class _ZoneSaisieRequeteState extends ConsumerState<ZoneSaisieRequete> {
                   onPressed: _envoiEnCours ? null : _envoyer,
                   style: IconButton.styleFrom(backgroundColor: CouleursCnx.primaire),
                   icon: _envoiEnCours
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
                       : const Icon(Icons.send_rounded, color: Colors.white),
                 ),
               ],
@@ -111,7 +117,12 @@ class _ZoneSaisieRequeteState extends ConsumerState<ZoneSaisieRequete> {
 }
 
 class BulleCommentaire extends StatelessWidget {
-  const BulleCommentaire({super.key, required this.commentaire, required this.estMoi, this.surPiece});
+  const BulleCommentaire({
+    super.key,
+    required this.commentaire,
+    required this.estMoi,
+    this.surPiece,
+  });
 
   final CommentaireRequete commentaire;
   final bool estMoi;
@@ -142,8 +153,19 @@ class BulleCommentaire extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!estMoi)
-              Text(commentaire.nomAuteur, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.primaire)),
-            if (commentaire.texte.isNotEmpty) Text(commentaire.texte, style: TextStyle(fontSize: 14, height: 1.35, color: couleurTexte)),
+              Text(
+                commentaire.nomAuteur,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: CouleursCnx.primaire,
+                ),
+              ),
+            if (commentaire.texte.isNotEmpty)
+              Text(
+                commentaire.texte,
+                style: TextStyle(fontSize: 14, height: 1.35, color: couleurTexte),
+              ),
             if (piece != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
@@ -166,7 +188,11 @@ class BulleCommentaire extends StatelessWidget {
                             piece.nomAffiche,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: couleurTexte),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: couleurTexte,
+                            ),
                           ),
                         ),
                         if (surPiece != null) ...[
@@ -182,7 +208,10 @@ class BulleCommentaire extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 '${FormatCnx.date(commentaire.date)} ${FormatCnx.heure(commentaire.date!)}',
-                style: TextStyle(fontSize: 11, color: estMoi ? const Color(0xFFD1FADF) : CouleursCnx.texteSecondaire),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: estMoi ? const Color(0xFFD1FADF) : CouleursCnx.texteSecondaire,
+                ),
               ),
             ],
           ],

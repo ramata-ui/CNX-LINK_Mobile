@@ -42,7 +42,8 @@ abstract final class Routes {
   static const linky = '/linky';
 
   // ?depuis= : l'écran d'où Linky est ouvert, envoyé avec chaque question.
-  static String versLinky(String depuis) => Uri(path: linky, queryParameters: {'depuis': depuis}).toString();
+  static String versLinky(String depuis) =>
+      Uri(path: linky, queryParameters: {'depuis': depuis}).toString();
 
   static String versFicheProjet(Object id) => '/pipeline/$id';
 
@@ -56,17 +57,23 @@ abstract final class Routes {
   // ?referent= : créneaux du référent du projet en priorité.
   static String versPrendreRendezVous({Object? idProjet, Object? idReferent}) => Uri(
     path: prendreRendezVous,
-    queryParameters: {if (idProjet != null) 'projet': '$idProjet', if (idReferent != null) 'referent': '$idReferent'},
+    queryParameters: {
+      if (idProjet != null) 'projet': '$idProjet',
+      if (idReferent != null) 'referent': '$idReferent',
+    },
   ).toString().replaceFirst(RegExp(r'\?$'), '');
 
   // ?onglet= : onglet ouvert d'office (« attente » depuis la carte du tableau de bord).
-  static String versRequetes({String? onglet}) => onglet == null ? requetes : '$requetes?onglet=$onglet';
+  static String versRequetes({String? onglet}) =>
+      onglet == null ? requetes : '$requetes?onglet=$onglet';
 
   // ?etape= : étape ouverte d'office (« projet » depuis la carte « Projets en cours »).
-  static String versPipeline({String? etape}) => etape == null ? pipeline : '$pipeline?etape=$etape';
+  static String versPipeline({String? etape}) =>
+      etape == null ? pipeline : '$pipeline?etape=$etape';
 
   // ?periode=mois : fil limité au mois en cours (carte « Annonces publiées » du tableau de bord).
-  static String versAnnonces({bool moisEnCours = false}) => moisEnCours ? '$annonces?periode=mois' : annonces;
+  static String versAnnonces({bool moisEnCours = false}) =>
+      moisEnCours ? '$annonces?periode=mois' : annonces;
 
   // ?section=commentaires : la fiche s'ouvre sur les commentaires.
   static String versDetailAnnonce(Object id, {bool commentaires = false}) =>
@@ -76,8 +83,16 @@ abstract final class Routes {
 
   static String versMessagerieRequete(Object id) => '/requetes/$id/messages';
 
-  static String versNouvelleRequete({Object? idProjet}) => idProjet == null ? nouvelleRequete : '$nouvelleRequete?projet=$idProjet';
+  static String versNouvelleRequete({Object? idProjet}) =>
+      idProjet == null ? nouvelleRequete : '$nouvelleRequete?projet=$idProjet';
 
   // Pages accessibles sans être connecté.
-  static const publiques = {demarrage, presentation, connexion, doubleAuthentification, motDePasseOublie, demandeAcces};
+  static const publiques = {
+    demarrage,
+    presentation,
+    connexion,
+    doubleAuthentification,
+    motDePasseOublie,
+    demandeAcces,
+  };
 }

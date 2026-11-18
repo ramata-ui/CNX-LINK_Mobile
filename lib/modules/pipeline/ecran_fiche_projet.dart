@@ -40,7 +40,8 @@ class EcranFicheProjet extends ConsumerWidget {
           Entete(
             titre: affaire.value?.nom ?? 'Fiche projet',
             avecRetour: true,
-            action: (utilisateur?.peut('client.pipeline.general.support-request') ?? false) &&
+            action:
+                (utilisateur?.peut('client.pipeline.general.support-request') ?? false) &&
                     utilisateur!.peut('client.support.create')
                 ? BoutonRond(
                     icone: Icons.support_agent_rounded,
@@ -85,17 +86,22 @@ class _Onglets extends StatelessWidget {
             voitBudget: peut('client.pipeline.general.budget'),
             voitPhases: estProjet && peut('client.pipeline.phases'),
             // Seul le client principal valide une offre, une seule fois.
-            peutValiderOffre: etape == EtapePipeline.offre &&
+            peutValiderOffre:
+                etape == EtapePipeline.offre &&
                 affaire.idClientPrincipal == utilisateur.id &&
                 affaire.offreValideeLe == null &&
                 peut('client.pipeline.offer-validation'),
           ),
         ),
-      if (estProjet && peut('client.pipeline.cycle')) (libelle: "Cycle d'affaire", contenu: OngletCycle(affaire: affaire)),
+      if (estProjet && peut('client.pipeline.cycle'))
+        (libelle: "Cycle d'affaire", contenu: OngletCycle(affaire: affaire)),
       if (estProjet && peut('client.pipeline.phases'))
         (
           libelle: 'Phases & sprints',
-          contenu: OngletPhases(idProjet: affaire.id, voitSprints: peut('client.pipeline.phases.details')),
+          contenu: OngletPhases(
+            idProjet: affaire.id,
+            voitSprints: peut('client.pipeline.phases.details'),
+          ),
         ),
       if (estProjet && peut('client.pipeline.tasks'))
         (libelle: 'Tâches', contenu: OngletTaches(idProjet: affaire.id, membres: affaire.membres)),
@@ -135,7 +141,10 @@ class _Onglets extends StatelessWidget {
     ];
 
     if (onglets.isEmpty) {
-      return const AffichageVide(titre: 'Fiche indisponible', texte: "Votre compte n'a accès à aucune rubrique de cette fiche.");
+      return const AffichageVide(
+        titre: 'Fiche indisponible',
+        texte: "Votre compte n'a accès à aucune rubrique de cette fiche.",
+      );
     }
 
     return DefaultTabController(

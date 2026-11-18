@@ -67,7 +67,10 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
 
   // Une fois le catalogue et les priorités chargés : type de la cible (verrouillé),
   // sinon type du libellé pré-rempli, et priorité retrouvée par son libellé ou son code.
-  void _appliquerPreRemplissage(List<CategorieSupport> categories, List<PrioriteRequete> priorites) {
+  void _appliquerPreRemplissage(
+    List<CategorieSupport> categories,
+    List<PrioriteRequete> priorites,
+  ) {
     final pre = widget.preRemplissage;
     if (_catalogueApplique || pre == null) return;
     _catalogueApplique = true;
@@ -79,7 +82,10 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
       _typeVerrouille = cible != null;
     }
     final voulue = (pre.priorite ?? '').toLowerCase();
-    _priorite ??= priorites.where((p) => p.code.toLowerCase() == voulue || p.libelle.toLowerCase() == voulue).firstOrNull?.code;
+    _priorite ??= priorites
+        .where((p) => p.code.toLowerCase() == voulue || p.libelle.toLowerCase() == voulue)
+        .firstOrNull
+        ?.code;
   }
 
   @override
@@ -131,25 +137,35 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
           libelle: 'Catégorie',
           indication: 'Sélectionner une catégorie',
           valeur: _categorie,
-          options: [for (final c in categories) if (c.actif) (valeur: c, libelle: c.libelle)],
+          options: [
+            for (final c in categories)
+              if (c.actif) (valeur: c, libelle: c.libelle),
+          ],
           erreur: requis(_categorie == null),
           surChoix: _envoiEnCours || _typeVerrouille
               ? null
               : (categorie) => setState(() {
-                    _categorie = categorie;
-                    _type = null;
-                  }),
+                  _categorie = categorie;
+                  _type = null;
+                }),
         ),
         espace,
         _Liste<TypeSupport>(
           // Nouvelle liste à chaque catégorie, pour repartir sans type choisi.
           key: ValueKey(_categorie?.id),
           libelle: 'Type de requête',
-          indication: _categorie == null ? "Choisissez d'abord une catégorie" : 'Sélectionner un type',
+          indication: _categorie == null
+              ? "Choisissez d'abord une catégorie"
+              : 'Sélectionner un type',
           valeur: _type,
-          options: [for (final t in _categorie?.types ?? const <TypeSupport>[]) if (t.actif) (valeur: t, libelle: t.libelle)],
+          options: [
+            for (final t in _categorie?.types ?? const <TypeSupport>[])
+              if (t.actif) (valeur: t, libelle: t.libelle),
+          ],
           erreur: requis(_type == null),
-          surChoix: _envoiEnCours || _typeVerrouille || _categorie == null ? null : (type) => setState(() => _type = type),
+          surChoix: _envoiEnCours || _typeVerrouille || _categorie == null
+              ? null
+              : (type) => setState(() => _type = type),
         ),
         if (champProjet) ...[
           espace,
@@ -212,7 +228,9 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
   List<AffairePipeline> _projetsPossibles(bool voitPipeline) {
     if (!voitPipeline) return const [];
     final affaires = ref.watch(affairesProvider).value ?? const <AffairePipeline>[];
-    return affaires.where((a) => a.id == widget.idProjetInitial || etapeDe(a) == EtapePipeline.projet).toList();
+    return affaires
+        .where((a) => a.id == widget.idProjetInitial || etapeDe(a) == EtapePipeline.projet)
+        .toList();
   }
 
   Future<void> _choisirFichier() async {
@@ -224,7 +242,8 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
     setState(() => _touche = true);
     final champProjet = estTypeProjet(_type);
     final projetChoisi = projets.any((p) => p.id == _idProjet) ? _idProjet : null;
-    final valide = _type != null &&
+    final valide =
+        _type != null &&
         _priorite != null &&
         _sujet.text.trim().isNotEmpty &&
         (descriptionFacultative || _description.text.trim().isNotEmpty) &&
@@ -235,7 +254,9 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
       _envoiEnCours = true;
       _erreur = null;
     });
-    final resultat = await ref.read(depotSupportProvider).creer(
+    final resultat = await ref
+        .read(depotSupportProvider)
+        .creer(
           sujet: _sujet.text,
           idType: _type!.id,
           priorite: _priorite!,
@@ -282,7 +303,14 @@ class _Liste<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(libelle, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: CouleursCnx.texteCorps)),
+        Text(
+          libelle,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: CouleursCnx.texteCorps,
+          ),
+        ),
         const SizedBox(height: 6),
         DropdownButtonFormField<T>(
           initialValue: valeur,
@@ -292,7 +320,10 @@ class _Liste<T> extends StatelessWidget {
           decoration: InputDecoration(errorText: erreur),
           items: [
             for (final option in options)
-              DropdownMenuItem(value: option.valeur, child: Text(option.libelle, overflow: TextOverflow.ellipsis)),
+              DropdownMenuItem(
+                value: option.valeur,
+                child: Text(option.libelle, overflow: TextOverflow.ellipsis),
+              ),
           ],
           onChanged: surChoix,
         ),
@@ -313,7 +344,14 @@ class _PieceJointe extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Pièce jointe', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: CouleursCnx.texteCorps)),
+        const Text(
+          'Pièce jointe',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: CouleursCnx.texteCorps,
+          ),
+        ),
         const SizedBox(height: 6),
         if (fichier == null)
           OutlinedButton.icon(
@@ -349,7 +387,14 @@ class _Remarque extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Projet concerné', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: CouleursCnx.texteCorps)),
+        const Text(
+          'Projet concerné',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: CouleursCnx.texteCorps,
+          ),
+        ),
         const SizedBox(height: 6),
         Text(texte, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
       ],

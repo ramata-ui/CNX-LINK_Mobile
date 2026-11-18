@@ -46,7 +46,10 @@ class CalendrierRendezVous extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(left: 4),
-                child: Text(FormatCnx.moisAnnee(mois), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                child: Text(
+                  FormatCnx.moisAnnee(mois),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
               ),
               const Spacer(),
               IconButton(
@@ -71,11 +74,18 @@ class CalendrierRendezVous extends StatelessWidget {
                 Center(
                   child: Text(
                     lettre,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: CouleursCnx.texteSecondaire),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: CouleursCnx.texteSecondaire,
+                    ),
                   ),
                 ),
               for (var i = 0; i < nombreCases; i++)
-                _case(DateTime(debutGrille.year, debutGrille.month, debutGrille.day + i), aujourdhui),
+                _case(
+                  DateTime(debutGrille.year, debutGrille.month, debutGrille.day + i),
+                  aujourdhui,
+                ),
             ],
           ),
         ],
@@ -112,8 +122,8 @@ class CalendrierRendezVous extends StatelessWidget {
                   color: choisi
                       ? Colors.white
                       : duMois
-                          ? CouleursCnx.texteCorps
-                          : CouleursCnx.texteSecondaire.withValues(alpha: 0.6),
+                      ? CouleursCnx.texteCorps
+                      : CouleursCnx.texteSecondaire.withValues(alpha: 0.6),
                 ),
               ),
               if (occupe)

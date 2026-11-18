@@ -25,7 +25,12 @@ class BlocFiche extends StatelessWidget {
           if (intitule != null) ...[
             Text(
               intitule!.toUpperCase(),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: Color(0xFF4B5563)),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+                color: Color(0xFF4B5563),
+              ),
             ),
             const SizedBox(height: 12),
           ],
@@ -68,6 +73,9 @@ class EtatColore extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(libelle, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: couleur));
+    return Text(
+      libelle,
+      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: couleur),
+    );
   }
 }

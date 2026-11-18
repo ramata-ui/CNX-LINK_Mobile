@@ -73,7 +73,11 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
   }
 
   // Exécute une action, affiche son résultat et relit la requête.
-  Future<void> _executer(String action, Future<Resultat<void>> Function(DepotSupport depot) appel, String succes) async {
+  Future<void> _executer(
+    String action,
+    Future<Resultat<void>> Function(DepotSupport depot) appel,
+    String succes,
+  ) async {
     setState(() => _actionEnCours = action);
     final resultat = await appel(ref.read(depotSupportProvider));
     if (!mounted) return;
@@ -88,7 +92,9 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
   }
 
   Future<void> _ouvrirPiece(PieceJointeRequete piece) async {
-    final resultat = await ref.read(gestionFichiersProvider).ouvrir(adresses: piece.adresses, nom: piece.nomAffiche);
+    final resultat = await ref
+        .read(gestionFichiersProvider)
+        .ouvrir(adresses: piece.adresses, nom: piece.nomAffiche);
     if (!mounted) return;
     if (resultat case Echec(:final erreur)) afficherMessage(context, erreur.message, erreur: true);
   }
@@ -110,8 +116,13 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
     final peutEcrire = droits.ecrire && (mienne || recue);
 
     // Pris en charge par quelqu'un d'autre : approuver ou rejeter lui revient.
-    final moderable = recue && requete.statut == 'pending' && droits.moderer && !(agent != null && agent.id != moi.id);
-    final traitable = recue &&
+    final moderable =
+        recue &&
+        requete.statut == 'pending' &&
+        droits.moderer &&
+        !(agent != null && agent.id != moi.id);
+    final traitable =
+        recue &&
         requete.statut == 'approved' &&
         droits.traiter &&
         (charge.etat == PriseEnCharge.moi || charge.etat == PriseEnCharge.inconnu);
@@ -144,13 +155,21 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Text(requete.sujet, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, height: 1.25)),
+                      Text(
+                        requete.sujet,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          height: 1.25,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         [
                           ?requete.type,
                           if (recue || !mienne) requete.auteur.nom,
-                          if (requete.creeLe != null) '${FormatCnx.date(requete.creeLe)} ${FormatCnx.heure(requete.creeLe!)}',
+                          if (requete.creeLe != null)
+                            '${FormatCnx.date(requete.creeLe)} ${FormatCnx.heure(requete.creeLe!)}',
                         ].join(' · '),
                         style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
                       ),
@@ -158,10 +177,17 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                         const SizedBox(height: 10),
                         Row(
                           children: [
-                            const Icon(Icons.folder_outlined, size: 16, color: CouleursCnx.texteSecondaire),
+                            const Icon(
+                              Icons.folder_outlined,
+                              size: 16,
+                              color: CouleursCnx.texteSecondaire,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
-                              child: Text(requete.nomProjet!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                              child: Text(
+                                requete.nomProjet!,
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                              ),
                             ),
                           ],
                         ),
@@ -173,35 +199,60 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                           bordure: const Color(0xFFF4D3D3),
                           enfant: Text(
                             'Motif du rejet : $motif',
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFB53434)),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFFB53434),
+                            ),
                           ),
                         ),
                       ],
                       if (requete.description.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        Text(requete.description, style: const TextStyle(fontSize: 14, height: 1.5, color: CouleursCnx.texteCorps)),
+                        Text(
+                          requete.description,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            height: 1.5,
+                            color: CouleursCnx.texteCorps,
+                          ),
+                        ),
                       ],
                       if (requete.corpsEmail != null) ...[
                         const SizedBox(height: 12),
                         _Encadre(
                           titre: "Corps de l'email (lettre formelle)",
-                          enfant: Text(requete.corpsEmail!, style: const TextStyle(fontSize: 13, height: 1.5)),
+                          enfant: Text(
+                            requete.corpsEmail!,
+                            style: const TextStyle(fontSize: 13, height: 1.5),
+                          ),
                         ),
                       ],
                       if (droits.telecharger && requete.piecesJointes.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        for (final piece in requete.piecesJointes) _LienPiece(piece: piece, surAppui: () => _ouvrirPiece(piece)),
+                        for (final piece in requete.piecesJointes)
+                          _LienPiece(piece: piece, surAppui: () => _ouvrirPiece(piece)),
                       ],
                       if (requete.noteResolution != null) ...[
                         const SizedBox(height: 12),
-                        _Encadre(titre: 'Résolution', enfant: Text(requete.noteResolution!, style: const TextStyle(fontSize: 13, height: 1.5))),
+                        _Encadre(
+                          titre: 'Résolution',
+                          enfant: Text(
+                            requete.noteResolution!,
+                            style: const TextStyle(fontSize: 13, height: 1.5),
+                          ),
+                        ),
                       ],
                       if (recue && requete.notation != null) ...[
                         const SizedBox(height: 12),
                         Text(
                           'Note client : ${requete.notation!.note}/5'
                           '${requete.notation!.commentaire == null ? '' : ' · « ${requete.notation!.commentaire} »'}',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: CouleursCnx.primaire),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: CouleursCnx.primaire,
+                          ),
                         ),
                       ],
                     ],
@@ -236,7 +287,11 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                           enCours: _actionEnCours == 'approbation',
                           surAppui: _actionEnCours != null
                               ? null
-                              : () => _executer('approbation', (d) => d.approuver(requete.id), 'Requête approuvée.'),
+                              : () => _executer(
+                                  'approbation',
+                                  (d) => d.approuver(requete.id),
+                                  'Requête approuvée.',
+                                ),
                         ),
                       ),
                     ],
@@ -263,8 +318,11 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                     child: _CarteNotation(
                       notation: requete.notation,
                       enCours: _actionEnCours == 'notation',
-                      surNotation: (note, commentaire) =>
-                          _executer('notation', (d) => d.noter(requete.id, note, commentaire), 'Merci pour votre note !'),
+                      surNotation: (note, commentaire) => _executer(
+                        'notation',
+                        (d) => d.noter(requete.id, note, commentaire),
+                        'Merci pour votre note !',
+                      ),
                     ),
                   ),
                 // La réponse ne suffit pas : la requête repasse « En attente » pour tous ses destinataires.
@@ -287,19 +345,25 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                             surAppui: _actionEnCours != null
                                 ? null
                                 : () => _executer(
-                                      'reouverture',
-                                      (d) => d.rouvrir(requete.id),
-                                      'Requête rouverte : elle repasse « En attente ».',
-                                    ),
+                                    'reouverture',
+                                    (d) => d.rouvrir(requete.id),
+                                    'Requête rouverte : elle repasse « En attente ».',
+                                  ),
                           ),
                         ],
                       ),
                     ),
                   ),
                 const SizedBox(height: 16),
-                BlocFiche(intitule: 'Suivi', enfant: _Suivi(etapes: etapesSuivi(requete, recue: recue))),
+                BlocFiche(
+                  intitule: 'Suivi',
+                  enfant: _Suivi(etapes: etapesSuivi(requete, recue: recue)),
+                ),
                 const SizedBox(height: 16),
-                const Text('Commentaires', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                const Text(
+                  'Commentaires',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 8),
                 if (commentaires.isLoading && !commentaires.hasValue)
                   const Padding(padding: EdgeInsets.all(20), child: AffichageChargement())
@@ -324,7 +388,9 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
           ),
         ),
         if (lectureSeule)
-          const _BandeauBas("Cette requête est clôturée : il n'est plus possible d'ajouter de commentaire.")
+          const _BandeauBas(
+            "Cette requête est clôturée : il n'est plus possible d'ajouter de commentaire.",
+          )
         else if (!peutEcrire)
           const _BandeauBas('Consultation seule : vous ne pouvez pas répondre dans cette requête.')
         else
@@ -355,7 +421,9 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
         ],
       ),
     );
-    if (confirme ?? false) await _executer('annulation', (d) => d.annuler(_requete.id), 'Requête annulée.');
+    if (confirme ?? false) {
+      await _executer('annulation', (d) => d.annuler(_requete.id), 'Requête annulée.');
+    }
   }
 
   Future<void> _rejeter() async {
@@ -366,7 +434,9 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
       bouton: 'Rejeter',
       danger: true,
     );
-    if (motif != null) await _executer('rejet', (d) => d.rejeter(_requete.id, motif), 'Requête rejetée.');
+    if (motif != null) {
+      await _executer('rejet', (d) => d.rejeter(_requete.id, motif), 'Requête rejetée.');
+    }
   }
 
   Future<void> _traiter() async {
@@ -376,7 +446,13 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
       indication: 'Ex. : correction appliquée, procédure expliquée…',
       bouton: 'Confirmer',
     );
-    if (note != null) await _executer('traitement', (d) => d.traiter(_requete.id, note), 'Requête marquée comme traitée.');
+    if (note != null) {
+      await _executer(
+        'traitement',
+        (d) => d.traiter(_requete.id, note),
+        'Requête marquée comme traitée.',
+      );
+    }
   }
 
   // Fenêtre avec un texte obligatoire ; null si l'utilisateur renonce.
@@ -389,7 +465,13 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
   }) {
     return showDialog<String>(
       context: context,
-      builder: (context) => _FenetreTexte(titre: titre, libelle: libelle, indication: indication, bouton: bouton, danger: danger),
+      builder: (context) => _FenetreTexte(
+        titre: titre,
+        libelle: libelle,
+        indication: indication,
+        bouton: bouton,
+        danger: danger,
+      ),
     );
   }
 }
@@ -446,8 +528,12 @@ class _FenetreTexteState extends State<_FenetreTexte> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
         TextButton(
-          onPressed: _texte.text.trim().isEmpty ? null : () => Navigator.pop(context, _texte.text.trim()),
-          style: TextButton.styleFrom(foregroundColor: widget.danger ? CouleursCnx.erreur : CouleursCnx.primaire),
+          onPressed: _texte.text.trim().isEmpty
+              ? null
+              : () => Navigator.pop(context, _texte.text.trim()),
+          style: TextButton.styleFrom(
+            foregroundColor: widget.danger ? CouleursCnx.erreur : CouleursCnx.primaire,
+          ),
           child: Text(widget.bouton),
         ),
       ],
@@ -479,8 +565,8 @@ class _Suivi extends StatelessWidget {
                     color: etape.faite
                         ? CouleursCnx.primaireVif
                         : etape.annulee
-                            ? const Color(0xFFB53434)
-                            : CouleursCnx.bordure,
+                        ? const Color(0xFFB53434)
+                        : CouleursCnx.bordure,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -488,9 +574,15 @@ class _Suivi extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(etape.libelle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                      Text(
+                        etape.libelle,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
                       if (etape.precision != null)
-                        Text(etape.precision!, style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire)),
+                        Text(
+                          etape.precision!,
+                          style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
+                        ),
                     ],
                   ),
                 ),
@@ -555,7 +647,10 @@ class _CarteNotationState extends State<_CarteNotation> {
             _etoiles(notation.note),
             if (notation.commentaire != null) ...[
               const SizedBox(height: 6),
-              Text('« ${notation.commentaire} »', style: const TextStyle(fontSize: 13, height: 1.4)),
+              Text(
+                '« ${notation.commentaire} »',
+                style: const TextStyle(fontSize: 13, height: 1.4),
+              ),
             ],
           ],
         ),
@@ -583,7 +678,9 @@ class _CarteNotationState extends State<_CarteNotation> {
             icone: Icons.star_rounded,
             plein: true,
             enCours: widget.enCours,
-            surAppui: _note == 0 || widget.enCours ? null : () => widget.surNotation(_note, _commentaire.text),
+            surAppui: _note == 0 || widget.enCours
+                ? null
+                : () => widget.surNotation(_note, _commentaire.text),
           ),
         ],
       ),
@@ -613,7 +710,11 @@ class _LienPiece extends StatelessWidget {
                 piece.nomAffiche,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: CouleursCnx.primaire),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: CouleursCnx.primaire,
+                ),
               ),
             ),
             const Icon(Icons.download_rounded, size: 18, color: CouleursCnx.primaire),
@@ -625,7 +726,12 @@ class _LienPiece extends StatelessWidget {
 }
 
 class _Encadre extends StatelessWidget {
-  const _Encadre({required this.enfant, this.titre, this.fond = const Color(0xFFFAFBFB), this.bordure = CouleursCnx.bordure});
+  const _Encadre({
+    required this.enfant,
+    this.titre,
+    this.fond = const Color(0xFFFAFBFB),
+    this.bordure = CouleursCnx.bordure,
+  });
 
   final Widget enfant;
   final String? titre;
@@ -637,7 +743,11 @@ class _Encadre extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(12), border: Border.all(color: bordure)),
+      decoration: BoxDecoration(
+        color: fond,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: bordure),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -688,7 +798,11 @@ class _BoutonAction extends StatelessWidget {
               onPressed: surAppui,
               icon: icon,
               label: Text(libelle),
-              style: FilledButton.styleFrom(backgroundColor: couleur, minimumSize: const Size.fromHeight(46), shape: forme),
+              style: FilledButton.styleFrom(
+                backgroundColor: couleur,
+                minimumSize: const Size.fromHeight(46),
+                shape: forme,
+              ),
             )
           : OutlinedButton.icon(
               onPressed: surAppui,
@@ -722,7 +836,14 @@ class _BandeauBas extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Text(texte, style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic, color: CouleursCnx.texteSecondaire)),
+        child: Text(
+          texte,
+          style: const TextStyle(
+            fontSize: 13,
+            fontStyle: FontStyle.italic,
+            color: CouleursCnx.texteSecondaire,
+          ),
+        ),
       ),
     );
   }

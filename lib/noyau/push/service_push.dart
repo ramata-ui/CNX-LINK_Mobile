@@ -48,7 +48,8 @@ Future<void> initialiserFirebase() async {
   FirebaseMessaging.onBackgroundMessage(recevoirEnArrierePlan);
 }
 
-bool get pushDisponible => !kIsWeb && defaultTargetPlatform == TargetPlatform.android && Firebase.apps.isNotEmpty;
+bool get pushDisponible =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.android && Firebase.apps.isNotEmpty;
 
 // Lien de l'application porté par un message : mêmes règles que la liste des
 // notifications (type de notification et données du serveur), sinon `link` ou `url`.
@@ -56,12 +57,14 @@ String? lienDuMessage(Map<String, dynamic> donnees) {
   final type = '${donnees['type'] ?? donnees['notification_type'] ?? ''}';
   // Les données détaillées peuvent arriver en JSON dans un seul champ.
   final imbriquees = donnees['data'] is String ? _json(donnees['data'] as String) : null;
-  final formatee = formaterNotification(NotificationRecue(
-    id: '${donnees['notification_id'] ?? ''}',
-    classe: type.split(r'\').last,
-    donnees: {...donnees, ...?imbriquees},
-    creeLe: null,
-  ));
+  final formatee = formaterNotification(
+    NotificationRecue(
+      id: '${donnees['notification_id'] ?? ''}',
+      classe: type.split(r'\').last,
+      donnees: {...donnees, ...?imbriquees},
+      creeLe: null,
+    ),
+  );
   return formatee.lien;
 }
 
@@ -90,7 +93,9 @@ class ServicePush {
     if (_pret) return;
     _pret = true;
     await _notificationsLocales.initialize(
-      settings: const InitializationSettings(android: AndroidInitializationSettings('ic_notification')),
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('ic_notification'),
+      ),
       onDidReceiveNotificationResponse: (reponse) => _ouvrir(reponse.payload),
     );
     await _notificationsLocales
@@ -109,7 +114,9 @@ class ServicePush {
     final initial = await FirebaseMessaging.instance.getInitialMessage();
     if (initial != null) _ouvrir(lienDuMessage(initial.data));
     final lancement = await _notificationsLocales.getNotificationAppLaunchDetails();
-    if (lancement?.didNotificationLaunchApp ?? false) _ouvrir(lancement!.notificationResponse?.payload);
+    if (lancement?.didNotificationLaunchApp ?? false) {
+      _ouvrir(lancement!.notificationResponse?.payload);
+    }
   }
 
   // Connexion d'un compte qui accepte les push : accord du téléphone, puis identifiant envoyé.
@@ -149,28 +156,30 @@ class ServicePush {
   // Accord du compte côté serveur, comme l'interrupteur du site (POST /users/{id}/notification).
   // Activer redemande l'accord du téléphone ; refusé, le compte repasse à « non ».
   Future<Resultat<bool>> changerAccord(int idUtilisateur, bool activer) => appelerApi(() async {
-        await _dio.post<dynamic>('/users/$idUtilisateur/notification', data: {'accepted': activer});
-        if (!activer) {
-          await arreter();
-          return false;
-        }
-        final accord = await FirebaseMessaging.instance.requestPermission();
-        if (accord.authorizationStatus == AuthorizationStatus.denied) {
-          await _dio.post<dynamic>('/users/$idUtilisateur/notification', data: {'accepted': false});
-          return false;
-        }
-        await demarrer(idUtilisateur);
-        return true;
-      });
+    await _dio.post<dynamic>('/users/$idUtilisateur/notification', data: {'accepted': activer});
+    if (!activer) {
+      await arreter();
+      return false;
+    }
+    final accord = await FirebaseMessaging.instance.requestPermission();
+    if (accord.authorizationStatus == AuthorizationStatus.denied) {
+      await _dio.post<dynamic>('/users/$idUtilisateur/notification', data: {'accepted': false});
+      return false;
+    }
+    await demarrer(idUtilisateur);
+    return true;
+  });
 
   // Vraie notification de test envoyée par le serveur (POST /push-subscriptions/test).
   Future<Resultat<void>> envoyerTest() => appelerApi(() async {
-        final reponse = await _dio.post<dynamic>('/push-subscriptions/test', data: <String, dynamic>{});
-        final corps = reponse.data;
-        if (corps is Map && corps['status'] != null && corps['status'] != 'success') {
-          throw ServeurException('${corps['message'] ?? "Échec de l'envoi de la notification de test."}');
-        }
-      });
+    final reponse = await _dio.post<dynamic>('/push-subscriptions/test', data: <String, dynamic>{});
+    final corps = reponse.data;
+    if (corps is Map && corps['status'] != null && corps['status'] != 'success') {
+      throw ServeurException(
+        '${corps['message'] ?? "Échec de l'envoi de la notification de test."}',
+      );
+    }
+  });
 
   // Application ouverte : Android n'affiche rien de lui-même, on montre la notification.
   Future<void> _afficher(RemoteMessage message) async {
@@ -205,7 +214,13 @@ class ServicePush {
       launchUrl(Uri.parse(cible), mode: LaunchMode.externalApplication);
       return;
     }
-    const onglets = {Routes.pipeline, Routes.documents, Routes.rendezVous, Routes.profil, Routes.tableauDeBord};
+    const onglets = {
+      Routes.pipeline,
+      Routes.documents,
+      Routes.rendezVous,
+      Routes.profil,
+      Routes.tableauDeBord,
+    };
     final routeur = _ref.read(routeurProvider);
     onglets.contains(Uri.parse(cible).path) ? routeur.go(cible) : routeur.push(cible);
   }

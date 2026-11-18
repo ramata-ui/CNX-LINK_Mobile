@@ -23,13 +23,7 @@ class EcranSalleVisio extends ConsumerStatefulWidget {
 }
 
 class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
-  final _salle = Room(
-    roomOptions: const RoomOptions(
-      adaptiveStream: true,
-      dynacast: true,
-      defaultCameraCaptureOptions: CameraCaptureOptions(cameraPosition: CameraPosition.front),
-    ),
-  );
+  final _salle = Room(roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true));
   EventsListener<RoomEvent>? _ecoute;
   bool _connexionEnCours = true;
   bool _quittee = false;
@@ -43,7 +37,9 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
     _salle.addListener(_rafraichir);
     _ecoute = _salle.createListener()
       ..on<RoomDisconnectedEvent>((_) {
-        if (mounted && !_quittee) setState(() => _erreur = 'La réunion est terminée ou la connexion a été perdue.');
+        if (mounted && !_quittee) {
+          setState(() => _erreur = 'La réunion est terminée ou la connexion a été perdue.');
+        }
       });
     _entrer();
   }
@@ -69,7 +65,8 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
           if (!mounted) return;
           setState(() {
             _connexionEnCours = false;
-            _erreur = 'Le serveur de visio ne répond pas (réseau lent, VPN ou pare-feu). Vérifiez votre connexion puis réessayez.';
+            _erreur =
+                'Le serveur de visio ne répond pas (réseau lent, VPN ou pare-feu). Vérifiez votre connexion puis réessayez.';
           });
           return;
         }
@@ -88,7 +85,10 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
       manquants.add('caméra');
     }
     if (manquants.isNotEmpty && mounted) {
-      setState(() => _avertissement = 'Vous êtes dans la réunion sans ${manquants.join(' ni ')} : autorisez-les dans les réglages du téléphone.');
+      setState(
+        () => _avertissement =
+            'Vous êtes dans la réunion sans ${manquants.join(' ni ')} : autorisez-les dans les réglages du téléphone.',
+      );
     }
   }
 
@@ -177,8 +177,14 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16),
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: const Color(0x33F5A524), borderRadius: BorderRadius.circular(10)),
-                  child: Text(_avertissement!, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+                  decoration: BoxDecoration(
+                    color: const Color(0x33F5A524),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    _avertissement!,
+                    style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                  ),
                 ),
               Expanded(child: _contenu(participants)),
               if (_erreur == null && !_connexionEnCours) _barreCommandes(local),
@@ -211,11 +217,18 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
             children: [
               const Icon(Icons.videocam_off_rounded, color: Colors.white70, size: 48),
               const SizedBox(height: 12),
-              Text(_erreur!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15)),
+              Text(
+                _erreur!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 15),
+              ),
               const SizedBox(height: 20),
               OutlinedButton(
                 onPressed: () => context.pop(),
-                style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white54),
+                ),
                 child: const Text('Retour au rendez-vous'),
               ),
             ],
@@ -235,7 +248,7 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
           crossAxisSpacing: 10,
           childAspectRatio: participants.length <= 4
               ? ((contraintes.maxWidth - 24 - 10 * (colonnes - 1)) / colonnes) /
-                  ((contraintes.maxHeight - 24 - 10 * (lignes - 1)) / lignes)
+                    ((contraintes.maxHeight - 24 - 10 * (lignes - 1)) / lignes)
               : 3 / 4,
         ),
         itemCount: participants.length,
@@ -295,13 +308,18 @@ class _Vignette extends StatelessWidget {
         .where((p) => p.source == TrackSource.camera && p.track != null && !p.muted)
         .firstOrNull;
     final piste = publication?.track;
-    final nom = estMoi ? 'Vous' : (participant.name.isNotEmpty ? participant.name : participant.identity);
+    final nom = estMoi
+        ? 'Vous'
+        : (participant.name.isNotEmpty ? participant.name : participant.identity);
 
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF1F2A3C),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: participant.isSpeaking ? CouleursCnx.primaireVif : Colors.transparent, width: 2),
+        border: Border.all(
+          color: participant.isSpeaking ? CouleursCnx.primaireVif : Colors.transparent,
+          width: 2,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -320,7 +338,11 @@ class _Vignette extends StatelessWidget {
                 backgroundColor: CouleursCnx.primaire,
                 child: Text(
                   FormatCnx.initiales(estMoi ? participant.name : nom),
-                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -333,7 +355,10 @@ class _Vignette extends StatelessWidget {
                 Flexible(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -346,7 +371,11 @@ class _Vignette extends StatelessWidget {
                             nom,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -385,8 +414,8 @@ class _BoutonCommande extends StatelessWidget {
         color: danger
             ? const Color(0xFFDC2626)
             : actif
-                ? const Color(0x33FFFFFF)
-                : Colors.white,
+            ? const Color(0x33FFFFFF)
+            : Colors.white,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -394,11 +423,7 @@ class _BoutonCommande extends StatelessWidget {
           child: SizedBox(
             width: 56,
             height: 56,
-            child: Icon(
-              icone,
-              color: danger || actif ? Colors.white : CouleursCnx.texte,
-              size: 26,
-            ),
+            child: Icon(icone, color: danger || actif ? Colors.white : CouleursCnx.texte, size: 26),
           ),
         ),
       ),

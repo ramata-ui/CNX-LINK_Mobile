@@ -44,7 +44,9 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
     FocusScope.of(context).unfocus();
     setState(() => _enCours = true);
 
-    final resultat = await ref.read(depotAuthentificationProvider).connecter(email: _email.text.trim(), motDePasse: _motDePasse.text);
+    final resultat = await ref
+        .read(depotAuthentificationProvider)
+        .connecter(email: _email.text.trim(), motDePasse: _motDePasse.text);
     if (!mounted) return;
 
     switch (resultat) {
@@ -52,10 +54,17 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
         afficherMessage(context, 'Connexion réussie');
         await ref
             .read(sessionProvider.notifier)
-            .ouvrir(jeton: jeton, jetonRenouvellement: jetonRenouvellement, resterConnecte: _resterConnecte);
+            .ouvrir(
+              jeton: jeton,
+              jetonRenouvellement: jetonRenouvellement,
+              resterConnecte: _resterConnecte,
+            );
       case Succes(donnee: DoubleAuthentificationRequise(:final jetonTemporaire)):
         setState(() => _enCours = false);
-        context.push(Routes.doubleAuthentification, extra: (jetonTemporaire: jetonTemporaire, resterConnecte: _resterConnecte));
+        context.push(
+          Routes.doubleAuthentification,
+          extra: (jetonTemporaire: jetonTemporaire, resterConnecte: _resterConnecte),
+        );
       // Comme le site web : l'échec s'affiche en toast, avec Linky « oups ».
       case Echec(:final erreur):
         setState(() => _enCours = false);
@@ -68,7 +77,8 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
     return EcranAcces(
       bandeau: const TexteBandeau(
         titre: 'Réservé aux membres du réseau CNX 4.0',
-        texte: 'Clients, fournisseurs et partenaires réunis avec nos équipes dans un environnement unifié, sécurisé et personnalisé.',
+        texte:
+            'Clients, fournisseurs et partenaires réunis avec nos équipes dans un environnement unifié, sécurisé et personnalisé.',
       ),
       carte: CarteAcces(
         enfants: [
@@ -126,15 +136,18 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
                           activeColor: CouleursMarque.vertCnx,
                         ),
                       ),
-                      Text('Rester connecté', style: styleOutfit(taille: 15, couleur: CouleursMarque.ardoise)),
+                      Text('Rester connecté', style: styleOutfit(couleur: CouleursMarque.ardoise)),
                     ],
                   ),
                 ),
               ),
               TextButton(
                 onPressed: () => context.push(Routes.motDePasseOublie),
-                style: TextButton.styleFrom(foregroundColor: CouleursMarque.vertCnx, padding: const EdgeInsets.symmetric(horizontal: 4)),
-                child: Text('Mot de passe oublié ?', style: styleOutfit(taille: 15, graisse: 600)),
+                style: TextButton.styleFrom(
+                  foregroundColor: CouleursMarque.vertCnx,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                child: Text('Mot de passe oublié ?', style: styleOutfit(graisse: 600)),
               ),
             ],
           ),
@@ -149,7 +162,10 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
             surAppui: () => context.push(Routes.demandeAcces),
           ),
           const SizedBox(height: 24),
-          const MentionLegale(avant: "Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK."),
+          const MentionLegale(
+            avant:
+                "Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK.",
+          ),
         ],
       ),
     );

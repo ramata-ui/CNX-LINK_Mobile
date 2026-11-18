@@ -1,22 +1,26 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:cnx_mobile/modules/support/modeles_support.dart';
 import 'package:cnx_mobile/modules/support/regles_support.dart';
 import 'package:cnx_mobile/noyau/session/privileges.dart';
 import 'package:cnx_mobile/noyau/session/utilisateur.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const moi = 7;
-  final utilisateur = Utilisateur.depuisJson({'id': moi, 'email': 'moi@cnx.test', 'status': 'client', 'permissions': []});
+  final utilisateur = Utilisateur.depuisJson({
+    'id': moi,
+    'email': 'moi@cnx.test',
+    'status': 'client',
+    'permissions': [],
+  });
 
   RequeteSupport requete(Map<String, dynamic> champs) => RequeteSupport.depuisJson({
-        'id': 1,
-        'subject': 'Accès',
-        'status': 'pending',
-        'ticket_number': 'REQ-1',
-        'creator': {'id': moi, 'full_name': 'Moi'},
-        ...champs,
-      });
+    'id': 1,
+    'subject': 'Accès',
+    'status': 'pending',
+    'ticket_number': 'REQ-1',
+    'creator': {'id': moi, 'full_name': 'Moi'},
+    ...champs,
+  });
 
   test('requête : description sans HTML, type, priorité et auteur supprimé', () {
     final lue = requete({
@@ -96,9 +100,21 @@ void main() {
 
   test('annulation possible dans les six heures, en attente seulement', () {
     final maintenant = DateTime(2026, 11, 3, 12);
-    expect(peutEtreAnnulee(requete({'created_at': '2026-11-03T08:00:00'}), maintenant: maintenant), isTrue);
-    expect(peutEtreAnnulee(requete({'created_at': '2026-11-03T05:00:00'}), maintenant: maintenant), isFalse);
-    expect(peutEtreAnnulee(requete({'created_at': '2026-11-03T11:00:00', 'status': 'approved'}), maintenant: maintenant), isFalse);
+    expect(
+      peutEtreAnnulee(requete({'created_at': '2026-11-03T08:00:00'}), maintenant: maintenant),
+      isTrue,
+    );
+    expect(
+      peutEtreAnnulee(requete({'created_at': '2026-11-03T05:00:00'}), maintenant: maintenant),
+      isFalse,
+    );
+    expect(
+      peutEtreAnnulee(
+        requete({'created_at': '2026-11-03T11:00:00', 'status': 'approved'}),
+        maintenant: maintenant,
+      ),
+      isFalse,
+    );
   });
 
   test('suivi : traitée donc approuvée, rejetée toute marquée, annulée vide', () {
@@ -117,7 +133,10 @@ void main() {
     expect(etapes[1].precision, isNull);
 
     expect(etapesSuivi(requete({'status': 'rejected'}), recue: true).every((e) => e.faite), isTrue);
-    expect(etapesSuivi(requete({'status': 'cancelled'}), recue: false).any((e) => e.faite), isFalse);
+    expect(
+      etapesSuivi(requete({'status': 'cancelled'}), recue: false).any((e) => e.faite),
+      isFalse,
+    );
   });
 
   test('motif du rejet : dernier commentaire qui en parle', () {
@@ -130,9 +149,14 @@ void main() {
   });
 
   test('prise en charge : assigned_to_me tranche, sinon agent nommé', () {
-    final aMoi = requete({'assigned_to_me': true, 'assigned_agent': {'id': 2, 'first_name': 'Kevin'}});
+    final aMoi = requete({
+      'assigned_to_me': true,
+      'assigned_agent': {'id': 2, 'first_name': 'Kevin'},
+    });
     expect(priseEnCharge(aMoi, moi).etat, PriseEnCharge.moi);
-    final collegue = requete({'assigned_agent': {'id': 2, 'first_name': 'Awa', 'last_name': 'Diallo'}});
+    final collegue = requete({
+      'assigned_agent': {'id': 2, 'first_name': 'Awa', 'last_name': 'Diallo'},
+    });
     expect(priseEnCharge(collegue, moi), (etat: PriseEnCharge.autre, nom: 'Awa Diallo'));
     expect(priseEnCharge(requete({}), moi).etat, PriseEnCharge.personne);
   });
@@ -149,11 +173,21 @@ void main() {
           {'id': 12, 'code': 'Q', 'label': 'Question', 'display_order': 1},
         ],
       }),
-      CategorieSupport.depuisJson({'id': 2, 'label': 'Domaines', 'source': 'capability_domain', 'types': []}),
+      CategorieSupport.depuisJson({
+        'id': 2,
+        'label': 'Domaines',
+        'source': 'capability_domain',
+        'types': [],
+      }),
     ]);
     expect(catalogue.map((c) => c.id), [2, 1]);
     expect(catalogue.last.types.map((t) => t.libelle), ['Question', 'Bug']);
-    expect(estTypeProjet(TypeSupport.depuisJson({'id': 1, 'code': 'PROJET_TACHE', 'label': 'Projet/Tâche'})), isTrue);
+    expect(
+      estTypeProjet(
+        TypeSupport.depuisJson({'id': 1, 'code': 'PROJET_TACHE', 'label': 'Projet/Tâche'}),
+      ),
+      isTrue,
+    );
     expect(estPrioriteRetiree('Planifiée / Non urgente'), isTrue);
   });
 
@@ -175,7 +209,10 @@ void main() {
     final maintenant = DateTime(2026, 11, 3, 10);
     expect(sousTitreRequete(avecFichiers, maintenant: maintenant), 'Ouverte il y a 2 jours');
     expect(
-      sousTitreRequete(requete({'status': 'treated', 'updated_at': '2026-11-02T09:00:00'}), maintenant: maintenant),
+      sousTitreRequete(
+        requete({'status': 'treated', 'updated_at': '2026-11-02T09:00:00'}),
+        maintenant: maintenant,
+      ),
       'Clôturée le 02/11/2026',
     );
   });
@@ -191,7 +228,12 @@ void main() {
     final avecDetail = Utilisateur.depuisJson({
       'id': moi,
       'enterprise_role': {'name': 'Collaborateur', 'enterprise_id': 4},
-      'permissions': ['client.support', 'client.support.detail', 'client.support.messages', 'client.support.messages.send'],
+      'permissions': [
+        'client.support',
+        'client.support.detail',
+        'client.support.messages',
+        'client.support.messages.send',
+      ],
     });
     expect(avecDetail.peut('client.support.messages.send'), isTrue);
   });

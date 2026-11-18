@@ -27,7 +27,11 @@ class EcranParametres extends ConsumerWidget {
       body: Column(
         children: [
           const Entete(titre: 'Notifications & sécurité', avecRetour: true),
-          Expanded(child: utilisateur == null ? const AffichageChargement() : _Securite(utilisateur: utilisateur)),
+          Expanded(
+            child: utilisateur == null
+                ? const AffichageChargement()
+                : _Securite(utilisateur: utilisateur),
+          ),
         ],
       ),
     );
@@ -41,14 +45,14 @@ class _Carte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: CouleursCnx.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFEDEFF2)),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: enfants),
-      );
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: CouleursCnx.surface,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFEDEFF2)),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: enfants),
+  );
 }
 
 const _styleTitre = TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
@@ -62,16 +66,16 @@ class _BoutonChanger extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OutlinedButton(
-        onPressed: surAppui,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: CouleursCnx.texte,
-          minimumSize: const Size(0, 44),
-          side: const BorderSide(color: Color(0xFFE5E7EB)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
-        child: Text(libelle),
-      );
+    onPressed: surAppui,
+    style: OutlinedButton.styleFrom(
+      foregroundColor: CouleursCnx.texte,
+      minimumSize: const Size(0, 44),
+      side: const BorderSide(color: Color(0xFFE5E7EB)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+    ),
+    child: Text(libelle),
+  );
 }
 
 // ----- Notifications & sécurité -----
@@ -107,7 +111,9 @@ class _Securite extends ConsumerWidget {
                       children: [
                         const Text('Mot de passe', style: _styleTitre),
                         Text(
-                          u.motDePasseModifieLe == null ? 'Jamais modifié' : 'Modifié le ${FormatCnx.dateLongue(u.motDePasseModifieLe!)}',
+                          u.motDePasseModifieLe == null
+                              ? 'Jamais modifié'
+                              : 'Modifié le ${FormatCnx.dateLongue(u.motDePasseModifieLe!)}',
                           style: _styleTexte,
                         ),
                       ],
@@ -124,7 +130,12 @@ class _Securite extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('Adresse email', style: _styleTitre),
-                        Text(u.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: _styleTexte),
+                        Text(
+                          u.email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _styleTexte,
+                        ),
                       ],
                     ),
                   ),
@@ -144,7 +155,8 @@ class _Securite extends ConsumerWidget {
               if (u.derniereConnexion != null)
                 _Information(
                   libelle: 'Dernière connexion',
-                  valeur: '${FormatCnx.dateLongue(u.derniereConnexion!)} à ${FormatCnx.heure(u.derniereConnexion!)}',
+                  valeur:
+                      '${FormatCnx.dateLongue(u.derniereConnexion!)} à ${FormatCnx.heure(u.derniereConnexion!)}',
                 ),
             ],
           ),
@@ -162,14 +174,21 @@ class _Information extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(
-          children: [
-            Expanded(child: Text(libelle, style: _styleTexte)),
-            Text(valeur, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: CouleursCnx.texteCorps)),
-          ],
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      children: [
+        Expanded(child: Text(libelle, style: _styleTexte)),
+        Text(
+          valeur,
+          style: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+            color: CouleursCnx.texteCorps,
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class _Notifications extends ConsumerStatefulWidget {
@@ -201,8 +220,8 @@ class _NotificationsState extends ConsumerState<_Notifications> {
           donnee
               ? 'Notifications push activées sur ce téléphone.'
               : activer
-                  ? 'Autorisez les notifications de CNX Link dans les réglages du téléphone.'
-                  : 'Notifications push désactivées.',
+              ? 'Autorisez les notifications de CNX Link dans les réglages du téléphone.'
+              : 'Notifications push désactivées.',
           erreur: activer && !donnee,
         );
       case Echec(:final erreur):
@@ -217,7 +236,10 @@ class _NotificationsState extends ConsumerState<_Notifications> {
     setState(() => _testEnCours = false);
     switch (resultat) {
       case Succes():
-        afficherMessage(context, 'Notification de test envoyée : elle arrive dans quelques secondes.');
+        afficherMessage(
+          context,
+          'Notification de test envoyée : elle arrive dans quelques secondes.',
+        );
       case Echec(:final erreur):
         afficherMessage(context, erreur.message, erreur: true);
     }
@@ -231,7 +253,10 @@ class _NotificationsState extends ConsumerState<_Notifications> {
     switch (resultat) {
       case Succes():
         ref.invalidate(preferenceEmailProvider);
-        afficherMessage(context, activer ? 'Notifications par e-mail activées.' : 'Notifications par e-mail désactivées.');
+        afficherMessage(
+          context,
+          activer ? 'Notifications par e-mail activées.' : 'Notifications par e-mail désactivées.',
+        );
       case Echec(:final erreur):
         afficherMessage(context, erreur.message, erreur: true);
     }
@@ -253,7 +278,9 @@ class _NotificationsState extends ConsumerState<_Notifications> {
             Switch(
               value: valeurPush,
               activeTrackColor: CouleursCnx.primaire,
-              onChanged: pushPossible && _pushEnCours == null ? (activer) => _basculerPush(utilisateur.id, activer) : null,
+              onChanged: pushPossible && _pushEnCours == null
+                  ? (activer) => _basculerPush(utilisateur.id, activer)
+                  : null,
             ),
           ],
         ),
@@ -269,11 +296,20 @@ class _NotificationsState extends ConsumerState<_Notifications> {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: _testEnCours ? null : _envoyerTest,
-              style: TextButton.styleFrom(foregroundColor: CouleursCnx.primaire, padding: EdgeInsets.zero),
+              style: TextButton.styleFrom(
+                foregroundColor: CouleursCnx.primaire,
+                padding: EdgeInsets.zero,
+              ),
               icon: _testEnCours
-                  ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(Icons.notifications_active_outlined, size: 18),
-              label: const Text('Envoyer une notification de test', style: TextStyle(fontWeight: FontWeight.w600)),
+              label: const Text(
+                'Envoyer une notification de test',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
           ),
         ],
@@ -288,7 +324,10 @@ class _NotificationsState extends ConsumerState<_Notifications> {
             ),
           ],
         ),
-        const Text('Messages de projet, requêtes, rendez-vous et mises à jour importantes.', style: _styleTexte),
+        const Text(
+          'Messages de projet, requêtes, rendez-vous et mises à jour importantes.',
+          style: _styleTexte,
+        ),
       ],
     );
   }
@@ -315,7 +354,10 @@ class _DoubleAuthentification extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(12)),
-                child: Text(libelle, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: texte)),
+                child: Text(
+                  libelle,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: texte),
+                ),
               ),
           ],
         ),
@@ -328,17 +370,34 @@ class _DoubleAuthentification extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         if (statut.isLoading && !statut.hasValue)
-          const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)))
+          const Center(
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
         else if (statut.hasError)
-          TextButton(onPressed: () => ref.invalidate(doubleAuthentificationProvider), child: const Text('Réessayer'))
+          TextButton(
+            onPressed: () => ref.invalidate(doubleAuthentificationProvider),
+            child: const Text('Réessayer'),
+          )
         else if (activee)
           Row(
             children: [
-              Expanded(child: _BoutonChanger(libelle: 'Codes de récupération', surAppui: () => ouvrirCodesRecuperation(context))),
+              Expanded(
+                child: _BoutonChanger(
+                  libelle: 'Codes de récupération',
+                  surAppui: () => ouvrirCodesRecuperation(context),
+                ),
+              ),
               const SizedBox(width: 10),
               TextButton(
                 onPressed: () => ouvrirDesactivationDoubleAuthentification(context),
-                style: TextButton.styleFrom(foregroundColor: CouleursCnx.erreur, minimumSize: const Size(0, 44)),
+                style: TextButton.styleFrom(
+                  foregroundColor: CouleursCnx.erreur,
+                  minimumSize: const Size(0, 44),
+                ),
                 child: const Text('Désactiver', style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ],

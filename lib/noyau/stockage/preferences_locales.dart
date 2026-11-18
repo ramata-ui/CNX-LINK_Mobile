@@ -17,7 +17,8 @@ class PreferencesLocales {
   // Case « Rester connecté » de l'écran de connexion.
   Future<bool> resterConnecte() async => await _preferences.getBool(_cleResterConnecte) ?? true;
 
-  Future<void> enregistrerResterConnecte(bool valeur) => _preferences.setBool(_cleResterConnecte, valeur);
+  Future<void> enregistrerResterConnecte(bool valeur) =>
+      _preferences.setBool(_cleResterConnecte, valeur);
 
   // Documents CNX Brand mis en avant déjà ouverts, par utilisateur : le badge
   // « Nouveau » disparaît dès l'ouverture, comme sur le site web.

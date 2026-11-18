@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dio/dio.dart';
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:cnx_mobile/modules/authentification/depot_authentification.dart';
 import 'package:cnx_mobile/modules/authentification/modeles_authentification.dart';
 import 'package:cnx_mobile/modules/authentification/validations.dart';
 import 'package:cnx_mobile/noyau/api/resultat.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 // Faux serveur : renvoie la réponse prévue et garde le corps de la dernière requête.
 class _FauxServeur implements HttpClientAdapter {
@@ -18,11 +17,19 @@ class _FauxServeur implements HttpClientAdapter {
   Map<String, dynamic>? corpsRecu;
 
   @override
-  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
     if (options.data is Map) corpsRecu = Map<String, dynamic>.from(options.data as Map);
-    return ResponseBody.fromString(jsonEncode(reponse), statut, headers: {
-      Headers.contentTypeHeader: [Headers.jsonContentType],
-    });
+    return ResponseBody.fromString(
+      jsonEncode(reponse),
+      statut,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
   }
 
   @override
@@ -45,8 +52,15 @@ void main() {
   };
 
   test('connexion réussie : jetons et utilisateur', () async {
-    final serveur = _FauxServeur(200, {'status': 'success', 'token': 'a', 'refresh_token': 'b', 'user': utilisateur});
-    final resultat = await _depot(serveur).connecter(email: 'awa@exemple.com', motDePasse: 'secret');
+    final serveur = _FauxServeur(200, {
+      'status': 'success',
+      'token': 'a',
+      'refresh_token': 'b',
+      'user': utilisateur,
+    });
+    final resultat = await _depot(
+      serveur,
+    ).connecter(email: 'awa@exemple.com', motDePasse: 'secret');
 
     expect(serveur.corpsRecu, {'email': 'awa@exemple.com', 'password': 'secret'});
     final connexion = (resultat as Succes<ResultatConnexion>).donnee as ConnexionReussie;
@@ -58,8 +72,13 @@ void main() {
   });
 
   test('compte avec double authentification : jeton temporaire', () async {
-    final serveur = _FauxServeur(200, {'status': 'two_factor_required', 'two_factor_token': 'temp'});
-    final resultat = await _depot(serveur).connecter(email: 'awa@exemple.com', motDePasse: 'secret');
+    final serveur = _FauxServeur(200, {
+      'status': 'two_factor_required',
+      'two_factor_token': 'temp',
+    });
+    final resultat = await _depot(
+      serveur,
+    ).connecter(email: 'awa@exemple.com', motDePasse: 'secret');
 
     final etape = (resultat as Succes<ResultatConnexion>).donnee as DoubleAuthentificationRequise;
     expect(etape.jetonTemporaire, 'temp');
@@ -73,8 +92,15 @@ void main() {
   });
 
   test("code de récupération envoyé seul, sans le code de l'application", () async {
-    final serveur = _FauxServeur(200, {'status': 'success', 'token': 'a', 'refresh_token': 'b', 'user': utilisateur});
-    await _depot(serveur).validerDoubleAuthentification(jetonTemporaire: 'temp', codeRecuperation: 'abc-def');
+    final serveur = _FauxServeur(200, {
+      'status': 'success',
+      'token': 'a',
+      'refresh_token': 'b',
+      'user': utilisateur,
+    });
+    await _depot(
+      serveur,
+    ).validerDoubleAuthentification(jetonTemporaire: 'temp', codeRecuperation: 'abc-def');
 
     expect(serveur.corpsRecu, {'two_factor_token': 'temp', 'recovery_code': 'abc-def'});
   });

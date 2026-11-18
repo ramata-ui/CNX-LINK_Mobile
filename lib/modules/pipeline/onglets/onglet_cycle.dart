@@ -32,7 +32,9 @@ class OngletCycle extends ConsumerWidget {
                   libelle: etapesCycle[i].libelle,
                   detail: etapesCycle[i].detail,
                   date: dates[etapesCycle[i].cle],
-                  etat: i < actuelle ? _Etat.passee : (i == actuelle ? _Etat.actuelle : _Etat.aVenir),
+                  etat: i < actuelle
+                      ? _Etat.passee
+                      : (i == actuelle ? _Etat.actuelle : _Etat.aVenir),
                   estDerniere: i == etapesCycle.length - 1,
                 ),
             ],
@@ -84,10 +86,17 @@ class _EtapeFrise extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: couleur, width: 2),
                   ),
-                  child: etat == _Etat.passee ? const Icon(Icons.check_rounded, size: 14, color: Colors.white) : null,
+                  child: etat == _Etat.passee
+                      ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
+                      : null,
                 ),
                 if (!estDerniere)
-                  Expanded(child: Container(width: 2, color: etat == _Etat.passee ? CouleursCnx.primaireVif : CouleursCnx.bordure)),
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      color: etat == _Etat.passee ? CouleursCnx.primaireVif : CouleursCnx.bordure,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -106,20 +115,35 @@ class _EtapeFrise extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: etat == _Etat.actuelle ? FontWeight.w800 : FontWeight.w600,
-                            color: etat == _Etat.aVenir ? CouleursCnx.texteSecondaire : CouleursCnx.texte,
+                            color: etat == _Etat.aVenir
+                                ? CouleursCnx.texteSecondaire
+                                : CouleursCnx.texte,
                           ),
                         ),
                       ),
                       if (date != null)
-                        Text(FormatCnx.date(date), style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire)),
+                        Text(
+                          FormatCnx.date(date),
+                          style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(detail, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
+                  Text(
+                    detail,
+                    style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+                  ),
                   if (etat == _Etat.actuelle)
                     const Padding(
                       padding: EdgeInsets.only(top: 4),
-                      child: Text('Étape actuelle', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.primaire)),
+                      child: Text(
+                        'Étape actuelle',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: CouleursCnx.primaire,
+                        ),
+                      ),
                     ),
                 ],
               ),

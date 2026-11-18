@@ -15,7 +15,10 @@ class DepotMesDemandes {
 
   // Domaines (avec les offres où le compte a une requête active) et plateformes, en parallèle.
   Future<Resultat<CatalogueCapacites>> catalogue() => appelerApi(() async {
-    final reponses = await Future.wait([_dio.get<dynamic>('/capability-domains'), _dio.get<dynamic>('/cnx-platforms')]);
+    final reponses = await Future.wait([
+      _dio.get<dynamic>('/capability-domains'),
+      _dio.get<dynamic>('/cnx-platforms'),
+    ]);
     final domaines = reponses[0].data;
     final plateformes = reponses[1].data;
     List<Map<String, dynamic>> donnees(Object? r) => r is Map && r['data'] is List
@@ -25,8 +28,10 @@ class DepotMesDemandes {
           ]
         : const [];
     return CatalogueCapacites(
-      domaines: donnees(domaines).map(DomaineCapacite.depuisJson).toList()..sort((a, b) => a.ordre.compareTo(b.ordre)),
-      plateformes: donnees(plateformes).map(PlateformeCnx.depuisJson).toList()..sort((a, b) => a.ordre.compareTo(b.ordre)),
+      domaines: donnees(domaines).map(DomaineCapacite.depuisJson).toList()
+        ..sort((a, b) => a.ordre.compareTo(b.ordre)),
+      plateformes: donnees(plateformes).map(PlateformeCnx.depuisJson).toList()
+        ..sort((a, b) => a.ordre.compareTo(b.ordre)),
       idsOffresEnCours: {
         if (domaines is Map && domaines['ongoing_offer_ids'] is List)
           for (final id in domaines['ongoing_offer_ids'] as List) ?int.tryParse('$id'),
@@ -37,10 +42,13 @@ class DepotMesDemandes {
   // Accès réel du compte à chaque plateforme (GET /cnx-platforms/my-access).
   Future<Resultat<Map<int, bool>>> mesAcces() => appelerApi(() async {
     final reponse = await _dio.get<dynamic>('/cnx-platforms/my-access');
-    final liste = reponse.data is Map && reponse.data['data'] is List ? reponse.data['data'] as List : const [];
+    final liste = reponse.data is Map && reponse.data['data'] is List
+        ? reponse.data['data'] as List
+        : const [];
     return {
       for (final p in liste)
-        if (p is Map && int.tryParse('${p['id']}') != null) int.parse('${p['id']}'): p['access'] == true || p['access'] == 1,
+        if (p is Map && int.tryParse('${p['id']}') != null)
+          int.parse('${p['id']}'): p['access'] == true || p['access'] == 1,
     };
   });
 
@@ -53,7 +61,10 @@ class DepotMesDemandes {
   // Adresse d'ouverture de CNX ONE par le portail unique (POST /oauth/authorize).
   // Sans entreprise, le serveur prend l'entreprise principale.
   Future<Resultat<String>> autorisationCnxOne({int? idEntreprise}) => appelerApi(() async {
-    final reponse = await _dio.post<dynamic>('/oauth/authorize', data: {'redirect_uri': Environnement.urlRetourCnxOne, 'enterprise_id': ?idEntreprise});
+    final reponse = await _dio.post<dynamic>(
+      '/oauth/authorize',
+      data: {'redirect_uri': Environnement.urlRetourCnxOne, 'enterprise_id': ?idEntreprise},
+    );
     final donnees = reponse.data is Map ? reponse.data as Map : const {};
     final adresse = donnees['redirect_url'];
     if (donnees['status'] != 'success' || adresse is! String || adresse.isEmpty) {
@@ -67,7 +78,9 @@ class DepotMesDemandes {
   });
 }
 
-final depotMesDemandesProvider = Provider<DepotMesDemandes>((ref) => DepotMesDemandes(ref.read(dioProvider)));
+final depotMesDemandesProvider = Provider<DepotMesDemandes>(
+  (ref) => DepotMesDemandes(ref.read(dioProvider)),
+);
 
 final catalogueCapacitesProvider = FutureProvider<CatalogueCapacites>((ref) async {
   return (await ref.read(depotMesDemandesProvider).catalogue()).deballer();

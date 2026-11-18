@@ -38,7 +38,11 @@ const iconesEtape = {
 };
 
 // Libellés des zones du pipeline : « Opportunités », « Offres », « Projets ».
-const libellesZone = {EtapePipeline.opportunite: 'Opportunités', EtapePipeline.offre: 'Offres', EtapePipeline.projet: 'Projets'};
+const libellesZone = {
+  EtapePipeline.opportunite: 'Opportunités',
+  EtapePipeline.offre: 'Offres',
+  EtapePipeline.projet: 'Projets',
+};
 
 String libelleNombreElements(EtapePipeline etape, int nombre) {
   final mot = switch (etape) {
@@ -56,7 +60,15 @@ enum FamilleDocuments { strategique, tactique, operationnel }
 
 // Ancienne règle par statut, pour un compte qui n'a pas de rôle d'entreprise.
 const _statutsParFamille = {
-  FamilleDocuments.strategique: ['super-admin', 'admin', 'sponsor', 'client', 'client-promoter', 'prospect', 'assistant'],
+  FamilleDocuments.strategique: [
+    'super-admin',
+    'admin',
+    'sponsor',
+    'client',
+    'client-promoter',
+    'prospect',
+    'assistant',
+  ],
   FamilleDocuments.tactique: [
     'super-admin',
     'admin',
@@ -134,9 +146,14 @@ String _normaliser(String? valeur) {
 FamilleDocuments familleDocument(DocumentEspace document) {
   final champsType = [_normaliser(document.codeType).replaceAll(RegExp(r'\s+'), '_')];
   final champsNom = [_normaliser(document.nom)];
-  bool contient(List<String> champs, List<String> mots) => champs.any((champ) => mots.any(champ.contains));
-  if (contient(champsType, _motsTactiquesType) || contient(champsNom, _motsTactiquesNom)) return FamilleDocuments.tactique;
-  if (contient(champsType, _motsStrategiquesType) || contient(champsNom, _motsStrategiquesNom)) return FamilleDocuments.strategique;
+  bool contient(List<String> champs, List<String> mots) =>
+      champs.any((champ) => mots.any(champ.contains));
+  if (contient(champsType, _motsTactiquesType) || contient(champsNom, _motsTactiquesNom)) {
+    return FamilleDocuments.tactique;
+  }
+  if (contient(champsType, _motsStrategiquesType) || contient(champsNom, _motsStrategiquesNom)) {
+    return FamilleDocuments.strategique;
+  }
   return FamilleDocuments.operationnel;
 }
 
@@ -148,9 +165,11 @@ class DroitsDocuments {
 
   final Utilisateur _utilisateur;
 
-  bool get _estRoleEntreprise => _utilisateur.roleEntreprise != null && _utilisateur.idEntreprise != null;
+  bool get _estRoleEntreprise =>
+      _utilisateur.roleEntreprise != null && _utilisateur.idEntreprise != null;
 
-  bool get voir => _utilisateur.peut('client.documents') && _utilisateur.peut('client.documents.spaces');
+  bool get voir =>
+      _utilisateur.peut('client.documents') && _utilisateur.peut('client.documents.spaces');
 
   bool get ouvrir => _utilisateur.peut('client.documents.download');
 
@@ -158,8 +177,14 @@ class DroitsDocuments {
 
   // Étapes du pipeline dont l'espace est visible.
   List<EtapePipeline> get etapes => [
-    for (final etape in const [EtapePipeline.opportunite, EtapePipeline.offre, EtapePipeline.projet])
-      if (_utilisateur.peut(etape.privilege) && _utilisateur.peut('client.documents.spaces.pipeline')) etape,
+    for (final etape in const [
+      EtapePipeline.opportunite,
+      EtapePipeline.offre,
+      EtapePipeline.projet,
+    ])
+      if (_utilisateur.peut(etape.privilege) &&
+          _utilisateur.peut('client.documents.spaces.pipeline'))
+        etape,
   ];
 
   // Jamais l'espace Rendez-vous sans accès aux enregistrements des rendez-vous.
@@ -182,19 +207,32 @@ class DroitsDocuments {
 }
 
 // Documents regroupés par catégorie, dans l'ordre du catalogue ; « Sans catégorie » en dernier.
-List<GroupeCategorie> grouperParCategorie(List<DocumentEspace> documents, List<CategorieDocument> categories) {
+List<GroupeCategorie> grouperParCategorie(
+  List<DocumentEspace> documents,
+  List<CategorieDocument> categories,
+) {
   final ordre = {for (final (index, categorie) in categories.indexed) categorie.id: index};
   final libelles = {for (final categorie in categories) categorie.id: categorie.libelle};
   final groupes = <String, ({int? id, String libelle, List<DocumentEspace> documents})>{};
   for (final document in documents) {
     final id = document.idCategorie;
     final cle = id == null ? 'none' : '$id';
-    final libelle = id == null ? 'Sans catégorie' : libelles[id] ?? document.libelleCategorie ?? 'Catégorie $id';
-    groupes.putIfAbsent(cle, () => (id: id, libelle: libelle, documents: <DocumentEspace>[])).documents.add(document);
+    final libelle = id == null
+        ? 'Sans catégorie'
+        : libelles[id] ?? document.libelleCategorie ?? 'Catégorie $id';
+    groupes
+        .putIfAbsent(cle, () => (id: id, libelle: libelle, documents: <DocumentEspace>[]))
+        .documents
+        .add(document);
   }
   final liste = [
     for (final MapEntry(:key, :value) in groupes.entries)
-      GroupeCategorie(cle: key, idCategorie: value.id, libelle: value.libelle, documents: value.documents),
+      GroupeCategorie(
+        cle: key,
+        idCategorie: value.id,
+        libelle: value.libelle,
+        documents: value.documents,
+      ),
   ];
   liste.sort((a, b) {
     if (a.idCategorie == null) return 1;

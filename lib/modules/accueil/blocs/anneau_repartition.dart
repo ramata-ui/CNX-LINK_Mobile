@@ -40,8 +40,14 @@ class AnneauRepartition extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('$total', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                    Text(unite, style: const TextStyle(fontSize: 10, color: CouleursCnx.texteSecondaire)),
+                    Text(
+                      '$total',
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      unite,
+                      style: const TextStyle(fontSize: 10, color: CouleursCnx.texteSecondaire),
+                    ),
                   ],
                 ),
               ),
@@ -50,7 +56,10 @@ class AnneauRepartition extends StatelessWidget {
           const SizedBox(width: 16),
           Expanded(
             child: total == 0
-                ? Text(texteVide, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire))
+                ? Text(
+                    texteVide,
+                    style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+                  )
                 : Column(
                     children: [
                       for (final tranche in tranches)
@@ -61,10 +70,15 @@ class AnneauRepartition extends StatelessWidget {
                               Container(
                                 width: 8,
                                 height: 8,
-                                decoration: BoxDecoration(color: tranche.couleur, borderRadius: BorderRadius.circular(4)),
+                                decoration: BoxDecoration(
+                                  color: tranche.couleur,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
                               ),
                               const SizedBox(width: 8),
-                              Expanded(child: Text(tranche.libelle, style: const TextStyle(fontSize: 13))),
+                              Expanded(
+                                child: Text(tranche.libelle, style: const TextStyle(fontSize: 13)),
+                              ),
                               Text(
                                 '${(tranche.valeur * 100 / total).round()} %',
                                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
@@ -107,7 +121,13 @@ class _PeintreAnneau extends CustomPainter {
     var depart = -pi / 2;
     for (final tranche in visibles) {
       final angle = tranche.valeur / total * 2 * pi;
-      canvas.drawArc(rect, depart + espace / 2, max(angle - espace, 0.001), false, pinceau..color = tranche.couleur);
+      canvas.drawArc(
+        rect,
+        depart + espace / 2,
+        max(angle - espace, 0.001),
+        false,
+        pinceau..color = tranche.couleur,
+      );
       depart += angle;
     }
   }

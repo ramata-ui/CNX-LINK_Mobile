@@ -28,7 +28,13 @@ class PointActivite {
 
 // Ligne des listes « Activités récentes ».
 class Activite {
-  const Activite({required this.titre, required this.source, required this.couleur, required this.date, this.chemin});
+  const Activite({
+    required this.titre,
+    required this.source,
+    required this.couleur,
+    required this.date,
+    this.chemin,
+  });
 
   final String titre;
   final String source;
@@ -76,7 +82,11 @@ bool estAdresseeA(Requete requete, int idUtilisateur, {required bool siInconnu})
 
 // Carte « Requêtes reçues en attente » : en attente, reçue par le compte,
 // hors requêtes qu'il a créées et hors CNX ONE.
-bool estEnAttentePourClient(Requete requete, int idUtilisateur, {required bool estMembreEntreprise}) {
+bool estEnAttentePourClient(
+  Requete requete,
+  int idUtilisateur, {
+  required bool estMembreEntreprise,
+}) {
   return cleStatut(requete.statut) == 'pending' &&
       requete.source != 'cnxone' &&
       requete.idCreateur != idUtilisateur &&
@@ -104,7 +114,8 @@ List<Tranche> repartirRequetes(List<Requete> requetes, int idUtilisateur) {
 
 // Les requêtes les plus récentes, pour « Requêtes récentes ».
 List<Requete> requetesRecentes(List<Requete> requetes, {int nombre = 4}) {
-  final triees = [...requetes]..sort((a, b) => (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+  final triees = [...requetes]
+    ..sort((a, b) => (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
   return triees.take(nombre).toList();
 }
 
@@ -114,14 +125,17 @@ List<Requete> requetesRecentes(List<Requete> requetes, {int nombre = 4}) {
 bool estVisibleDuClient(Projet projet, int idUtilisateur) {
   if (projet.creePar == idUtilisateur) return true;
   final publiee = projet.statutPublication == null || projet.statutPublication == 'publie';
-  return publiee && (projet.idsMembres.contains(idUtilisateur) || projet.idClientPrincipal == idUtilisateur);
+  return publiee &&
+      (projet.idsMembres.contains(idUtilisateur) || projet.idClientPrincipal == idUtilisateur);
 }
 
-bool _estOpportuniteOuOffre(Projet projet) => projet.type == 'opportunite' || projet.type == 'offre';
+bool _estOpportuniteOuOffre(Projet projet) =>
+    projet.type == 'opportunite' || projet.type == 'offre';
 
 // Projet en cours : Initialisation ou Réalisation (ni opportunité, ni offre, ni clôturé).
 bool estProjetEnCours(Projet projet) =>
-    !_estOpportuniteOuOffre(projet) && (projet.statut == 'initialisation' || projet.statut == 'realisation');
+    !_estOpportuniteOuOffre(projet) &&
+    (projet.statut == 'initialisation' || projet.statut == 'realisation');
 
 const libellesEtapes = {
   'opportunite': 'Opportunité',
@@ -175,18 +189,32 @@ String? resumeSprints(List<Sprint> sprints) {
 // Carte « Annonces publiées » : publiées depuis le début du mois.
 int annoncesDuMois(List<Evenement> evenements, DateTime maintenant) {
   final debutMois = DateTime(maintenant.year, maintenant.month);
-  return evenements.where((e) => e.statut == 'Publié' && e.creeLe != null && e.creeLe!.isAfter(debutMois)).length;
+  return evenements
+      .where((e) => e.statut == 'Publié' && e.creeLe != null && e.creeLe!.isAfter(debutMois))
+      .length;
 }
 
 // ----- Documents -----
 
 const _typeParExtension = {
   'pdf': 'pdf',
-  'jpg': 'image', 'jpeg': 'image', 'png': 'image', 'gif': 'image', 'webp': 'image', 'svg': 'image',
-  'mp4': 'video', 'webm': 'video', 'mov': 'video', 'avi': 'video',
-  'doc': 'word', 'docx': 'word',
-  'xls': 'sheet', 'xlsx': 'sheet', 'csv': 'sheet',
-  'ppt': 'slides', 'pptx': 'slides',
+  'jpg': 'image',
+  'jpeg': 'image',
+  'png': 'image',
+  'gif': 'image',
+  'webp': 'image',
+  'svg': 'image',
+  'mp4': 'video',
+  'webm': 'video',
+  'mov': 'video',
+  'avi': 'video',
+  'doc': 'word',
+  'docx': 'word',
+  'xls': 'sheet',
+  'xlsx': 'sheet',
+  'csv': 'sheet',
+  'ppt': 'slides',
+  'pptx': 'slides',
 };
 
 const _types = {
@@ -199,7 +227,8 @@ const _types = {
   'other': (libelle: 'Autres', couleur: Color(0xFF8D97A5)),
 };
 
-String typeDocument(DocumentResume document) => _typeParExtension[document.extensionReelle] ?? 'other';
+String typeDocument(DocumentResume document) =>
+    _typeParExtension[document.extensionReelle] ?? 'other';
 
 // Niveau d'un document de projet hérité, comme le site web (documents/utilitaires/meta-documents.ts) ;
 // null hors projet : ces documents restent toujours visibles.
@@ -217,7 +246,15 @@ const _motsStrategiques = [
   'devis',
   'facture',
 ];
-const _typesStrategiques = ['contracts', 'tdr', 'offers', 'order_letters', 'administrative_letters', 'quotes', 'invoices'];
+const _typesStrategiques = [
+  'contracts',
+  'tdr',
+  'offers',
+  'order_letters',
+  'administrative_letters',
+  'quotes',
+  'invoices',
+];
 const _motsStrategiquesFichier = [
   'contrat',
   'contract',
@@ -237,18 +274,22 @@ const _accents = {
   'ï': 'i', 'ô': 'o', 'ö': 'o', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ç': 'c',
 };
 
-String _simplifier(String texte) => texte.toLowerCase().split('').map((c) => _accents[c] ?? c).join();
+String _simplifier(String texte) =>
+    texte.toLowerCase().split('').map((c) => _accents[c] ?? c).join();
 
 NiveauDocumentProjet? niveauDocumentProjet(DocumentResume document) {
   if (document.typeSource != 'project' && document.typeSource != 'projet') return null;
-  String code(String? valeur) =>
-      valeur == null || valeur.trim().isEmpty ? '' : _simplifier(valeur.trim()).replaceAll(RegExp(r'\s+'), '_');
+  String code(String? valeur) => valeur == null || valeur.trim().isEmpty
+      ? ''
+      : _simplifier(valeur.trim()).replaceAll(RegExp(r'\s+'), '_');
   final libelle = code(document.libelleDocument);
   final type = code(document.typeDocument);
   final fichier = _simplifier(document.url ?? '');
   final titre = _simplifier(document.titre);
-  bool contient(List<String> champs, List<String> mots) => champs.any((champ) => mots.any(champ.contains));
-  if (contient([libelle, type], _motsTactiques) || contient([fichier, titre], _motsTactiquesFichier)) {
+  bool contient(List<String> champs, List<String> mots) =>
+      champs.any((champ) => mots.any(champ.contains));
+  if (contient([libelle, type], _motsTactiques) ||
+      contient([fichier, titre], _motsTactiquesFichier)) {
     return NiveauDocumentProjet.tactique;
   }
   if (contient([libelle, type], _motsStrategiques) ||
@@ -263,25 +304,44 @@ NiveauDocumentProjet? niveauDocumentProjet(DocumentResume document) {
 const _rolesEntreprise = ['client-manager-admin', 'client-manager', 'client-collaborateur'];
 const _statutsParNiveau = {
   NiveauDocumentProjet.tactique: [
-    'super-admin', 'admin', 'sponsor', 'copil', 'client', 'client-promoter', 'prospect', 'assistant', 'partenaire', //
+    'super-admin',
+    'admin',
+    'sponsor',
+    'copil',
+    'client',
+    'client-promoter',
+    'prospect',
+    'assistant',
+    'partenaire', //
   ],
   NiveauDocumentProjet.strategique: [
     'super-admin', 'admin', 'sponsor', 'client', 'client-promoter', 'prospect', 'assistant', //
   ],
   NiveauDocumentProjet.operationnel: [
-    'super-admin', 'admin', 'sponsor', 'copil', 'cso', 'cs', 'client', 'client-promoter', 'prospect', 'assistant', //
+    'super-admin',
+    'admin',
+    'sponsor',
+    'copil',
+    'cso',
+    'cs',
+    'client',
+    'client-promoter',
+    'prospect',
+    'assistant', //
     'partenaire',
   ],
 };
 
 bool _estVisible(NiveauDocumentProjet? niveau, String? statut) =>
-    niveau == null || _rolesEntreprise.contains(statut) || _statutsParNiveau[niveau]!.contains(statut);
+    niveau == null ||
+    _rolesEntreprise.contains(statut) ||
+    _statutsParNiveau[niveau]!.contains(statut);
 
 // Documents hérités que le compte peut voir, selon le niveau des documents de projet.
 List<DocumentResume> documentsVisibles(List<DocumentResume> herites, String? statut) => [
-      for (final document in herites)
-        if (_estVisible(niveauDocumentProjet(document), statut)) document,
-    ];
+  for (final document in herites)
+    if (_estVisible(niveauDocumentProjet(document), statut)) document,
+];
 
 // Documents hérités sans ceux déjà présents dans le module Documents (comptés une seule fois).
 List<DocumentResume> heritesSansDoublons(List<DocumentResume> herites, List<DocumentResume> geres) {
@@ -298,18 +358,27 @@ List<Tranche> repartirDocuments(List<DocumentResume> documents) {
   }
   return [
     for (final entree in compteurs.entries)
-      Tranche(libelle: _types[entree.key]!.libelle, valeur: entree.value, couleur: _types[entree.key]!.couleur),
+      Tranche(
+        libelle: _types[entree.key]!.libelle,
+        valeur: entree.value,
+        couleur: _types[entree.key]!.couleur,
+      ),
   ];
 }
 
 // ----- Activité -----
 
 // Nombre d'éléments créés par jour sur les [jours] derniers jours (7 ou 30).
-List<PointActivite> courbeActivite(Iterable<DateTime?> dates, {required int jours, required DateTime maintenant}) {
+List<PointActivite> courbeActivite(
+  Iterable<DateTime?> dates, {
+  required int jours,
+  required DateTime maintenant,
+}) {
   final aujourdHui = DateTime(maintenant.year, maintenant.month, maintenant.day);
   final format = DateFormat(jours == 7 ? 'E' : 'dd/MM', 'fr_FR');
   final points = [
-    for (var decalage = jours - 1; decalage >= 0; decalage--) aujourdHui.subtract(Duration(days: decalage)),
+    for (var decalage = jours - 1; decalage >= 0; decalage--)
+      aujourdHui.subtract(Duration(days: decalage)),
   ];
   final compteurs = {for (final jour in points) jour: 0};
   for (final date in dates) {
@@ -317,7 +386,10 @@ List<PointActivite> courbeActivite(Iterable<DateTime?> dates, {required int jour
     final jour = DateTime(date.year, date.month, date.day);
     if (compteurs.containsKey(jour)) compteurs[jour] = compteurs[jour]! + 1;
   }
-  return [for (final jour in points) PointActivite(libelle: format.format(jour), jour: jour, valeur: compteurs[jour]!)];
+  return [
+    for (final jour in points)
+      PointActivite(libelle: format.format(jour), jour: jour, valeur: compteurs[jour]!),
+  ];
 }
 
 // Les activités les plus récentes, toutes sources confondues.

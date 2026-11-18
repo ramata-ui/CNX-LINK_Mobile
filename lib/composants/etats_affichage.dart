@@ -33,14 +33,24 @@ class AffichageErreur extends StatelessWidget {
           ? null
           : ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 240),
-              child: BoutonSecondaire(libelle: 'Réessayer', icone: Icons.refresh_rounded, surAppui: surReessai),
+              child: BoutonSecondaire(
+                libelle: 'Réessayer',
+                icone: Icons.refresh_rounded,
+                surAppui: surReessai,
+              ),
             ),
     );
   }
 }
 
 class AffichageVide extends StatelessWidget {
-  const AffichageVide({super.key, required this.titre, this.texte, this.icone = Icons.inbox_outlined, this.linky});
+  const AffichageVide({
+    super.key,
+    required this.titre,
+    this.texte,
+    this.icone = Icons.inbox_outlined,
+    this.linky,
+  });
 
   final String titre;
   final String? texte;
@@ -51,13 +61,24 @@ class AffichageVide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Centre(icone: icone, couleurIcone: CouleursCnx.texteSecondaire, titre: titre, texte: texte, linky: linky);
+    return _Centre(
+      icone: icone,
+      couleurIcone: CouleursCnx.texteSecondaire,
+      titre: titre,
+      texte: texte,
+      linky: linky,
+    );
   }
 }
 
 // Choisit l'affichage d'une donnée asynchrone Riverpod : chargement, erreur ou contenu.
 class AffichageAsynchrone<T> extends StatelessWidget {
-  const AffichageAsynchrone({super.key, required this.valeur, required this.contenu, this.surReessai});
+  const AffichageAsynchrone({
+    super.key,
+    required this.valeur,
+    required this.contenu,
+    this.surReessai,
+  });
 
   final AsyncValue<T> valeur;
   final Widget Function(T donnee) contenu;
@@ -74,7 +95,14 @@ class AffichageAsynchrone<T> extends StatelessWidget {
 }
 
 class _Centre extends StatelessWidget {
-  const _Centre({required this.icone, required this.couleurIcone, required this.titre, this.texte, this.action, this.linky});
+  const _Centre({
+    required this.icone,
+    required this.couleurIcone,
+    required this.titre,
+    this.texte,
+    this.action,
+    this.linky,
+  });
 
   final IconData icone;
   final Color couleurIcone;
@@ -91,12 +119,23 @@ class _Centre extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (linky != null) ImageLinky(linky!, taille: 96) else Icon(icone, size: 44, color: couleurIcone),
+            if (linky != null)
+              ImageLinky(linky!, taille: 96)
+            else
+              Icon(icone, size: 44, color: couleurIcone),
             const SizedBox(height: 12),
-            Text(titre, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(
+              titre,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
             if (texte != null) ...[
               const SizedBox(height: 6),
-              Text(texte!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: CouleursCnx.texteSecondaire)),
+              Text(
+                texte!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 14, color: CouleursCnx.texteSecondaire),
+              ),
             ],
             if (action != null) ...[const SizedBox(height: 20), action!],
           ],

@@ -8,7 +8,8 @@ int? _entier(Object? valeur) => valeur is int ? valeur : int.tryParse('${valeur 
 
 String _texte(Object? valeur) => valeur is String ? valeur.trim() : '';
 
-String? _url(Object? chemin) => chemin is String && chemin.trim().isNotEmpty ? Environnement.urlFichier(chemin.trim()) : null;
+String? _url(Object? chemin) =>
+    chemin is String && chemin.trim().isNotEmpty ? Environnement.urlFichier(chemin.trim()) : null;
 
 List<Map<String, dynamic>> _liste(Object? valeur) => valeur is List
     ? [
@@ -18,7 +19,12 @@ List<Map<String, dynamic>> _liste(Object? valeur) => valeur is List
     : const [];
 
 class OffreCapacite {
-  const OffreCapacite({required this.id, required this.libelle, required this.description, required this.disponible});
+  const OffreCapacite({
+    required this.id,
+    required this.libelle,
+    required this.description,
+    required this.disponible,
+  });
 
   final int id;
   final String libelle;
@@ -88,7 +94,10 @@ class DomaineCapacite {
       urlImageIcone: _url(json['icon_image_path']),
       couleur: _texte(json['accent_color']),
       nomReferent: referent is Map ? _texte(referent['full_name']) : '',
-      idsPlateformes: [for (final id in (json['platform_ids'] is List ? json['platform_ids'] as List : const [])) ?_entier(id)],
+      idsPlateformes: [
+        for (final id in (json['platform_ids'] is List ? json['platform_ids'] as List : const []))
+          ?_entier(id),
+      ],
       offres: _liste(json['offers']).map(OffreCapacite.depuisJson).toList(),
       nombreProjets: _entier(json['projects_count']) ?? 0,
       nombreRequetes: _entier(json['requests_count']) ?? 0,
@@ -141,7 +150,11 @@ class PlateformeCnx {
 }
 
 class CatalogueCapacites {
-  const CatalogueCapacites({required this.domaines, required this.plateformes, required this.idsOffresEnCours});
+  const CatalogueCapacites({
+    required this.domaines,
+    required this.plateformes,
+    required this.idsOffresEnCours,
+  });
 
   final List<DomaineCapacite> domaines;
   final List<PlateformeCnx> plateformes;
@@ -159,14 +172,21 @@ class EtatCnxOne {
 
   factory EtatCnxOne.depuisJson(Object? reponse) {
     final enveloppe = reponse is Map ? reponse : const {};
-    final profil = enveloppe['data'] is Map ? Map<String, dynamic>.from(enveloppe['data'] as Map) : const <String, dynamic>{};
+    final profil = enveloppe['data'] is Map
+        ? Map<String, dynamic>.from(enveloppe['data'] as Map)
+        : const <String, dynamic>{};
     final entreprises = <int, String>{};
-    for (final e in [if (profil['enterprise'] is Map) Map<String, dynamic>.from(profil['enterprise'] as Map), ..._liste(profil['secondary_enterprises'])]) {
+    for (final e in [
+      if (profil['enterprise'] is Map) Map<String, dynamic>.from(profil['enterprise'] as Map),
+      ..._liste(profil['secondary_enterprises']),
+    ]) {
       final id = _entier(e['id']);
       if (id != null) entreprises[id] = _texte(e['name']);
     }
     return EtatCnxOne(
-      actif: enveloppe['status'] == 'success' && (profil['cnxone_access_enabled'] == true || profil['cnxone_access_enabled'] == 1),
+      actif:
+          enveloppe['status'] == 'success' &&
+          (profil['cnxone_access_enabled'] == true || profil['cnxone_access_enabled'] == 1),
       entreprises: [for (final e in entreprises.entries) (id: e.key, nom: e.value)],
     );
   }

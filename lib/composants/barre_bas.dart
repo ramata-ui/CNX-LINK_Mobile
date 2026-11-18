@@ -14,11 +14,36 @@ class BarreBas extends StatelessWidget {
   final String cheminActuel;
 
   static const _onglets = [
-    (chemin: Routes.pipeline, libelle: 'Pipeline', icone: Icons.work_outline_rounded, iconeActive: Icons.work_rounded),
-    (chemin: Routes.rendezVous, libelle: 'Rendez-vous', icone: Icons.calendar_month_outlined, iconeActive: Icons.calendar_month_rounded),
-    (chemin: Routes.tableauDeBord, libelle: 'Accueil', icone: Icons.home_outlined, iconeActive: Icons.home_rounded),
-    (chemin: Routes.documents, libelle: 'Documents', icone: Icons.description_outlined, iconeActive: Icons.description_rounded),
-    (chemin: Routes.profil, libelle: 'Profil', icone: Icons.account_circle_outlined, iconeActive: Icons.account_circle_rounded),
+    (
+      chemin: Routes.pipeline,
+      libelle: 'Pipeline',
+      icone: Icons.work_outline_rounded,
+      iconeActive: Icons.work_rounded,
+    ),
+    (
+      chemin: Routes.rendezVous,
+      libelle: 'Rendez-vous',
+      icone: Icons.calendar_month_outlined,
+      iconeActive: Icons.calendar_month_rounded,
+    ),
+    (
+      chemin: Routes.tableauDeBord,
+      libelle: 'Accueil',
+      icone: Icons.home_outlined,
+      iconeActive: Icons.home_rounded,
+    ),
+    (
+      chemin: Routes.documents,
+      libelle: 'Documents',
+      icone: Icons.description_outlined,
+      iconeActive: Icons.description_rounded,
+    ),
+    (
+      chemin: Routes.profil,
+      libelle: 'Profil',
+      icone: Icons.account_circle_outlined,
+      iconeActive: Icons.account_circle_rounded,
+    ),
   ];
 
   @override
@@ -54,7 +79,12 @@ class BarreBas extends StatelessWidget {
 }
 
 class _Onglet extends StatelessWidget {
-  const _Onglet({required this.libelle, required this.icone, required this.actif, required this.chemin});
+  const _Onglet({
+    required this.libelle,
+    required this.icone,
+    required this.actif,
+    required this.chemin,
+  });
 
   final String libelle;
   final IconData icone;
@@ -78,7 +108,9 @@ class _Onglet extends StatelessWidget {
           child: Center(
             child: SizedBox.square(
               dimension: 26,
-              child: FittedBox(child: Icon(icone, color: actif ? CouleursCnx.primaire : const Color(0xFF1C1E21))),
+              child: FittedBox(
+                child: Icon(icone, color: actif ? CouleursCnx.primaire : const Color(0xFF1C1E21)),
+              ),
             ),
           ),
         ),

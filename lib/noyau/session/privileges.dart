@@ -55,7 +55,8 @@ extension PrivilegesUtilisateur on Utilisateur {
   bool get estMembreEntreprise =>
       (roleEntreprise != null && idEntreprise != null) || roles.any(_rolesEntreprise.contains);
 
-  bool get _aDesDroitsDetailles => roleEntrepriseFourni || permissions.any((p) => p.startsWith('client.') && !_estAncienne(p));
+  bool get _aDesDroitsDetailles =>
+      roleEntrepriseFourni || permissions.any((p) => p.startsWith('client.') && !_estAncienne(p));
 
   bool peut(String privilege) {
     if (estMembreEntreprise && _aDesDroitsDetailles) {

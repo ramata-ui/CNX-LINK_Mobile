@@ -26,12 +26,18 @@ class SectionPipeline extends StatelessWidget {
     return SectionTableau(
       titre: "Pipeline d'affaires",
       avecMarge: false,
-      action: projets.length > _nombreMax ? _LienVoirTout(surAppui: () => context.go(Routes.pipeline)) : null,
+      action: projets.length > _nombreMax
+          ? _LienVoirTout(surAppui: () => context.go(Routes.pipeline))
+          : null,
       enfant: projets.isEmpty
-          ? const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: TexteVide('Aucun projet en cours.'))
+          ? const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: TexteVide('Aucun projet en cours.'),
+            )
           : Column(
               children: [
-                for (final projet in projets.take(_nombreMax)) _LigneProjet(projet: projet, voitSprints: voitSprints),
+                for (final projet in projets.take(_nombreMax))
+                  _LigneProjet(projet: projet, voitSprints: voitSprints),
               ],
             ),
     );
@@ -45,11 +51,11 @@ class _LigneProjet extends ConsumerWidget {
   final bool voitSprints;
 
   static Color _couleurAvancement(int pourcentage) => switch (pourcentage) {
-        < 25 => const Color(0xFFEF4444),
-        < 50 => const Color(0xFFF97316),
-        < 75 => const Color(0xFFEAB308),
-        _ => const Color(0xFF099955),
-      };
+    < 25 => const Color(0xFFEF4444),
+    < 50 => const Color(0xFFF97316),
+    < 75 => const Color(0xFFEAB308),
+    _ => const Color(0xFF099955),
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,7 +69,9 @@ class _LigneProjet extends ConsumerWidget {
       onTap: () => context.push(Routes.versFicheProjet(projet.id)),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFF1F2F4)))),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Color(0xFFF1F2F4))),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -106,7 +114,10 @@ class _LigneProjet extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('$pourcentage %', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text(
+                    '$pourcentage %',
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ],

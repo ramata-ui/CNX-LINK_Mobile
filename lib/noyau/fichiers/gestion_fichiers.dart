@@ -24,14 +24,19 @@ class GestionFichiers {
     ExceptionCnx derniere = const IntrouvableException('Fichier introuvable sur le serveur.');
     for (final adresse in adresses) {
       try {
-        final reponse = await _dio.get<List<int>>(adresse, options: Options(responseType: ResponseType.bytes));
+        final reponse = await _dio.get<List<int>>(
+          adresse,
+          options: Options(responseType: ResponseType.bytes),
+        );
         final dossier = Directory('${(await getTemporaryDirectory()).path}/cnx_link');
         await dossier.create(recursive: true);
         final fichier = File('${dossier.path}/${_nomSur(nom)}');
         await fichier.writeAsBytes(reponse.data ?? const []);
         final ouverture = await OpenFilex.open(fichier.path);
         if (ouverture.type == ResultType.noAppToOpen) {
-          return const Echec(ServeurException("Aucune application du téléphone ne sait ouvrir ce type de fichier."));
+          return const Echec(
+            ServeurException('Aucune application du téléphone ne sait ouvrir ce type de fichier.'),
+          );
         }
         return const Succes(null);
       } on DioException catch (erreur) {
@@ -39,7 +44,9 @@ class GestionFichiers {
         // Accès refusé : inutile d'essayer les autres adresses.
         if (derniere is AccesRefuseException) break;
       } on FileSystemException {
-        return const Echec(ServeurException("Impossible d'enregistrer le fichier sur le téléphone."));
+        return const Echec(
+          ServeurException("Impossible d'enregistrer le fichier sur le téléphone."),
+        );
       }
     }
     return Echec(derniere);
@@ -48,7 +55,10 @@ class GestionFichiers {
   // Ouvre le sélecteur de fichiers du téléphone ; liste vide si l'utilisateur annule.
   Future<List<File>> choisir() async {
     final choisis = await FilePicker.pickFiles();
-    return [for (final fichier in choisis) if (fichier.path != null) File(fichier.path!)];
+    return [
+      for (final fichier in choisis)
+        if (fichier.path != null) File(fichier.path!),
+    ];
   }
 
   // Retire les caractères interdits dans un nom de fichier.
@@ -58,7 +68,9 @@ class GestionFichiers {
   }
 }
 
-final gestionFichiersProvider = Provider<GestionFichiers>((ref) => GestionFichiers(ref.read(dioProvider)));
+final gestionFichiersProvider = Provider<GestionFichiers>(
+  (ref) => GestionFichiers(ref.read(dioProvider)),
+);
 
 // Fichier local prêt à être envoyé en multipart.
 Future<MultipartFile> versEnvoi(File fichier) =>

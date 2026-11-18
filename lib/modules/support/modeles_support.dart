@@ -4,11 +4,13 @@ import '../../noyau/format/texte_html.dart';
 // GET /requests/{id}, GET /requests/{id}/comments, GET /support-categories et
 // GET /request-priorities. Mêmes lectures que le site web (utilitaires/conversion.ts).
 
-DateTime? _date(Object? valeur) => valeur is String && valeur.isNotEmpty ? DateTime.tryParse(valeur)?.toLocal() : null;
+DateTime? _date(Object? valeur) =>
+    valeur is String && valeur.isNotEmpty ? DateTime.tryParse(valeur)?.toLocal() : null;
 
 int? _entier(Object? valeur) => valeur is int ? valeur : int.tryParse('${valeur ?? ''}');
 
-String? _texte(Object? valeur) => valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
+String? _texte(Object? valeur) =>
+    valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
 
 // Identifiant strictement positif, sinon null.
 int? _idPositif(Object? valeur) {
@@ -28,7 +30,8 @@ class PersonneRequete {
   final String? email;
 
   factory PersonneRequete.depuisJson(Map<String, dynamic> json) {
-    final nomComplet = _texte(json['full_name']) ??
+    final nomComplet =
+        _texte(json['full_name']) ??
         _texte(json['name']) ??
         [_texte(json['first_name']), _texte(json['last_name'])].whereType<String>().join(' ');
     final email = _texte(json['email']);
@@ -71,13 +74,16 @@ class PieceJointeRequete {
       if (idDocument != null) '/documents/$idDocument/download',
       if (idCommentaire != null) '/request-comments/$idCommentaire/download',
       if (nomFichier.isNotEmpty) '/requests/attachment/${Uri.encodeComponent(nomFichier)}',
-      if (nomFichier.isNotEmpty && idCommentaire == null) '/download-document/${Uri.encodeComponent(nomFichier)}',
+      if (nomFichier.isNotEmpty && idCommentaire == null)
+        '/download-document/${Uri.encodeComponent(nomFichier)}',
     ];
   }
 
   // Pièces jointes de la requête : attachments[], sinon l'ancienne pièce jointe unique.
   static List<PieceJointeRequete> depuisRequete(Map<String, dynamic> json) {
-    final brutes = _liste(json['attachments']).isNotEmpty ? _liste(json['attachments']) : _liste(json['documents']);
+    final brutes = _liste(json['attachments']).isNotEmpty
+        ? _liste(json['attachments'])
+        : _liste(json['documents']);
     final fichiers = [
       for (final brute in brutes)
         PieceJointeRequete(
@@ -91,20 +97,36 @@ class PieceJointeRequete {
     final document = json['document'] is Map
         ? Map<String, dynamic>.from(json['document'] as Map)
         : json['attachment_document'] is Map
-            ? Map<String, dynamic>.from(json['attachment_document'] as Map)
-            : const <String, dynamic>{};
-    final url = _texte(json['attachment_url']) ?? _texte(json['attachment_path']) ?? _texte(document['url']);
-    final idDocument = _idPositif(json['attachment_document_id'] ?? json['document_id'] ?? document['id']);
+        ? Map<String, dynamic>.from(json['attachment_document'] as Map)
+        : const <String, dynamic>{};
+    final url =
+        _texte(json['attachment_url']) ??
+        _texte(json['attachment_path']) ??
+        _texte(document['url']);
+    final idDocument = _idPositif(
+      json['attachment_document_id'] ?? json['document_id'] ?? document['id'],
+    );
     if (url == null && idDocument == null) return const [];
-    return [PieceJointeRequete(url: url, nom: _texte(json['attachment_name']) ?? _texte(document['name']), idDocument: idDocument)];
+    return [
+      PieceJointeRequete(
+        url: url,
+        nom: _texte(json['attachment_name']) ?? _texte(document['name']),
+        idDocument: idDocument,
+      ),
+    ];
   }
 
   // Pièce jointe d'un commentaire, s'il en a une.
   static PieceJointeRequete? depuisCommentaire(Map<String, dynamic> json) {
     final premiere = _liste(json['attachments']).firstOrNull ?? const <String, dynamic>{};
-    final document = json['document'] is Map ? Map<String, dynamic>.from(json['document'] as Map) : const <String, dynamic>{};
-    final url = _texte(json['attachment_url']) ?? _texte(premiere['url']) ?? _texte(document['url']);
-    final idDocument = _idPositif(json['document_id'] ?? document['id'] ?? premiere['document_id'] ?? premiere['id']);
+    final document = json['document'] is Map
+        ? Map<String, dynamic>.from(json['document'] as Map)
+        : const <String, dynamic>{};
+    final url =
+        _texte(json['attachment_url']) ?? _texte(premiere['url']) ?? _texte(document['url']);
+    final idDocument = _idPositif(
+      json['document_id'] ?? document['id'] ?? premiere['document_id'] ?? premiere['id'],
+    );
     if (url == null && idDocument == null) return null;
     return PieceJointeRequete(
       url: url,
@@ -125,13 +147,13 @@ class CycleRequete {
   final DateTime? traiteeLe;
 
   factory CycleRequete.depuisJson(Map<String, dynamic> json) => CycleRequete(
-        estOuverte: json['is_open'] == true,
-        statut: (json['status'] as String? ?? '').toLowerCase(),
-        agent: json['assigned_agent'] is Map
-            ? PersonneRequete.depuisJson(Map<String, dynamic>.from(json['assigned_agent'] as Map))
-            : null,
-        traiteeLe: _date(json['treated_at']),
-      );
+    estOuverte: json['is_open'] == true,
+    statut: (json['status'] as String? ?? '').toLowerCase(),
+    agent: json['assigned_agent'] is Map
+        ? PersonneRequete.depuisJson(Map<String, dynamic>.from(json['assigned_agent'] as Map))
+        : null,
+    traiteeLe: _date(json['treated_at']),
+  );
 }
 
 // Note donnée par l'auteur à une requête traitée.
@@ -229,13 +251,18 @@ class RequeteSupport {
     if (createur is Map) {
       auteur = PersonneRequete.depuisJson(Map<String, dynamic>.from(createur));
     } else {
-      final nomDemandeur = [_texte(json['submitter_first_name']), _texte(json['submitter_last_name'])].whereType<String>().join(' ');
+      final nomDemandeur = [
+        _texte(json['submitter_first_name']),
+        _texte(json['submitter_last_name']),
+      ].whereType<String>().join(' ');
       auteur = PersonneRequete(
         id: idCreateur,
         nom: idCreateur != null
             ? 'Utilisateur supprimé'
             : (_texte(json['requester_name']) ??
-                (nomDemandeur.isNotEmpty ? nomDemandeur : _texte(json['submitter_email']) ?? 'Visiteur')),
+                  (nomDemandeur.isNotEmpty
+                      ? nomDemandeur
+                      : _texte(json['submitter_email']) ?? 'Visiteur')),
       );
     }
 
@@ -257,14 +284,20 @@ class RequeteSupport {
       agent: agent is Map ? PersonneRequete.depuisJson(Map<String, dynamic>.from(agent)) : null,
       assigneeAMoi: json['assigned_to_me'] is bool ? json['assigned_to_me'] as bool : null,
       idProjet: projet is Map ? _entier(projet['id']) : _entier(json['project_id']),
-      idOffre: _entier(json['capability_domain_offer_id']) ?? (json['capability_domain_offer'] is Map ? _entier(json['capability_domain_offer']['id']) : null),
+      idOffre:
+          _entier(json['capability_domain_offer_id']) ??
+          (json['capability_domain_offer'] is Map
+              ? _entier(json['capability_domain_offer']['id'])
+              : null),
       nomProjet: projet is Map ? _texte(projet['name']) : null,
       source: _texte(json['source']),
       corpsEmail: _texte(json['email_body']),
       piecesJointes: PieceJointeRequete.depuisRequete(json),
       nombreMessages: _entier(json['comments_count']),
       nonLus: _entier(json['unread_comments_count']) ?? 0,
-      cycle: json['cycle'] is Map ? CycleRequete.depuisJson(Map<String, dynamic>.from(json['cycle'] as Map)) : null,
+      cycle: json['cycle'] is Map
+          ? CycleRequete.depuisJson(Map<String, dynamic>.from(json['cycle'] as Map))
+          : null,
       noteResolution: _texte(json['resolution_note']),
       notation: note is Map && _entier(note['score']) != null
           ? NotationRequete(note: _entier(note['score'])!, commentaire: _texte(note['comment']))
@@ -298,12 +331,15 @@ class CommentaireRequete {
     return CommentaireRequete(
       id: _entier(json['id']) ?? 0,
       texte: texteSansHtml(json['description'] as String? ?? ''),
-      nomAuteur: _texte(auteur['name']) ??
+      nomAuteur:
+          _texte(auteur['name']) ??
           _texte(json['author_name']) ??
           _texte(utilisateur['full_name']) ??
           _texte(utilisateur['name']) ??
           'Équipe CNX Link',
-      idAuteur: _idPositif(auteur['id'] ?? json['author_id'] ?? utilisateur['id'] ?? json['user_id']),
+      idAuteur: _idPositif(
+        auteur['id'] ?? json['author_id'] ?? utilisateur['id'] ?? json['user_id'],
+      ),
       date: _date(json['created_at']),
       pieceJointe: PieceJointeRequete.depuisCommentaire(json),
     );
@@ -312,7 +348,15 @@ class CommentaireRequete {
 
 // Type de requête du catalogue (deuxième niveau).
 class TypeSupport {
-  const TypeSupport({required this.id, required this.code, required this.libelle, required this.actif, this.ordre, this.idPlateforme, this.idDomaine});
+  const TypeSupport({
+    required this.id,
+    required this.code,
+    required this.libelle,
+    required this.actif,
+    this.ordre,
+    this.idPlateforme,
+    this.idDomaine,
+  });
 
   final int id;
   final String code;
@@ -325,14 +369,14 @@ class TypeSupport {
   final int? idDomaine;
 
   factory TypeSupport.depuisJson(Map<String, dynamic> json) => TypeSupport(
-        id: _entier(json['id']) ?? 0,
-        code: json['code'] as String? ?? '',
-        libelle: json['label'] as String? ?? '',
-        actif: json['is_active'] != false && json['is_active'] != 0,
-        ordre: _entier(json['display_order']),
-        idPlateforme: _entier(json['cnx_platform_id']),
-        idDomaine: _entier(json['capability_domain_id']),
-      );
+    id: _entier(json['id']) ?? 0,
+    code: json['code'] as String? ?? '',
+    libelle: json['label'] as String? ?? '',
+    actif: json['is_active'] != false && json['is_active'] != 0,
+    ordre: _entier(json['display_order']),
+    idPlateforme: _entier(json['cnx_platform_id']),
+    idDomaine: _entier(json['capability_domain_id']),
+  );
 }
 
 // Catégorie du catalogue de support (premier niveau) : domaines, plateformes ou catégories créées.
@@ -356,16 +400,22 @@ class CategorieSupport {
   final List<TypeSupport> types;
 
   factory CategorieSupport.depuisJson(Map<String, dynamic> json) => CategorieSupport(
-        id: _entier(json['id']) ?? 0,
-        code: json['code'] as String? ?? '',
-        libelle: json['label'] as String? ?? '',
-        source: json['source'] as String? ?? 'custom',
-        actif: json['is_active'] != false && json['is_active'] != 0,
-        types: _liste(json['types']).map(TypeSupport.depuisJson).toList(),
-      );
+    id: _entier(json['id']) ?? 0,
+    code: json['code'] as String? ?? '',
+    libelle: json['label'] as String? ?? '',
+    source: json['source'] as String? ?? 'custom',
+    actif: json['is_active'] != false && json['is_active'] != 0,
+    types: _liste(json['types']).map(TypeSupport.depuisJson).toList(),
+  );
 
-  CategorieSupport avecTypes(List<TypeSupport> types) =>
-      CategorieSupport(id: id, code: code, libelle: libelle, source: source, actif: actif, types: types);
+  CategorieSupport avecTypes(List<TypeSupport> types) => CategorieSupport(
+    id: id,
+    code: code,
+    libelle: libelle,
+    source: source,
+    actif: actif,
+    types: types,
+  );
 }
 
 // Priorité proposée à la création : le code est envoyé, le libellé affiché.
@@ -389,7 +439,15 @@ class CibleRequete {
 // Nouvelle requête pré-remplie (demande d'accès, d'offre, d'engagement, de support),
 // comme le tiroir du site web.
 class PreRemplissageRequete {
-  const PreRemplissageRequete({this.sujet, this.type, this.priorite, this.description, this.idOffre, this.idDomaine, this.cible});
+  const PreRemplissageRequete({
+    this.sujet,
+    this.type,
+    this.priorite,
+    this.description,
+    this.idOffre,
+    this.idDomaine,
+    this.cible,
+  });
 
   final String? sujet;
 

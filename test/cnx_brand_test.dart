@@ -25,25 +25,38 @@ void main() {
     expect(tailleBrand(d.taille), '1,5 Mo');
   });
 
-  test('vignette : la miniature prime, une image se montre elle-même, un PDF sans miniature non', () {
-    final image = DocumentBrand.depuisJson({'id': 1, 'name': 'Logo', 'mime_type': 'image/png', 'url': 'https://exemple.test/logo.png'});
-    expect(image.nature, NatureBrand.image);
-    expect(image.vignette, 'https://exemple.test/logo.png');
+  test(
+    'vignette : la miniature prime, une image se montre elle-même, un PDF sans miniature non',
+    () {
+      final image = DocumentBrand.depuisJson({
+        'id': 1,
+        'name': 'Logo',
+        'mime_type': 'image/png',
+        'url': 'https://exemple.test/logo.png',
+      });
+      expect(image.nature, NatureBrand.image);
+      expect(image.vignette, 'https://exemple.test/logo.png');
 
-    final video = DocumentBrand.depuisJson({
-      'id': 2,
-      'name': 'Clip',
-      'mime_type': 'video/mp4',
-      'url': 'https://utfs.io/f/abc',
-      'thumbnail_url': 'https://exemple.test/clip.jpg',
-    });
-    expect(video.nature, NatureBrand.video);
-    expect(video.vignette, 'https://exemple.test/clip.jpg');
+      final video = DocumentBrand.depuisJson({
+        'id': 2,
+        'name': 'Clip',
+        'mime_type': 'video/mp4',
+        'url': 'https://utfs.io/f/abc',
+        'thumbnail_url': 'https://exemple.test/clip.jpg',
+      });
+      expect(video.nature, NatureBrand.video);
+      expect(video.vignette, 'https://exemple.test/clip.jpg');
 
-    final pdf = DocumentBrand.depuisJson({'id': 4, 'name': 'Brochure.pdf', 'extension': 'pdf', 'mime_type': 'application/pdf'});
-    expect(pdf.vignette, isNull);
-    expect(pdf.nomFichier, 'Brochure.pdf');
-  });
+      final pdf = DocumentBrand.depuisJson({
+        'id': 4,
+        'name': 'Brochure.pdf',
+        'extension': 'pdf',
+        'mime_type': 'application/pdf',
+      });
+      expect(pdf.vignette, isNull);
+      expect(pdf.nomFichier, 'Brochure.pdf');
+    },
+  );
 
   test('page : paginateur brut ou enveloppé dans data', () {
     final brut = pageDepuisJson({

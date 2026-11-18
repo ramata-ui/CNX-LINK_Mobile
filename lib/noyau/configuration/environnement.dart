@@ -18,6 +18,7 @@ abstract final class Environnement {
   static String get urlStockage => Uri.parse(urlApi).replace(path: '/storage/').toString();
 
   // Adresse complète d'un fichier à partir du chemin renvoyé par l'API.
-  static String urlFichier(String chemin) =>
-      chemin.startsWith('http') ? chemin : '$urlStockage${chemin.replaceFirst(RegExp('^/?(storage/)?'), '')}';
+  static String urlFichier(String chemin) => chemin.startsWith('http')
+      ? chemin
+      : '$urlStockage${chemin.replaceFirst(RegExp('^/?(storage/)?'), '')}';
 }

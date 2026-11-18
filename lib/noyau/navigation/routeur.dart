@@ -10,21 +10,21 @@ import '../../modules/authentification/ecran_demande_acces.dart';
 import '../../modules/authentification/ecran_double_authentification.dart';
 import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
 import '../../modules/cnx_brand/ecran_cnx_brand.dart';
+import '../../modules/demarrage/ecran_demarrage.dart';
+import '../../modules/demarrage/ecran_presentation.dart';
 import '../../modules/documentation/ecran_documentation.dart';
 import '../../modules/documentation/ecran_module_documentation.dart';
-import '../../modules/demarrage/ecran_demarrage.dart';
 import '../../modules/documents/ecran_documents.dart';
 import '../../modules/linky/ecran_linky.dart';
 import '../../modules/mes_demandes/ecran_mes_demandes.dart';
-import '../../modules/demarrage/ecran_presentation.dart';
-import '../../modules/pages_legales/ecran_page_legale.dart';
 import '../../modules/notifications/ecran_notifications.dart';
+import '../../modules/pages_legales/ecran_page_legale.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
+import '../../modules/pipeline/ecran_pipeline.dart';
+import '../../modules/pipeline/regles_pipeline.dart';
 import '../../modules/profil/ecran_mes_informations.dart';
 import '../../modules/profil/ecran_parametres.dart';
 import '../../modules/profil/ecran_profil.dart';
-import '../../modules/pipeline/ecran_pipeline.dart';
-import '../../modules/pipeline/regles_pipeline.dart';
 import '../../modules/rendez_vous/ecran_detail_rendez_vous.dart';
 import '../../modules/rendez_vous/ecran_prendre_rendez_vous.dart';
 import '../../modules/rendez_vous/ecran_rendez_vous.dart';
@@ -59,10 +59,14 @@ final routeurProvider = Provider<GoRouter>((ref) {
       // Ouvert depuis la connexion avec le jeton temporaire ; sans lui, retour à la connexion.
       GoRoute(
         path: Routes.doubleAuthentification,
-        redirect: (_, etat) => etat.extra is ({String jetonTemporaire, bool resterConnecte}) ? null : Routes.connexion,
+        redirect: (_, etat) =>
+            etat.extra is ({String jetonTemporaire, bool resterConnecte}) ? null : Routes.connexion,
         builder: (_, etat) {
           final donnees = etat.extra! as ({String jetonTemporaire, bool resterConnecte});
-          return EcranDoubleAuthentification(jetonTemporaire: donnees.jetonTemporaire, resterConnecte: donnees.resterConnecte);
+          return EcranDoubleAuthentification(
+            jetonTemporaire: donnees.jetonTemporaire,
+            resterConnecte: donnees.resterConnecte,
+          );
         },
       ),
       GoRoute(path: Routes.motDePasseOublie, builder: (_, _) => const EcranMotDePasseOublie()),
@@ -76,21 +80,49 @@ final routeurProvider = Provider<GoRouter>((ref) {
       // posés côte à côte, ils défilent sous le doigt (voir coquille_principale.dart)
       // et chacun garde son état quand on passe à un autre.
       StatefulShellRoute(
-        builder: (context, etat, coquille) => CoquillePrincipale(cheminActuel: etat.matchedLocation, enfant: coquille),
-        navigatorContainerBuilder: (context, coquille, onglets) => PagesOnglets(coquille: coquille, onglets: onglets),
+        builder: (context, etat, coquille) =>
+            CoquillePrincipale(cheminActuel: etat.matchedLocation, enfant: coquille),
+        navigatorContainerBuilder: (context, coquille, onglets) =>
+            PagesOnglets(coquille: coquille, onglets: onglets),
         branches: [
           // ?etape= : étape ouverte d'office ; la clé recrée l'écran quand elle change.
-          _onglet(GoRoute(
-            path: Routes.pipeline,
-            pageBuilder: (_, etat) {
-              final etape = EtapePipeline.values.where((e) => e.name == etat.uri.queryParameters['etape']).firstOrNull;
-              return NoTransitionPage(child: EcranPipeline(key: ValueKey(etape), etapeInitiale: etape));
-            },
-          )),
-          _onglet(GoRoute(path: Routes.rendezVous, pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous()))),
-          _onglet(GoRoute(path: Routes.tableauDeBord, pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()))),
-          _onglet(GoRoute(path: Routes.documents, pageBuilder: (_, _) => const NoTransitionPage(child: EcranDocuments()))),
-          _onglet(GoRoute(path: Routes.profil, pageBuilder: (_, _) => const NoTransitionPage(child: EcranProfil()))),
+          _onglet(
+            GoRoute(
+              path: Routes.pipeline,
+              pageBuilder: (_, etat) {
+                final etape = EtapePipeline.values
+                    .where((e) => e.name == etat.uri.queryParameters['etape'])
+                    .firstOrNull;
+                return NoTransitionPage(
+                  child: EcranPipeline(key: ValueKey(etape), etapeInitiale: etape),
+                );
+              },
+            ),
+          ),
+          _onglet(
+            GoRoute(
+              path: Routes.rendezVous,
+              pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous()),
+            ),
+          ),
+          _onglet(
+            GoRoute(
+              path: Routes.tableauDeBord,
+              pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()),
+            ),
+          ),
+          _onglet(
+            GoRoute(
+              path: Routes.documents,
+              pageBuilder: (_, _) => const NoTransitionPage(child: EcranDocuments()),
+            ),
+          ),
+          _onglet(
+            GoRoute(
+              path: Routes.profil,
+              pageBuilder: (_, _) => const NoTransitionPage(child: EcranProfil()),
+            ),
+          ),
         ],
       ),
 
@@ -105,21 +137,26 @@ final routeurProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.salleVisio,
-        builder: (_, etat) => EcranSalleVisio(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranSalleVisio(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       GoRoute(
         path: Routes.detailRendezVous,
-        builder: (_, etat) => EcranDetailRendezVous(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranDetailRendezVous(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       GoRoute(
         path: Routes.ficheProjet,
-        builder: (_, etat) => EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       // ?onglet= : onglet ouvert d'office (attente, soumises, recues, cnxone).
       GoRoute(
         path: Routes.requetes,
         builder: (_, etat) => EcranRequetes(
-          ongletInitial: OngletRequetes.values.where((o) => o.name == etat.uri.queryParameters['onglet']).firstOrNull,
+          ongletInitial: OngletRequetes.values
+              .where((o) => o.name == etat.uri.queryParameters['onglet'])
+              .firstOrNull,
         ),
       ),
       // ?projet= : ouverte depuis une fiche projet, le projet est présélectionné.
@@ -128,21 +165,26 @@ final routeurProvider = Provider<GoRouter>((ref) {
         // extra : demande pré-remplie depuis Mes demandes.
         builder: (_, etat) => EcranNouvelleRequete(
           idProjetInitial: int.tryParse(etat.uri.queryParameters['projet'] ?? ''),
-          preRemplissage: etat.extra is PreRemplissageRequete ? etat.extra! as PreRemplissageRequete : null,
+          preRemplissage: etat.extra is PreRemplissageRequete
+              ? etat.extra! as PreRemplissageRequete
+              : null,
         ),
       ),
       GoRoute(
         path: Routes.messagerieRequete,
-        builder: (_, etat) => EcranConversationRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranConversationRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       GoRoute(
         path: Routes.conversation,
-        builder: (_, etat) => EcranRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       GoRoute(path: Routes.mesDemandes, builder: (_, _) => const EcranMesDemandes()),
       GoRoute(
         path: Routes.annonces,
-        builder: (_, etat) => EcranAnnonces(moisEnCoursSeulement: etat.uri.queryParameters['periode'] == 'mois'),
+        builder: (_, etat) =>
+            EcranAnnonces(moisEnCoursSeulement: etat.uri.queryParameters['periode'] == 'mois'),
       ),
       GoRoute(
         path: Routes.detailAnnonce,
@@ -163,7 +205,8 @@ final routeurProvider = Provider<GoRouter>((ref) {
       // Conversation avec Linky en plein écran, ouverte comme une discussion.
       GoRoute(
         path: Routes.linky,
-        builder: (_, etat) => EcranLinky(chemin: etat.uri.queryParameters['depuis'] ?? Routes.tableauDeBord),
+        builder: (_, etat) =>
+            EcranLinky(chemin: etat.uri.queryParameters['depuis'] ?? Routes.tableauDeBord),
       ),
     ],
   );

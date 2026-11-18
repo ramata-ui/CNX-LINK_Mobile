@@ -14,9 +14,15 @@ class DepotAuthentification {
   final Dio _dio;
 
   // POST /login { email, password }
-  Future<Resultat<ResultatConnexion>> connecter({required String email, required String motDePasse}) {
+  Future<Resultat<ResultatConnexion>> connecter({
+    required String email,
+    required String motDePasse,
+  }) {
     return appelerApi(() async {
-      final reponse = await _dio.post<Map<String, dynamic>>('/login', data: {'email': email, 'password': motDePasse});
+      final reponse = await _dio.post<Map<String, dynamic>>(
+        '/login',
+        data: {'email': email, 'password': motDePasse},
+      );
       return _lireConnexion(reponse.data!);
     });
   }
@@ -28,10 +34,13 @@ class DepotAuthentification {
     String? codeRecuperation,
   }) {
     return appelerApi(() async {
-      final reponse = await _dio.post<Map<String, dynamic>>('/login/two-factor-challenge', data: {
-        'two_factor_token': jetonTemporaire,
-        if (codeRecuperation != null) 'recovery_code': codeRecuperation else 'code': code,
-      });
+      final reponse = await _dio.post<Map<String, dynamic>>(
+        '/login/two-factor-challenge',
+        data: {
+          'two_factor_token': jetonTemporaire,
+          if (codeRecuperation != null) 'recovery_code': codeRecuperation else 'code': code,
+        },
+      );
       return _lireConnexion(reponse.data!);
     });
   }
@@ -39,7 +48,10 @@ class DepotAuthentification {
   // POST /forgot-password : le serveur envoie un lien de réinitialisation par e-mail.
   Future<Resultat<void>> demanderReinitialisation(String email) {
     return appelerApi(() async {
-      final reponse = await _dio.post<Map<String, dynamic>>('/forgot-password', data: {'email': email});
+      final reponse = await _dio.post<Map<String, dynamic>>(
+        '/forgot-password',
+        data: {'email': email},
+      );
       _verifierSucces(reponse.data, 'Impossible d\'envoyer le lien. Réessayez plus tard.');
     });
   }

@@ -16,7 +16,12 @@ import 'bloc_fiche.dart';
 // Liste du site web : les documents de chaque rubrique du projet et ceux épinglés,
 // du plus récent au plus ancien. Ouverture et dépôt selon les droits du compte.
 class OngletDocuments extends ConsumerStatefulWidget {
-  const OngletDocuments({super.key, required this.affaire, required this.peutTelecharger, required this.peutDeposer});
+  const OngletDocuments({
+    super.key,
+    required this.affaire,
+    required this.peutTelecharger,
+    required this.peutDeposer,
+  });
 
   final AffairePipeline affaire;
   final bool peutTelecharger;
@@ -31,20 +36,19 @@ class _OngletDocumentsState extends ConsumerState<OngletDocuments> {
   bool _depotEnCours = false;
 
   static IconData _icone(String extension) => switch (extension) {
-        'pdf' => Icons.picture_as_pdf_outlined,
-        'jpg' || 'jpeg' || 'png' || 'gif' || 'webp' => Icons.image_outlined,
-        'mp4' || 'mov' || 'webm' => Icons.movie_outlined,
-        'xls' || 'xlsx' || 'csv' => Icons.table_chart_outlined,
-        'ppt' || 'pptx' => Icons.slideshow_outlined,
-        _ => Icons.description_outlined,
-      };
+    'pdf' => Icons.picture_as_pdf_outlined,
+    'jpg' || 'jpeg' || 'png' || 'gif' || 'webp' => Icons.image_outlined,
+    'mp4' || 'mov' || 'webm' => Icons.movie_outlined,
+    'xls' || 'xlsx' || 'csv' => Icons.table_chart_outlined,
+    'ppt' || 'pptx' => Icons.slideshow_outlined,
+    _ => Icons.description_outlined,
+  };
 
   Future<void> _ouvrir(DocumentGeneral document) async {
     setState(() => _cleEnCours = document.cle);
-    final resultat = await ref.read(gestionFichiersProvider).ouvrir(
-          adresses: adressesDocument(widget.affaire, document),
-          nom: document.nom,
-        );
+    final resultat = await ref
+        .read(gestionFichiersProvider)
+        .ouvrir(adresses: adressesDocument(widget.affaire, document), nom: document.nom);
     if (!mounted) return;
     setState(() => _cleEnCours = null);
     if (resultat case Echec(:final erreur)) afficherMessage(context, erreur.message, erreur: true);
@@ -56,7 +60,9 @@ class _OngletDocumentsState extends ConsumerState<OngletDocuments> {
     if (choisis == null || !mounted) return;
     final nombre = choisis.fichiers.length + choisis.idsDrive.length;
     setState(() => _depotEnCours = true);
-    final resultat = await ref.read(depotPipelineProvider).deposerDocuments(widget.affaire.id, choisis.fichiers, idsDrive: choisis.idsDrive);
+    final resultat = await ref
+        .read(depotPipelineProvider)
+        .deposerDocuments(widget.affaire.id, choisis.fichiers, idsDrive: choisis.idsDrive);
     if (!mounted) return;
     setState(() => _depotEnCours = false);
     switch (resultat) {
@@ -88,7 +94,11 @@ class _OngletDocumentsState extends ConsumerState<OngletDocuments> {
               OutlinedButton.icon(
                 onPressed: _depotEnCours ? null : _deposer,
                 icon: _depotEnCours
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : const Icon(Icons.upload_file_rounded),
                 label: Text(_depotEnCours ? 'Dépôt en cours…' : 'Déposer un document'),
                 style: OutlinedButton.styleFrom(
@@ -100,7 +110,10 @@ class _OngletDocumentsState extends ConsumerState<OngletDocuments> {
                 ),
               ),
             if (documents.isEmpty)
-              const AffichageVide(titre: 'Aucun document', texte: 'Aucun document disponible pour le moment.')
+              const AffichageVide(
+                titre: 'Aucun document',
+                texte: 'Aucun document disponible pour le moment.',
+              )
             else
               BlocFiche(
                 intitule: '${documents.length} document${documents.length > 1 ? 's' : ''}',
@@ -109,7 +122,9 @@ class _OngletDocumentsState extends ConsumerState<OngletDocuments> {
                     for (final document in documents)
                       InkWell(
                         borderRadius: BorderRadius.circular(10),
-                        onTap: widget.peutTelecharger && _cleEnCours == null ? () => _ouvrir(document) : null,
+                        onTap: widget.peutTelecharger && _cleEnCours == null
+                            ? () => _ouvrir(document)
+                            : null,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 7),
                           child: Row(
@@ -117,8 +132,15 @@ class _OngletDocumentsState extends ConsumerState<OngletDocuments> {
                               Container(
                                 width: 38,
                                 height: 38,
-                                decoration: BoxDecoration(color: const Color(0xFFF1F2F4), borderRadius: BorderRadius.circular(10)),
-                                child: Icon(_icone(document.extension), size: 20, color: CouleursCnx.texteCorps),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF1F2F4),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  _icone(document.extension),
+                                  size: 20,
+                                  color: CouleursCnx.texteCorps,
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -129,23 +151,39 @@ class _OngletDocumentsState extends ConsumerState<OngletDocuments> {
                                       document.nom,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                     Text(
                                       [
-                                        document.epingle ? 'Épinglé · ${document.rubrique}' : document.rubrique,
+                                        document.epingle
+                                            ? 'Épinglé · ${document.rubrique}'
+                                            : document.rubrique,
                                         if (document.date != null) FormatCnx.date(document.date),
                                         ?document.auteur,
                                       ].join(' · '),
-                                      style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: CouleursCnx.texteSecondaire,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
                               if (widget.peutTelecharger)
                                 _cleEnCours == document.cle
-                                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                                    : const Icon(Icons.download_rounded, size: 20, color: CouleursCnx.primaire),
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Icon(
+                                        Icons.download_rounded,
+                                        size: 20,
+                                        color: CouleursCnx.primaire,
+                                      ),
                             ],
                           ),
                         ),

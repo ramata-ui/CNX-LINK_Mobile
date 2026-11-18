@@ -51,14 +51,20 @@ class _TexteLinkyState extends State<TexteLinky> {
       final adresse = m.group(2) ?? m.group(3) ?? m.group(4);
       if (adresse != null) {
         final texte = m.group(1);
-        final libelle = texte == null || texte == adresse || texte.startsWith('http') ? nomLien(adresse) : texte;
+        final libelle = texte == null || texte == adresse || texte.startsWith('http')
+            ? nomLien(adresse)
+            : texte;
         final reconnaisseur = TapGestureRecognizer()..onTap = () => widget.surLien(adresse);
         _reconnaisseurs.add(reconnaisseur);
         segments.add(
           TextSpan(
             text: libelle,
             recognizer: reconnaisseur,
-            style: const TextStyle(color: CouleursCnx.primaire, fontWeight: FontWeight.w600, decoration: TextDecoration.underline),
+            style: const TextStyle(
+              color: CouleursCnx.primaire,
+              fontWeight: FontWeight.w600,
+              decoration: TextDecoration.underline,
+            ),
           ),
         );
       } else if (m.group(5) != null || m.group(6) != null) {
@@ -79,7 +85,11 @@ class _TexteLinkyState extends State<TexteLinky> {
         segments.add(
           TextSpan(
             text: m.group(9),
-            style: TextStyle(fontFamily: 'monospace', fontSize: (base.fontSize ?? 14) - 1, backgroundColor: const Color(0x14111928)),
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: (base.fontSize ?? 14) - 1,
+              backgroundColor: const Color(0x14111928),
+            ),
           ),
         );
       }
@@ -125,10 +135,16 @@ class _TexteLinkyState extends State<TexteLinky> {
             children: [
               SizedBox(
                 width: 20,
-                child: Text(puce != null ? '•' : '${numero!.group(1)}.', style: base.copyWith(fontWeight: FontWeight.w700)),
+                child: Text(
+                  puce != null ? '•' : '${numero!.group(1)}.',
+                  style: base.copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
               Expanded(
-                child: Text.rich(TextSpan(children: _segments(puce?.group(1) ?? numero!.group(2)!, base)), style: base),
+                child: Text.rich(
+                  TextSpan(children: _segments(puce?.group(1) ?? numero!.group(2)!, base)),
+                  style: base,
+                ),
               ),
             ],
           ),
@@ -142,7 +158,10 @@ class _TexteLinkyState extends State<TexteLinky> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (index, bloc) in blocs.indexed) ...[if (index > 0) const SizedBox(height: 6), bloc],
+        for (final (index, bloc) in blocs.indexed) ...[
+          if (index > 0) const SizedBox(height: 6),
+          bloc,
+        ],
       ],
     );
   }

@@ -4,7 +4,13 @@ import '../noyau/theme/couleurs.dart';
 
 // Bouton vert plein (« Se connecter », « Envoyer »…), avec un état de chargement.
 class BoutonPrincipal extends StatelessWidget {
-  const BoutonPrincipal({super.key, required this.libelle, required this.surAppui, this.enChargement = false, this.icone});
+  const BoutonPrincipal({
+    super.key,
+    required this.libelle,
+    required this.surAppui,
+    this.enChargement = false,
+    this.icone,
+  });
 
   final String libelle;
   final VoidCallback? surAppui;
@@ -27,7 +33,11 @@ class BoutonPrincipal extends StatelessWidget {
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
         child: enChargement
-            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+              )
             : _ContenuBouton(libelle: libelle, icone: icone),
       ),
     );
@@ -73,7 +83,11 @@ class _ContenuBouton extends StatelessWidget {
     if (icone == null) return texte;
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: [Icon(icone, size: 20), const SizedBox(width: 8), Flexible(child: texte)],
+      children: [
+        Icon(icone, size: 20),
+        const SizedBox(width: 8),
+        Flexible(child: texte),
+      ],
     );
   }
 }

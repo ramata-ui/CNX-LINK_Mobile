@@ -36,10 +36,10 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
   bool get _filtreActif => _anciennete != _tous || _type != null || _periode != null;
 
   void _reinitialiser() => setState(() {
-        _anciennete = _tous;
-        _type = null;
-        _periode = null;
-      });
+    _anciennete = _tous;
+    _type = null;
+    _periode = null;
+  });
 
   Future<void> _choisirPeriode() async {
     final maintenant = DateTime.now();
@@ -67,16 +67,16 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
             child: utilisateur == null
                 ? const AffichageChargement()
                 : !droits!.voir
-                    ? const AffichageVide(
-                        icone: Icons.campaign_outlined,
-                        titre: 'Annonces non disponibles',
-                        texte: 'Votre rôle ne donne pas accès au fil des annonces.',
-                      )
-                    : AffichageAsynchrone(
-                        valeur: ref.watch(annoncesProvider),
-                        surReessai: () => ref.invalidate(annoncesProvider),
-                        contenu: (annonces) => _fil(annonces, utilisateur.id, droits),
-                      ),
+                ? const AffichageVide(
+                    icone: Icons.campaign_outlined,
+                    titre: 'Annonces non disponibles',
+                    texte: 'Votre rôle ne donne pas accès au fil des annonces.',
+                  )
+                : AffichageAsynchrone(
+                    valeur: ref.watch(annoncesProvider),
+                    surReessai: () => ref.invalidate(annoncesProvider),
+                    contenu: (annonces) => _fil(annonces, utilisateur.id, droits),
+                  ),
           ),
         ],
       ),
@@ -87,10 +87,12 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
     final anciennetes = {for (final a in annonces) ?a.anciennete}.toList();
     final periode = _periode;
     final visibles = trierParDate(annonces)
-        .where((a) =>
-            (_anciennete == _tous || a.anciennete == _anciennete) &&
-            (_type == null || a.type == _type) &&
-            (periode == null || estDansPeriode(a, periode)))
+        .where(
+          (a) =>
+              (_anciennete == _tous || a.anciennete == _anciennete) &&
+              (_type == null || a.type == _type) &&
+              (periode == null || estDansPeriode(a, periode)),
+        )
         .toList();
 
     return RefreshIndicator(
@@ -111,7 +113,8 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
                     actif: _anciennete != _tous,
                     options: {
                       _tous: 'Toutes annonces (${annonces.length})',
-                      for (final valeur in anciennetes) valeur: '$valeur (${annonces.where((a) => a.anciennete == valeur).length})',
+                      for (final valeur in anciennetes)
+                        valeur: '$valeur (${annonces.where((a) => a.anciennete == valeur).length})',
                     },
                     valeur: _anciennete,
                     surChoix: (v) => setState(() => _anciennete = v),
@@ -124,15 +127,21 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
                   actif: _type != null,
                   options: {
                     _tous: 'Tous (${annonces.length})',
-                    for (final type in TypeAnnonce.values) type.name: '${type.libelle} (${annonces.where((a) => a.type == type).length})',
+                    for (final type in TypeAnnonce.values)
+                      type.name:
+                          '${type.libelle} (${annonces.where((a) => a.type == type).length})',
                   },
                   valeur: _type?.name ?? _tous,
-                  surChoix: (v) => setState(() => _type = TypeAnnonce.values.where((t) => t.name == v).firstOrNull),
+                  surChoix: (v) => setState(
+                    () => _type = TypeAnnonce.values.where((t) => t.name == v).firstOrNull,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 _Pilule(
                   icone: Icons.calendar_month_rounded,
-                  libelle: periode == null ? 'Période' : '${FormatCnx.jourMois(periode.start)} – ${FormatCnx.jourMois(periode.end)}',
+                  libelle: periode == null
+                      ? 'Période'
+                      : '${FormatCnx.jourMois(periode.start)} – ${FormatCnx.jourMois(periode.end)}',
                   actif: periode != null,
                   surAppui: _choisirPeriode,
                 ),
@@ -146,7 +155,11 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
                       side: const BorderSide(color: Color(0xFFE5E7EB)),
                       fixedSize: const Size(40, 40),
                     ),
-                    icon: const Icon(Icons.restart_alt_rounded, size: 18, color: CouleursCnx.texteSecondaire),
+                    icon: const Icon(
+                      Icons.restart_alt_rounded,
+                      size: 18,
+                      color: CouleursCnx.texteSecondaire,
+                    ),
                   ),
                 ],
               ],
@@ -170,8 +183,12 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
                   annonce: annonce,
                   idUtilisateur: idUtilisateur,
                   droits: droits,
-                  surOuverture: droits.ouvrir ? () => context.push(Routes.versDetailAnnonce(annonce.id)) : null,
-                  surCommentaires: droits.ouvrir ? () => context.push(Routes.versDetailAnnonce(annonce.id, commentaires: true)) : null,
+                  surOuverture: droits.ouvrir
+                      ? () => context.push(Routes.versDetailAnnonce(annonce.id))
+                      : null,
+                  surCommentaires: droits.ouvrir
+                      ? () => context.push(Routes.versDetailAnnonce(annonce.id, commentaires: true))
+                      : null,
                 ),
               ),
         ],
@@ -223,7 +240,9 @@ class _Filtre extends StatelessWidget {
                     color: option.key == valeur ? CouleursCnx.primaire : CouleursCnx.texte,
                   ),
                 ),
-                trailing: option.key == valeur ? const Icon(Icons.check_rounded, color: CouleursCnx.primaire) : null,
+                trailing: option.key == valeur
+                    ? const Icon(Icons.check_rounded, color: CouleursCnx.primaire)
+                    : null,
                 onTap: () => Navigator.pop(contexte, option.key),
               ),
             const SizedBox(height: 8),
@@ -235,12 +254,22 @@ class _Filtre extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _Pilule(libelle: libelle, actif: actif, iconeFin: Icons.expand_more_rounded, surAppui: () => _ouvrir(context));
+  Widget build(BuildContext context) => _Pilule(
+    libelle: libelle,
+    actif: actif,
+    iconeFin: Icons.expand_more_rounded,
+    surAppui: () => _ouvrir(context),
+  );
 }
 
 class _Pilule extends StatelessWidget {
-  const _Pilule({required this.libelle, required this.actif, required this.surAppui, this.icone, this.iconeFin});
+  const _Pilule({
+    required this.libelle,
+    required this.actif,
+    required this.surAppui,
+    this.icone,
+    this.iconeFin,
+  });
 
   final String libelle;
   final bool actif;
@@ -253,7 +282,9 @@ class _Pilule extends StatelessWidget {
     final couleur = actif ? CouleursCnx.primaire : CouleursCnx.texte;
     return Material(
       color: actif ? CouleursCnx.primaireClair : CouleursCnx.surface,
-      shape: StadiumBorder(side: BorderSide(color: actif ? CouleursCnx.primaireVif : const Color(0xFFE5E7EB))),
+      shape: StadiumBorder(
+        side: BorderSide(color: actif ? CouleursCnx.primaireVif : const Color(0xFFE5E7EB)),
+      ),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: () {
@@ -267,9 +298,18 @@ class _Pilule extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icone != null) ...[Icon(icone, size: 16, color: couleur), const SizedBox(width: 6)],
-              Text(libelle, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: couleur)),
-              if (iconeFin != null) ...[const SizedBox(width: 4), Icon(iconeFin, size: 18, color: couleur)],
+              if (icone != null) ...[
+                Icon(icone, size: 16, color: couleur),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                libelle,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: couleur),
+              ),
+              if (iconeFin != null) ...[
+                const SizedBox(width: 4),
+                Icon(iconeFin, size: 18, color: couleur),
+              ],
             ],
           ),
         ),

@@ -59,9 +59,17 @@ class EcranProfil extends ConsumerWidget {
                       ],
                       const SizedBox(height: 22),
                       _Menu(
-                        entrees: [
-                          (libelle: 'Mes informations', icone: Icons.person_rounded, chemin: Routes.mesInformations),
-                          (libelle: 'Notifications & sécurité', icone: Icons.notifications_rounded, chemin: Routes.securite),
+                        entrees: const [
+                          (
+                            libelle: 'Mes informations',
+                            icone: Icons.person_rounded,
+                            chemin: Routes.mesInformations,
+                          ),
+                          (
+                            libelle: 'Notifications & sécurité',
+                            icone: Icons.notifications_rounded,
+                            chemin: Routes.securite,
+                          ),
                         ],
                         surDeconnexion: () => ref.read(sessionProvider.notifier).deconnecter(),
                       ),
@@ -87,11 +95,18 @@ class _Identite extends StatelessWidget {
   Widget build(BuildContext context) {
     final u = utilisateur;
     final fonction = ValeursProfil.de(u).fonction;
-    final sousTitre = [if (fonction.isNotEmpty) fonction, if (u.organisation.isNotEmpty) u.organisation].join(' · ');
+    final sousTitre = [
+      if (fonction.isNotEmpty) fonction,
+      if (u.organisation.isNotEmpty) u.organisation,
+    ].join(' · ');
     final initiales = Center(
       child: Text(
         FormatCnx.initiales(u.nomComplet),
-        style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600, color: CouleursCnx.texteAvatar),
+        style: const TextStyle(
+          fontSize: 30,
+          fontWeight: FontWeight.w600,
+          color: CouleursCnx.texteAvatar,
+        ),
       ),
     );
 
@@ -106,10 +121,17 @@ class _Identite extends StatelessWidget {
                 width: 96,
                 height: 96,
                 clipBehavior: Clip.antiAlias,
-                decoration: const BoxDecoration(color: CouleursCnx.fondAvatar, shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: CouleursCnx.fondAvatar,
+                  shape: BoxShape.circle,
+                ),
                 child: u.photoUrl == null
                     ? initiales
-                    : Image.network(u.photoUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => initiales),
+                    : Image.network(
+                        u.photoUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => initiales,
+                      ),
               ),
               Positioned(
                 right: 0,
@@ -132,12 +154,24 @@ class _Identite extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Text(u.nomComplet, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+        Text(
+          u.nomComplet,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 2),
-        Text(u.email, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: CouleursCnx.texteSecondaire)),
+        Text(
+          u.email,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14, color: CouleursCnx.texteSecondaire),
+        ),
         if (sousTitre.isNotEmpty) ...[
           const SizedBox(height: 2),
-          Text(sousTitre, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Color(0xFF8D97A5))),
+          Text(
+            sousTitre,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: Color(0xFF8D97A5)),
+          ),
         ],
       ],
     );
@@ -154,23 +188,49 @@ class _Chiffres extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final u = utilisateur;
     // Compté ici, l'API n'a pas de total : requêtes créées par le compte, affaires à l'étape Projet.
-    final requetes = u.peut('client.support') ? ref.watch(requetesProvider).value?.where((r) => estDeMoi(r, u)).length : null;
+    final requetes = u.peut('client.support')
+        ? ref.watch(requetesProvider).value?.where((r) => estDeMoi(r, u)).length
+        : null;
     // Seulement l'étape Projet : opportunités et offres ne sont pas des projets.
-    final projets = u.peut('client.pipeline') ? ref.watch(affairesProvider).value?.where((a) => etapeDe(a) == EtapePipeline.projet).length : null;
-    final depuis = u.creeLe == null ? '—' : '${u.creeLe!.month.toString().padLeft(2, '0')}/${u.creeLe!.year}';
+    final projets = u.peut('client.pipeline')
+        ? ref.watch(affairesProvider).value?.where((a) => etapeDe(a) == EtapePipeline.projet).length
+        : null;
+    final depuis = u.creeLe == null
+        ? '—'
+        : '${u.creeLe!.month.toString().padLeft(2, '0')}/${u.creeLe!.year}';
 
     return Row(
       children: [
-        _Chiffre(icone: Icons.support_agent_rounded, couleur: const Color(0xFFB4531F), valeur: requetes == null ? '—' : '$requetes', libelle: 'Requêtes'),
-        _Chiffre(icone: Icons.work_rounded, couleur: CouleursCnx.primaireVif, valeur: projets == null ? '—' : '$projets', libelle: 'Projets'),
-        _Chiffre(icone: Icons.event_available_rounded, couleur: const Color(0xFF3B4BB8), valeur: depuis, libelle: 'Membre depuis'),
+        _Chiffre(
+          icone: Icons.support_agent_rounded,
+          couleur: const Color(0xFFB4531F),
+          valeur: requetes == null ? '—' : '$requetes',
+          libelle: 'Requêtes',
+        ),
+        _Chiffre(
+          icone: Icons.work_rounded,
+          couleur: CouleursCnx.primaireVif,
+          valeur: projets == null ? '—' : '$projets',
+          libelle: 'Projets',
+        ),
+        _Chiffre(
+          icone: Icons.event_available_rounded,
+          couleur: const Color(0xFF3B4BB8),
+          valeur: depuis,
+          libelle: 'Membre depuis',
+        ),
       ],
     );
   }
 }
 
 class _Chiffre extends StatelessWidget {
-  const _Chiffre({required this.icone, required this.couleur, required this.valeur, required this.libelle});
+  const _Chiffre({
+    required this.icone,
+    required this.couleur,
+    required this.valeur,
+    required this.libelle,
+  });
 
   final IconData icone;
   final Color couleur;
@@ -179,25 +239,33 @@ class _Chiffre extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Column(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: couleur.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-              child: Icon(icone, size: 19, color: couleur),
-            ),
-            const SizedBox(height: 8),
-            Text(valeur, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 1),
-            // Sur une seule ligne : réduit si la place manque plutôt que de passer à la ligne.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(libelle, maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire)),
-            ),
-          ],
+    child: Column(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: couleur.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icone, size: 19, color: couleur),
         ),
-      );
+        const SizedBox(height: 8),
+        Text(valeur, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 1),
+        // Sur une seule ligne : réduit si la place manque plutôt que de passer à la ligne.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            libelle,
+            maxLines: 1,
+            softWrap: false,
+            style: const TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 // Jauge de complétion, avec les champs qui manquent.
@@ -210,8 +278,8 @@ class _Completion extends StatelessWidget {
   static Color _couleur(int pourcentage) => pourcentage >= 80
       ? CouleursCnx.primaireVif
       : pourcentage >= 50
-          ? const Color(0xFFB4531F)
-          : const Color(0xFFB53434);
+      ? const Color(0xFFB4531F)
+      : const Color(0xFFB53434);
 
   @override
   Widget build(BuildContext context) {
@@ -223,9 +291,23 @@ class _Completion extends StatelessWidget {
         Row(
           children: [
             const Expanded(
-              child: Text('Profil complété', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: CouleursCnx.texteSecondaire)),
+              child: Text(
+                'Profil complété',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: CouleursCnx.texteSecondaire,
+                ),
+              ),
             ),
-            Text('$completion %', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _couleur(completion))),
+            Text(
+              '$completion %',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: _couleur(completion),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 6),
@@ -259,31 +341,52 @@ class _Menu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget ligne({required String libelle, required IconData icone, required VoidCallback surAppui, Color couleur = CouleursCnx.texte, bool fleche = true}) =>
-        InkWell(
-          onTap: surAppui,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 58),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Icon(icone, size: 21, color: couleur == CouleursCnx.texte ? const Color(0xFF1F2A3C) : couleur),
-                const SizedBox(width: 14),
-                Expanded(child: Text(libelle, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: couleur))),
-                if (fleche) const Icon(Icons.chevron_right_rounded, color: Color(0xFF1F2A3C)),
-              ],
+    Widget ligne({
+      required String libelle,
+      required IconData icone,
+      required VoidCallback surAppui,
+      Color couleur = CouleursCnx.texte,
+      bool fleche = true,
+    }) => InkWell(
+      onTap: surAppui,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 58),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            Icon(
+              icone,
+              size: 21,
+              color: couleur == CouleursCnx.texte ? const Color(0xFF1F2A3C) : couleur,
             ),
-          ),
-        );
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                libelle,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: couleur),
+              ),
+            ),
+            if (fleche) const Icon(Icons.chevron_right_rounded, color: Color(0xFF1F2A3C)),
+          ],
+        ),
+      ),
+    );
 
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: const Color(0xFFF5F6F8), borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F6F8),
+        borderRadius: BorderRadius.circular(18),
+      ),
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         children: [
           for (final entree in entrees)
-            ligne(libelle: entree.libelle, icone: entree.icone, surAppui: () => context.push(entree.chemin)),
+            ligne(
+              libelle: entree.libelle,
+              icone: entree.icone,
+              surAppui: () => context.push(entree.chemin),
+            ),
           ligne(
             libelle: 'Se déconnecter',
             icone: Icons.logout_rounded,

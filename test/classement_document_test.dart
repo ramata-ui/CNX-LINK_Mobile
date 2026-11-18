@@ -1,6 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:cnx_mobile/noyau/fichiers/classement_document.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   ElementClassement element(Map<String, dynamic> json) => ElementClassement.depuisJson(json);
@@ -11,13 +10,20 @@ void main() {
       element({'id': 2, 'code': 'demandes_de_support', 'label': 'Demandes de support'}),
     ];
     expect(categorieSuggeree('support', categories)?.id, 2);
-    expect(categorieSuggeree('support', [element({'id': 3, 'code': 'x', 'label': 'Requêtes'})])?.id, 3);
+    expect(
+      categorieSuggeree('support', [
+        element({'id': 3, 'code': 'x', 'label': 'Requêtes'}),
+      ])?.id,
+      3,
+    );
     expect(categorieSuggeree('support', [categories.first]), isNull);
   });
 
   test('types et sous-catégories de la catégorie, dans leur ordre', () {
     final taxonomie = TaxonomieDocuments(
-      categories: [element({'id': 2, 'code': 'support', 'label': 'Support'})],
+      categories: [
+        element({'id': 2, 'code': 'support', 'label': 'Support'}),
+      ],
       sousCategories: [
         element({'id': 8, 'category_id': 2, 'label': 'B', 'display_order': 2}),
         element({'id': 7, 'category_id': 2, 'label': 'A', 'display_order': 1}),

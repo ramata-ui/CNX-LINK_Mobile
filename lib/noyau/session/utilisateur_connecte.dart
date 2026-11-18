@@ -29,6 +29,7 @@ class UtilisateurConnecteNotifier extends AsyncNotifier<Utilisateur?> {
   }
 }
 
-final utilisateurConnecteProvider = AsyncNotifierProvider<UtilisateurConnecteNotifier, Utilisateur?>(
-  UtilisateurConnecteNotifier.new,
-);
+final utilisateurConnecteProvider =
+    AsyncNotifierProvider<UtilisateurConnecteNotifier, Utilisateur?>(
+      UtilisateurConnecteNotifier.new,
+    );

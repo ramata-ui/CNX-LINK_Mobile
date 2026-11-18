@@ -19,15 +19,24 @@ class EcranDemarrage extends ConsumerStatefulWidget {
   ConsumerState<EcranDemarrage> createState() => _EcranDemarrageState();
 }
 
-class _EcranDemarrageState extends ConsumerState<EcranDemarrage> with SingleTickerProviderStateMixin {
+class _EcranDemarrageState extends ConsumerState<EcranDemarrage>
+    with SingleTickerProviderStateMixin {
   // Un tour complet (360°) en 0,6 seconde, qui accélère puis ralentit.
-  late final AnimationController _rotation = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..repeat();
-  late final Animation<double> _tour = CurvedAnimation(parent: _rotation, curve: Curves.easeInOutSine);
+  late final AnimationController _rotation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  )..repeat();
+  late final Animation<double> _tour = CurvedAnimation(
+    parent: _rotation,
+    curve: Curves.easeInOutSine,
+  );
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _continuerSiDeconnecte(ref.read(sessionProvider)));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _continuerSiDeconnecte(ref.read(sessionProvider)),
+    );
   }
 
   @override
@@ -57,7 +66,10 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> with SingleTick
               Expanded(
                 child: Center(
                   child: SphereIntelligence(
-                    taille: (ecran.width * 0.86).clamp(0, ecran.height * 0.5).clamp(0, 420).toDouble(),
+                    taille: (ecran.width * 0.86)
+                        .clamp(0, ecran.height * 0.5)
+                        .clamp(0, 420)
+                        .toDouble(),
                     coeur: RotationTransition(
                       turns: _tour,
                       child: Image.asset('assets/images/logo_icone.png', semanticLabel: 'CNX Link'),
@@ -67,7 +79,11 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> with SingleTick
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 28),
-                child: Image.asset('assets/images/logo_cnx_4_0_clair.png', height: 40, semanticLabel: 'CNX 4.0'),
+                child: Image.asset(
+                  'assets/images/logo_cnx_4_0_clair.png',
+                  height: 40,
+                  semanticLabel: 'CNX 4.0',
+                ),
               ),
             ],
           ),

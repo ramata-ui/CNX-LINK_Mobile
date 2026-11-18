@@ -32,9 +32,15 @@ class OngletTaches extends ConsumerWidget {
         final groupes = <({String titre, List<Tache> taches})>[
           for (final sprint in sprints)
             if (principales.any((t) => t.idSprint == sprint.id))
-              (titre: sprint.nom, taches: principales.where((t) => t.idSprint == sprint.id).toList()),
+              (
+                titre: sprint.nom,
+                taches: principales.where((t) => t.idSprint == sprint.id).toList(),
+              ),
           if (principales.any((t) => !sprints.any((s) => s.id == t.idSprint)))
-            (titre: 'Autres tâches', taches: principales.where((t) => !sprints.any((s) => s.id == t.idSprint)).toList()),
+            (
+              titre: 'Autres tâches',
+              taches: principales.where((t) => !sprints.any((s) => s.id == t.idSprint)).toList(),
+            ),
         ];
 
         return ListeOnglet(
@@ -43,7 +49,12 @@ class OngletTaches extends ConsumerWidget {
             return ref.refresh(tachesProvider(idProjet).future);
           },
           enfants: groupes.isEmpty
-              ? [const AffichageVide(titre: 'Aucune tâche', texte: "Aucune tâche n'est visible pour ce projet.")]
+              ? [
+                  const AffichageVide(
+                    titre: 'Aucune tâche',
+                    texte: "Aucune tâche n'est visible pour ce projet.",
+                  ),
+                ]
               : [
                   for (final groupe in groupes)
                     BlocFiche(
@@ -51,11 +62,17 @@ class OngletTaches extends ConsumerWidget {
                       enfant: Column(
                         children: [
                           for (final tache in groupe.taches) ...[
-                            _LigneTache(tache: tache, responsable: nomsMembres[tache.idResponsable]),
+                            _LigneTache(
+                              tache: tache,
+                              responsable: nomsMembres[tache.idResponsable],
+                            ),
                             for (final sous in taches.where((t) => t.idParent == tache.id))
                               Padding(
                                 padding: const EdgeInsets.only(left: 24),
-                                child: _LigneTache(tache: sous, responsable: nomsMembres[sous.idResponsable]),
+                                child: _LigneTache(
+                                  tache: sous,
+                                  responsable: nomsMembres[sous.idResponsable],
+                                ),
                               ),
                           ],
                         ],
@@ -77,7 +94,8 @@ class _LigneTache extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final terminee = tache.terminee || tache.statut == 'termine';
-    final enRetard = !terminee && tache.echeance != null && tache.echeance!.isBefore(DateTime.now());
+    final enRetard =
+        !terminee && tache.echeance != null && tache.echeance!.isBefore(DateTime.now());
     final infos = [
       ?responsable,
       if (tache.echeance != null) 'échéance ${FormatCnx.date(tache.echeance)}',
@@ -110,7 +128,10 @@ class _LigneTache extends StatelessWidget {
                 if (infos.isNotEmpty)
                   Text(
                     infos.join(' · '),
-                    style: TextStyle(fontSize: 12, color: enRetard ? CouleursCnx.erreur : CouleursCnx.texteSecondaire),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: enRetard ? CouleursCnx.erreur : CouleursCnx.texteSecondaire,
+                    ),
                   ),
               ],
             ),

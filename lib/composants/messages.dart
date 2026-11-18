@@ -32,7 +32,12 @@ void afficherMessage(BuildContext context, String texte, {bool erreur = false}) 
 }
 
 class _Toast extends StatefulWidget {
-  const _Toast({required this.texte, required this.erreur, required this.duree, required this.surFin});
+  const _Toast({
+    required this.texte,
+    required this.erreur,
+    required this.duree,
+    required this.surFin,
+  });
 
   final String texte;
   final bool erreur;
@@ -44,7 +49,10 @@ class _Toast extends StatefulWidget {
 }
 
 class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
-  late final _animation = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))..forward();
+  late final _animation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  )..forward();
   Timer? _minuterie;
 
   @override
@@ -97,17 +105,25 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                         color: widget.erreur ? const Color(0xFFFFFAF7) : Colors.white,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: const Color(0xFFE8EAED)),
-                        boxShadow: const [BoxShadow(color: Color(0x14111928), blurRadius: 24, offset: Offset(0, 8))],
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x14111928), blurRadius: 24, offset: Offset(0, 8)),
+                        ],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          ImageLinky(widget.erreur ? ExpressionLinky.oups : ExpressionLinky.content),
+                          ImageLinky(
+                            widget.erreur ? ExpressionLinky.oups : ExpressionLinky.content,
+                          ),
                           const SizedBox(width: 10),
                           Flexible(
                             child: Text(
                               widget.texte,
-                              style: const TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFF111928)),
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                height: 1.45,
+                                color: Color(0xFF111928),
+                              ),
                             ),
                           ),
                         ],
@@ -144,7 +160,9 @@ class BandeauErreur extends StatelessWidget {
         children: [
           const Icon(Icons.error_outline_rounded, size: 18, color: CouleursCnx.erreur),
           const SizedBox(width: 8),
-          Expanded(child: Text(message, style: const TextStyle(fontSize: 13, color: CouleursCnx.erreur))),
+          Expanded(
+            child: Text(message, style: const TextStyle(fontSize: 13, color: CouleursCnx.erreur)),
+          ),
         ],
       ),
     );

@@ -23,7 +23,10 @@ class MenuLateral extends ConsumerWidget {
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
     final voitSupport = utilisateur?.peut('client.support') ?? false;
     final nonLus = voitSupport
-        ? (ref.watch(requetesProvider).value ?? const []).fold<int>(0, (total, requete) => total + requete.nonLus)
+        ? (ref.watch(requetesProvider).value ?? const []).fold<int>(
+            0,
+            (total, requete) => total + requete.nonLus,
+          )
         : 0;
     // Point vert tant qu'un document mis en avant n'a pas été ouvert, comme sur le site.
     final voitBrand = utilisateur?.peut('client.brand') ?? false;
@@ -45,7 +48,11 @@ class MenuLateral extends ConsumerWidget {
               const Divider(height: 1, color: _CouleursMenu.trait),
               const SizedBox(height: 12),
               if (utilisateur?.peut('client.home') ?? false)
-                const _EntreeMenu(icone: Icons.assignment_outlined, libelle: 'Mes demandes', chemin: Routes.mesDemandes),
+                const _EntreeMenu(
+                  icone: Icons.assignment_outlined,
+                  libelle: 'Mes demandes',
+                  chemin: Routes.mesDemandes,
+                ),
               if (voitSupport)
                 _EntreeMenu(
                   icone: Icons.support_agent_rounded,
@@ -53,7 +60,11 @@ class MenuLateral extends ConsumerWidget {
                   chemin: Routes.requetes,
                   pastille: nonLus > 0 ? (nonLus > 99 ? '99+' : '$nonLus') : null,
                 ),
-              const _EntreeMenu(icone: Icons.campaign_outlined, libelle: 'Annonces', chemin: Routes.annonces),
+              const _EntreeMenu(
+                icone: Icons.campaign_outlined,
+                libelle: 'Annonces',
+                chemin: Routes.annonces,
+              ),
               if (voitBrand)
                 _EntreeMenu(
                   icone: Icons.palette_outlined,
@@ -61,8 +72,16 @@ class MenuLateral extends ConsumerWidget {
                   chemin: Routes.cnxBrand,
                   point: ref.watch(nouveauteBrandProvider),
                 ),
-              const _EntreeMenu(icone: Icons.settings_outlined, libelle: 'Paramètres', chemin: Routes.securite),
-              const _EntreeMenu(icone: Icons.menu_book_outlined, libelle: 'Documentation', chemin: Routes.documentation),
+              const _EntreeMenu(
+                icone: Icons.settings_outlined,
+                libelle: 'Paramètres',
+                chemin: Routes.securite,
+              ),
+              const _EntreeMenu(
+                icone: Icons.menu_book_outlined,
+                libelle: 'Documentation',
+                chemin: Routes.documentation,
+              ),
               const Spacer(),
               const Text(
                 'Support au +241 76 40 28 86',
@@ -121,7 +140,11 @@ class _EnteteUtilisateur extends StatelessWidget {
           foregroundImage: photo != null && photo.isNotEmpty ? NetworkImage(photo) : null,
           child: Text(
             FormatCnx.initiales(utilisateur.nomComplet),
-            style: const TextStyle(color: CouleursCnx.texteAvatar, fontSize: 18, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              color: CouleursCnx.texteAvatar,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -133,7 +156,12 @@ class _EnteteUtilisateur extends StatelessWidget {
               children: [
                 const Text(
                   'Bonjour,',
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w500, height: 1.1),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w500,
+                    height: 1.1,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -158,7 +186,13 @@ class _EnteteUtilisateur extends StatelessWidget {
 }
 
 class _EntreeMenu extends StatelessWidget {
-  const _EntreeMenu({required this.icone, required this.libelle, required this.chemin, this.pastille, this.point = false});
+  const _EntreeMenu({
+    required this.icone,
+    required this.libelle,
+    required this.chemin,
+    this.pastille,
+    this.point = false,
+  });
 
   final IconData icone;
   final String libelle;
@@ -185,16 +219,27 @@ class _EntreeMenu extends StatelessWidget {
             Expanded(
               child: Text(
                 libelle,
-                style: const TextStyle(color: CouleursCnx.texteMenu, fontSize: 15, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  color: CouleursCnx.texteMenu,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             if (pastille != null)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(color: _CouleursMenu.pastille, borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(
+                  color: _CouleursMenu.pastille,
+                  borderRadius: BorderRadius.circular(20),
+                ),
                 child: Text(
                   pastille!,
-                  style: const TextStyle(color: _CouleursMenu.textePastille, fontSize: 12, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    color: _CouleursMenu.textePastille,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             if (point && pastille == null)
@@ -202,7 +247,10 @@ class _EntreeMenu extends StatelessWidget {
                 width: 10,
                 height: 10,
                 margin: const EdgeInsets.only(right: 6),
-                decoration: const BoxDecoration(color: _CouleursMenu.pastille, shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: _CouleursMenu.pastille,
+                  shape: BoxShape.circle,
+                ),
               ),
           ],
         ),

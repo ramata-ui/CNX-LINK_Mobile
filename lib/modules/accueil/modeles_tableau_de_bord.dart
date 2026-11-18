@@ -5,8 +5,9 @@ DateTime? _date(Object? valeur) => valeur is String ? DateTime.tryParse(valeur)?
 
 int? _entier(Object? valeur) => valeur is int ? valeur : int.tryParse('${valeur ?? ''}');
 
-List<int> _ids(Object? liste) =>
-    liste is List ? liste.whereType<Map>().map((e) => _entier(e['id'])).whereType<int>().toList() : const [];
+List<int> _ids(Object? liste) => liste is List
+    ? liste.whereType<Map>().map((e) => _entier(e['id'])).whereType<int>().toList()
+    : const [];
 
 // Projet, offre ou opportunité (GET /projects).
 class Projet {
@@ -35,16 +36,16 @@ class Projet {
   final int? idClientPrincipal;
 
   factory Projet.depuisJson(Map<String, dynamic> json) => Projet(
-        id: _entier(json['id']) ?? 0,
-        nom: json['name'] as String? ?? '',
-        statut: (json['status'] as String? ?? '').toLowerCase(),
-        type: json['type'] as String?,
-        creeLe: _date(json['created_at']),
-        creePar: _entier(json['created_by']),
-        statutPublication: json['publication_status'] as String?,
-        idsMembres: _ids(json['users']),
-        idClientPrincipal: _entier(json['client_principal_id']),
-      );
+    id: _entier(json['id']) ?? 0,
+    nom: json['name'] as String? ?? '',
+    statut: (json['status'] as String? ?? '').toLowerCase(),
+    type: json['type'] as String?,
+    creeLe: _date(json['created_at']),
+    creePar: _entier(json['created_by']),
+    statutPublication: json['publication_status'] as String?,
+    idsMembres: _ids(json['users']),
+    idClientPrincipal: _entier(json['client_principal_id']),
+  );
 }
 
 // Demande de support (GET /requests).
@@ -97,7 +98,13 @@ class Requete {
 
 // Annonce (GET /events).
 class Evenement {
-  const Evenement({required this.id, required this.titre, this.statut, this.creeLe, this.nomCreateur});
+  const Evenement({
+    required this.id,
+    required this.titre,
+    this.statut,
+    this.creeLe,
+    this.nomCreateur,
+  });
 
   final int id;
   final String titre;
@@ -159,11 +166,11 @@ class DocumentResume {
   }
 
   factory DocumentResume.depuisDocument(Map<String, dynamic> json) => DocumentResume(
-        titre: json['name'] as String? ?? json['title'] as String? ?? '',
-        url: json['url'] as String?,
-        extension: json['extension'] as String?,
-        creeLe: _date(json['created_at']),
-      );
+    titre: json['name'] as String? ?? json['title'] as String? ?? '',
+    url: json['url'] as String?,
+    extension: json['extension'] as String?,
+    creeLe: _date(json['created_at']),
+  );
 
   factory DocumentResume.depuisMedia(Map<String, dynamic> json) {
     final auteur = json['user'];
@@ -192,11 +199,11 @@ class Sprint {
   final int? idPhase;
 
   factory Sprint.depuisJson(Map<String, dynamic> json) => Sprint(
-        id: _entier(json['id']) ?? 0,
-        nom: json['name'] as String? ?? '',
-        statut: json['status'] as String?,
-        idPhase: _entier(json['phase_id']),
-      );
+    id: _entier(json['id']) ?? 0,
+    nom: json['name'] as String? ?? '',
+    statut: json['status'] as String?,
+    idPhase: _entier(json['phase_id']),
+  );
 }
 
 // Sprints qu'un client peut voir : ceux des phases que le serveur lui renvoie.

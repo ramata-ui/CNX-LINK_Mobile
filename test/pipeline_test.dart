@@ -1,11 +1,11 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:cnx_mobile/modules/pipeline/depot_pipeline.dart';
 import 'package:cnx_mobile/modules/pipeline/modeles_pipeline.dart';
 import 'package:cnx_mobile/modules/pipeline/regles_pipeline.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  AffairePipeline affaire(Map<String, dynamic> champs) => AffairePipeline.depuisJson({'id': 1, 'name': 'Portail', ...champs});
+  AffairePipeline affaire(Map<String, dynamic> champs) =>
+      AffairePipeline.depuisJson({'id': 1, 'name': 'Portail', ...champs});
 
   test('étape d\'une affaire selon son statut', () {
     expect(etapeDe(affaire({'status': 'opportunite'})), EtapePipeline.opportunite);
@@ -24,8 +24,16 @@ void main() {
   test('membres mis en avant : filtrés seulement si le serveur le précise', () {
     final avecDrapeau = affaire({
       'users': [
-        {'id': 1, 'full_name': 'Awa Diallo', 'pivot': {'is_featured': 1}},
-        {'id': 2, 'full_name': 'Marc Obame', 'pivot': {'is_featured': 0}},
+        {
+          'id': 1,
+          'full_name': 'Awa Diallo',
+          'pivot': {'is_featured': 1},
+        },
+        {
+          'id': 2,
+          'full_name': 'Marc Obame',
+          'pivot': {'is_featured': 0},
+        },
       ],
     });
     expect(membresMisEnAvant(avecDrapeau.membres).map((m) => m.nom), ['Awa Diallo']);
@@ -39,17 +47,19 @@ void main() {
   });
 
   test('dates du cycle : date affichée prioritaire, sinon historique', () {
-    final dates = datesDuCycle(affaire({
-      'status': 'realisation',
-      'created_at': '2026-01-05T10:00:00Z',
-      'status_history': [
-        {'status': 'initialisation', 'changed_at': '2026-03-01T10:00:00Z'},
-        {'status': 'realisation', 'changed_at': '2026-05-01T10:00:00Z'},
-      ],
-      'pipeline_stage_dates': [
-        {'stage': 'realisation', 'display_date': '2026-04-15'},
-      ],
-    }));
+    final dates = datesDuCycle(
+      affaire({
+        'status': 'realisation',
+        'created_at': '2026-01-05T10:00:00Z',
+        'status_history': [
+          {'status': 'initialisation', 'changed_at': '2026-03-01T10:00:00Z'},
+          {'status': 'realisation', 'changed_at': '2026-05-01T10:00:00Z'},
+        ],
+        'pipeline_stage_dates': [
+          {'stage': 'realisation', 'display_date': '2026-04-15'},
+        ],
+      }),
+    );
     expect(dates['opportunite']!.month, 1);
     expect(dates['initialisation']!.month, 3);
     expect(dates['realisation']!.month, 4);
@@ -81,7 +91,8 @@ void main() {
   test('documents généraux : rubrique en texte JSON, chemins et épinglés', () {
     final projet = affaire({
       'chart': 'projets/charte.pdf',
-      'documents': '[{"path":"projets/devis%20final.pdf","name":"Devis final.pdf","uploaded_at":"2026-10-02T10:00:00Z"}]',
+      'documents':
+          '[{"path":"projets/devis%20final.pdf","name":"Devis final.pdf","uploaded_at":"2026-10-02T10:00:00Z"}]',
       'chart_files': ['projets/charte.pdf'],
       'featured_documents': [
         {'id': 12, 'name': 'Compte-rendu.docx', 'url': 'docs/cr.docx', 'source_name': 'Phase 1'},
@@ -89,7 +100,10 @@ void main() {
     });
     final documents = projet.documentsDeRubrique('documents', 'Documents');
     expect(documents.single.nom, 'Devis final.pdf');
-    expect(adressesDocument(projet, documents.single).first, '/projects/1/download-document/devis%2520final.pdf');
+    expect(
+      adressesDocument(projet, documents.single).first,
+      '/projects/1/download-document/devis%2520final.pdf',
+    );
 
     final charte = projet.documentsDeRubrique('chart_files', 'Charte').single;
     expect(charte.nom, 'charte.pdf');

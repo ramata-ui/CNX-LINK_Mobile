@@ -47,7 +47,16 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
 
   @override
   void dispose() {
-    for (final controleur in [_prenom, _nom, _telephone, _email, _domaine, _organisation, _poste, _pays]) {
+    for (final controleur in [
+      _prenom,
+      _nom,
+      _telephone,
+      _email,
+      _domaine,
+      _organisation,
+      _poste,
+      _pays,
+    ]) {
       controleur.dispose();
     }
     super.dispose();
@@ -96,13 +105,16 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
     final types = ref.watch(_typesOrganisationProvider).value ?? const <TypeOrganisation>[];
 
     return EcranAcces(
-      sousCarte: const TexteSousCarte("Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK."),
+      sousCarte: const TexteSousCarte(
+        "Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK.",
+      ),
       surRetour: () => context.canPop() ? context.pop() : context.go(Routes.connexion),
       carte: CarteAcces(
         enfants: [
           const EnteteCarteAcces(
             titre: "Demande d'accès",
-            texte: "Remplissez ce formulaire : l'équipe CNX étudie votre demande et vous envoie vos accès par e-mail.",
+            texte:
+                "Remplissez ce formulaire : l'équipe CNX étudie votre demande et vous envoie vos accès par e-mail.",
           ),
           const SizedBox(height: 8),
           Form(
@@ -168,7 +180,14 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
                     validation: (v) => exigerTexte(v, "Le domaine d'activité"),
                   ),
                 ),
-                if (types.isNotEmpty) ..._champ(_SelecteurType(types: types, valeur: _type, surChoix: (t) => setState(() => _type = t))),
+                if (types.isNotEmpty)
+                  ..._champ(
+                    _SelecteurType(
+                      types: types,
+                      valeur: _type,
+                      surChoix: (t) => setState(() => _type = t),
+                    ),
+                  ),
                 if (!_estIndividu)
                   ..._champ(
                     ChampAcces(
@@ -189,7 +208,12 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
                   ),
                 ),
                 ..._champ(
-                  ChampAcces(libelle: 'Pays', controleur: _pays, actionClavier: TextInputAction.done, erreur: _erreursChamps['country']),
+                  ChampAcces(
+                    libelle: 'Pays',
+                    controleur: _pays,
+                    actionClavier: TextInputAction.done,
+                    erreur: _erreursChamps['country'],
+                  ),
                 ),
               ],
             ),

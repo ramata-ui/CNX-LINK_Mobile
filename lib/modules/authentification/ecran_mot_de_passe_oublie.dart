@@ -40,7 +40,9 @@ class _EcranMotDePasseOublieState extends ConsumerState<EcranMotDePasseOublie> {
       _erreur = null;
     });
 
-    final resultat = await ref.read(depotAuthentificationProvider).demanderReinitialisation(_email.text.trim());
+    final resultat = await ref
+        .read(depotAuthentificationProvider)
+        .demanderReinitialisation(_email.text.trim());
     if (!mounted) return;
     setState(() {
       _enCours = false;
@@ -64,57 +66,61 @@ class _EcranMotDePasseOublieState extends ConsumerState<EcranMotDePasseOublie> {
   }
 
   List<Widget> _formulaireSaisie() => [
-        const EnteteCarteAcces(
-          titre: 'Mot de passe oublié',
-          texte: 'Saisissez votre adresse e-mail. Nous vous enverrons un lien de réinitialisation.',
-        ),
-        const SizedBox(height: 24),
-        Form(
-          key: _formulaire,
-          child: ChampAcces(
-            libelle: 'Adresse e-mail professionnelle',
-            indication: 'prenom.nom@entreprise.com',
-            controleur: _email,
-            typeClavier: TextInputType.emailAddress,
-            actionClavier: TextInputAction.send,
-            autofill: const [AutofillHints.email],
-            validation: validerEmail,
-            surValidation: (_) => _envoyer(),
-          ),
-        ),
-        const SizedBox(height: 18),
-        if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 12)],
-        BoutonMarque(libelle: 'Envoyer le lien', enChargement: _enCours, surAppui: _envoyer),
-        const SizedBox(height: 20),
-        const SeparateurOu(),
-        const SizedBox(height: 20),
-        BoutonMarque(genre: GenreBoutonMarque.contourGris, libelle: 'Retour à la connexion', surAppui: _retourConnexion),
-        const SizedBox(height: 18),
-        const MentionLegale(),
-      ];
+    const EnteteCarteAcces(
+      titre: 'Mot de passe oublié',
+      texte: 'Saisissez votre adresse e-mail. Nous vous enverrons un lien de réinitialisation.',
+    ),
+    const SizedBox(height: 24),
+    Form(
+      key: _formulaire,
+      child: ChampAcces(
+        libelle: 'Adresse e-mail professionnelle',
+        indication: 'prenom.nom@entreprise.com',
+        controleur: _email,
+        typeClavier: TextInputType.emailAddress,
+        actionClavier: TextInputAction.send,
+        autofill: const [AutofillHints.email],
+        validation: validerEmail,
+        surValidation: (_) => _envoyer(),
+      ),
+    ),
+    const SizedBox(height: 18),
+    if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 12)],
+    BoutonMarque(libelle: 'Envoyer le lien', enChargement: _enCours, surAppui: _envoyer),
+    const SizedBox(height: 20),
+    const SeparateurOu(),
+    const SizedBox(height: 20),
+    BoutonMarque(
+      genre: GenreBoutonMarque.contourGris,
+      libelle: 'Retour à la connexion',
+      surAppui: _retourConnexion,
+    ),
+    const SizedBox(height: 18),
+    const MentionLegale(),
+  ];
 
   List<Widget> _confirmation() => [
-        const Center(
-          child: CircleAvatar(
-            radius: 34,
-            backgroundColor: CouleursMarque.vertPale,
-            child: Icon(Icons.mark_email_read_outlined, size: 32, color: CouleursMarque.vertCnx),
-          ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Vérifiez votre boîte mail',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: CouleursMarque.encre, fontSize: 22, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Si un compte existe pour ${_email.text.trim()}, vous allez recevoir un lien '
-          'pour choisir un nouveau mot de passe. Pensez à regarder dans les courriers indésirables.',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: CouleursMarque.ardoise, fontSize: 14.5, height: 1.4),
-        ),
-        const SizedBox(height: 24),
-        BoutonMarque(libelle: 'Retour à la connexion', surAppui: _retourConnexion),
-      ];
+    const Center(
+      child: CircleAvatar(
+        radius: 34,
+        backgroundColor: CouleursMarque.vertPale,
+        child: Icon(Icons.mark_email_read_outlined, size: 32, color: CouleursMarque.vertCnx),
+      ),
+    ),
+    const SizedBox(height: 16),
+    const Text(
+      'Vérifiez votre boîte mail',
+      textAlign: TextAlign.center,
+      style: TextStyle(color: CouleursMarque.encre, fontSize: 22, fontWeight: FontWeight.w800),
+    ),
+    const SizedBox(height: 8),
+    Text(
+      'Si un compte existe pour ${_email.text.trim()}, vous allez recevoir un lien '
+      'pour choisir un nouveau mot de passe. Pensez à regarder dans les courriers indésirables.',
+      textAlign: TextAlign.center,
+      style: const TextStyle(color: CouleursMarque.ardoise, fontSize: 14.5, height: 1.4),
+    ),
+    const SizedBox(height: 24),
+    BoutonMarque(libelle: 'Retour à la connexion', surAppui: _retourConnexion),
+  ];
 }

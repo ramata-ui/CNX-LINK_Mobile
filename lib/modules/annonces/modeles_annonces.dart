@@ -9,7 +9,8 @@ int? _entier(Object? valeur) => valeur is int ? valeur : int.tryParse('${valeur 
 
 DateTime? _date(Object? valeur) => valeur is String ? DateTime.tryParse(valeur)?.toLocal() : null;
 
-String? _texte(Object? valeur) => valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
+String? _texte(Object? valeur) =>
+    valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
 
 // Préfixe technique ajouté au nom d'un fichier déposé (« 1730000000_contrat.pdf »).
 final _prefixeTechnique = RegExp(r'^\d{10,13}[_-](?=.)');
@@ -57,9 +58,9 @@ class PieceJointeAnnonce {
 
   // Routes à essayer, comme le site web : le document par son id, puis le fichier stocké.
   List<String> get adresses => [
-        if (id != null) '/documents/$id/download',
-        if (chemin.isNotEmpty) urlFichierAnnonce(chemin),
-      ];
+    if (id != null) '/documents/$id/download',
+    if (chemin.isNotEmpty) urlFichierAnnonce(chemin),
+  ];
 
   static List<PieceJointeAnnonce> lire(Object? brut) {
     var liste = <Object?>[];
@@ -88,7 +89,11 @@ class PieceJointeAnnonce {
     final idValide = id != null && id > 0 ? id : null;
     if (chemin.isEmpty && idValide == null) return null;
     final nom = _texte(entree['name']) ?? _finDeChemin(chemin);
-    return PieceJointeAnnonce(nom: nom.isEmpty ? 'Document' : _nettoyer(nom), chemin: chemin, id: idValide);
+    return PieceJointeAnnonce(
+      nom: nom.isEmpty ? 'Document' : _nettoyer(nom),
+      chemin: chemin,
+      id: idValide,
+    );
   }
 }
 
@@ -149,8 +154,8 @@ class Annonce {
   TypeAnnonce get type => estVideo
       ? TypeAnnonce.video
       : cheminMedia != null
-          ? TypeAnnonce.image
-          : TypeAnnonce.texte;
+      ? TypeAnnonce.image
+      : TypeAnnonce.texte;
 
   // Réactions et commentaires n'existent que sur une annonce publiée.
   bool get estPubliee {
@@ -159,19 +164,19 @@ class Annonce {
   }
 
   factory Annonce.depuisJson(Map<String, dynamic> json) => Annonce(
-        id: _entier(json['id']) ?? 0,
-        titre: _texte(json['title']) ?? '',
-        contenu: json['content'] as String? ?? '',
-        statut: _texte(json['status']) ?? _texte(json['statut']) ?? 'Publié',
-        creeLe: _date(json['created_at']),
-        auteur: PersonneAnnonce.depuisJson(json['creator']) ?? PersonneAnnonce.depuisJson(json['user']),
-        cheminMedia: _texte(json['media_path']) ?? _texte(json['media_url']) ?? _texte(json['image']),
-        typeMedia: _texte(json['media_type']),
-        cheminVignette: _texte(json['thumbnail_path']),
-        miseEnAvant: json['is_featured'] == true || json['is_featured'] == 1,
-        anciennete: _texte(json['anciennete']),
-        piecesJointes: PieceJointeAnnonce.lire(json['documents']),
-      );
+    id: _entier(json['id']) ?? 0,
+    titre: _texte(json['title']) ?? '',
+    contenu: json['content'] as String? ?? '',
+    statut: _texte(json['status']) ?? _texte(json['statut']) ?? 'Publié',
+    creeLe: _date(json['created_at']),
+    auteur: PersonneAnnonce.depuisJson(json['creator']) ?? PersonneAnnonce.depuisJson(json['user']),
+    cheminMedia: _texte(json['media_path']) ?? _texte(json['media_url']) ?? _texte(json['image']),
+    typeMedia: _texte(json['media_type']),
+    cheminVignette: _texte(json['thumbnail_path']),
+    miseEnAvant: json['is_featured'] == true || json['is_featured'] == 1,
+    anciennete: _texte(json['anciennete']),
+    piecesJointes: PieceJointeAnnonce.lire(json['documents']),
+  );
 }
 
 // Réaction brute : une ligne par personne et par émoji (GET /reactions/event/{id}).
@@ -204,19 +209,22 @@ class CommentaireAnnonce {
   final PersonneAnnonce? auteur;
 
   factory CommentaireAnnonce.depuisJson(Map<String, dynamic> json) => CommentaireAnnonce(
-        id: _entier(json['id']) ?? 0,
-        idUtilisateur: _entier(json['user_id']) ?? 0,
-        idParent: _entier(json['parent_id']),
-        contenu: json['content'] as String? ?? '',
-        creeLe: _date(json['created_at']),
-        auteur: PersonneAnnonce.depuisJson(json['user']),
-      );
+    id: _entier(json['id']) ?? 0,
+    idUtilisateur: _entier(json['user_id']) ?? 0,
+    idParent: _entier(json['parent_id']),
+    contenu: json['content'] as String? ?? '',
+    creeLe: _date(json['created_at']),
+    auteur: PersonneAnnonce.depuisJson(json['user']),
+  );
 
   // Les réponses peuvent arriver imbriquées : la liste est mise à plat.
   static List<CommentaireAnnonce> aplatir(List<Map<String, dynamic>> bruts) => [
-        for (final brut in bruts) ...[
-          CommentaireAnnonce.depuisJson(brut),
-          if (brut['replies'] is List) ...aplatir((brut['replies'] as List).whereType<Map>().map(Map<String, dynamic>.from).toList()),
-        ],
-      ];
+    for (final brut in bruts) ...[
+      CommentaireAnnonce.depuisJson(brut),
+      if (brut['replies'] is List)
+        ...aplatir(
+          (brut['replies'] as List).whereType<Map>().map(Map<String, dynamic>.from).toList(),
+        ),
+    ],
+  ];
 }

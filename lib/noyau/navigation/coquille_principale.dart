@@ -47,7 +47,11 @@ class _PagesOngletsState extends State<PagesOnglets> {
     if (!_pages.hasClients || (_pages.page ?? index.toDouble()).round() == index) return;
     // Onglet voisin : on glisse jusqu'à lui ; plus loin, on y saute sans traverser les autres.
     if ((_pages.page!.round() - index).abs() == 1) {
-      _pages.animateToPage(index, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+      _pages.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
     } else {
       _pages.jumpToPage(index);
     }

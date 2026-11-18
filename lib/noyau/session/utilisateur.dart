@@ -105,7 +105,9 @@ class Utilisateur {
       pays: _texteOuNul(json['country']),
       roleEntreprise: roleEntreprise is Map ? roleEntreprise['name'] as String? : null,
       entreprise: entreprise is Map ? entreprise['name'] as String? : null,
-      logoEntreprise: entreprise is Map ? _texteOuNul(entreprise['logo_url'] ?? entreprise['logo_path']) : null,
+      logoEntreprise: entreprise is Map
+          ? _texteOuNul(entreprise['logo_url'] ?? entreprise['logo_path'])
+          : null,
       roles: _listeTextes(json['roles']),
       permissions: _listeTextes(json['permissions']),
       roleEntrepriseFourni: json.containsKey('enterprise_role'),
@@ -125,9 +127,12 @@ class Utilisateur {
     );
   }
 
-  static DateTime? _date(Object? valeur) => valeur is String ? DateTime.tryParse(valeur)?.toLocal() : null;
+  static DateTime? _date(Object? valeur) =>
+      valeur is String ? DateTime.tryParse(valeur)?.toLocal() : null;
 
-  static String? _texteOuNul(Object? valeur) => valeur is String && valeur.trim().isNotEmpty ? valeur : null;
+  static String? _texteOuNul(Object? valeur) =>
+      valeur is String && valeur.trim().isNotEmpty ? valeur : null;
 
-  static List<String> _listeTextes(Object? valeur) => valeur is List ? valeur.map((e) => '$e').toList() : const [];
+  static List<String> _listeTextes(Object? valeur) =>
+      valeur is List ? valeur.map((e) => '$e').toList() : const [];
 }

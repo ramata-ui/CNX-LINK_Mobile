@@ -8,7 +8,12 @@ const longueurMaxEcran = 255;
 enum RoleMessageLinky { utilisateur, assistant }
 
 class MessageLinky {
-  const MessageLinky({required this.role, required this.contenu, required this.heure, this.estErreur = false});
+  const MessageLinky({
+    required this.role,
+    required this.contenu,
+    required this.heure,
+    this.estErreur = false,
+  });
 
   final RoleMessageLinky role;
   final String contenu;
@@ -25,9 +30,16 @@ class MessageLinky {
 // questions, c'est l'application qui lui renvoie la conversation.
 List<Map<String, String>> versHistorique(List<MessageLinky> messages) {
   final vrais = messages.where((m) => !m.estErreur).toList();
-  final derniers = vrais.length > maxToursHistorique ? vrais.sublist(vrais.length - maxToursHistorique) : vrais;
+  final derniers = vrais.length > maxToursHistorique
+      ? vrais.sublist(vrais.length - maxToursHistorique)
+      : vrais;
   return [
     for (final m in derniers)
-      {'role': m.deLinky ? 'assistant' : 'user', 'content': m.contenu.length > longueurMaxMessage ? m.contenu.substring(0, longueurMaxMessage) : m.contenu},
+      {
+        'role': m.deLinky ? 'assistant' : 'user',
+        'content': m.contenu.length > longueurMaxMessage
+            ? m.contenu.substring(0, longueurMaxMessage)
+            : m.contenu,
+      },
   ];
 }

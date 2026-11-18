@@ -14,7 +14,11 @@ import 'style_acces.dart';
 // Deuxième étape de connexion pour un compte avec double authentification.
 // Même cadre que la connexion (bandeau vert, formulaire sur fond blanc), mêmes textes que le site web.
 class EcranDoubleAuthentification extends ConsumerStatefulWidget {
-  const EcranDoubleAuthentification({super.key, required this.jetonTemporaire, required this.resterConnecte});
+  const EcranDoubleAuthentification({
+    super.key,
+    required this.jetonTemporaire,
+    required this.resterConnecte,
+  });
 
   final String jetonTemporaire;
   final bool resterConnecte;
@@ -41,7 +45,9 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
     setState(() => _enCours = true);
 
     final saisie = _code.text.trim();
-    final resultat = await ref.read(depotAuthentificationProvider).validerDoubleAuthentification(
+    final resultat = await ref
+        .read(depotAuthentificationProvider)
+        .validerDoubleAuthentification(
           jetonTemporaire: widget.jetonTemporaire,
           code: _codeRecuperation ? null : saisie,
           codeRecuperation: _codeRecuperation ? saisie : null,
@@ -51,7 +57,9 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
     switch (resultat) {
       case Succes(donnee: ConnexionReussie(:final jeton, :final jetonRenouvellement)):
         afficherMessage(context, 'Connexion réussie');
-        await ref.read(sessionProvider.notifier).ouvrir(
+        await ref
+            .read(sessionProvider.notifier)
+            .ouvrir(
               jeton: jeton,
               jetonRenouvellement: jetonRenouvellement,
               resterConnecte: widget.resterConnecte,
@@ -94,8 +102,9 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
                     libelle: 'Code de récupération',
                     controleur: _code,
                     actionClavier: TextInputAction.done,
-                    validation: (valeur) =>
-                        valeur == null || valeur.trim().isEmpty ? 'Le code de récupération est obligatoire.' : null,
+                    validation: (valeur) => valeur == null || valeur.trim().isEmpty
+                        ? 'Le code de récupération est obligatoire.'
+                        : null,
                     surValidation: (_) => _valider(),
                   )
                 : _ChampCode(controleur: _code, surValidation: _valider),
@@ -109,15 +118,23 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
             children: [
               TextButton(
                 onPressed: _changerMode,
-                style: TextButton.styleFrom(foregroundColor: CouleursMarque.vertCnx, padding: const EdgeInsets.symmetric(horizontal: 4)),
+                style: TextButton.styleFrom(
+                  foregroundColor: CouleursMarque.vertCnx,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
                 child: Text(
-                  _codeRecuperation ? "Utiliser le code de l'application" : 'Utiliser un code de récupération',
+                  _codeRecuperation
+                      ? "Utiliser le code de l'application"
+                      : 'Utiliser un code de récupération',
                   style: styleOutfit(taille: 14, graisse: 600),
                 ),
               ),
               TextButton(
                 onPressed: () => context.pop(),
-                style: TextButton.styleFrom(foregroundColor: CouleursMarque.ardoise, padding: const EdgeInsets.symmetric(horizontal: 4)),
+                style: TextButton.styleFrom(
+                  foregroundColor: CouleursMarque.ardoise,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
                 child: Text('Retour', style: styleOutfit(taille: 14, graisse: 600)),
               ),
             ],
@@ -151,7 +168,8 @@ class _ChampCode extends StatelessWidget {
         cursorColor: CouleursMarque.vertCnx,
         style: styleOutfit(taille: 24, graisse: 700, couleur: CouleursMarque.encre, espacement: 10),
         decoration: decorationAcces(indication: '123456').copyWith(counterText: ''),
-        validator: (valeur) => valeur == null || valeur.length != 6 ? 'Le code contient 6 chiffres.' : null,
+        validator: (valeur) =>
+            valeur == null || valeur.length != 6 ? 'Le code contient 6 chiffres.' : null,
         onFieldSubmitted: (_) => surValidation(),
       ),
     );

@@ -14,13 +14,21 @@ import 'gestion_fichiers.dart';
 // fichier du téléphone n'est jamais joint directement. On choisit où le ranger
 // dans le Drive et on le classe ; il y est déposé, puis revient sélectionné dans
 // la fenêtre « Joindre un fichier » pour être joint par son id.
-Future<List<DocumentDrive>> importerDansDrive(BuildContext context, {required String module, int nombreMax = 10}) async =>
+Future<List<DocumentDrive>> importerDansDrive(
+  BuildContext context, {
+  required String module,
+  int nombreMax = 10,
+}) async =>
     await Navigator.of(context).push<List<DocumentDrive>>(
-      MaterialPageRoute(builder: (_) => _EcranImport(module: module, nombreMax: nombreMax)),
+      MaterialPageRoute(
+        builder: (_) => _EcranImport(module: module, nombreMax: nombreMax),
+      ),
     ) ??
     const [];
 
-final _dossiersDriveProvider = FutureProvider.autoDispose<List<({int id, String nom})>>((ref) async {
+final _dossiersDriveProvider = FutureProvider.autoDispose<List<({int id, String nom})>>((
+  ref,
+) async {
   return (await ref.read(depotDriveProvider).dossiers()).deballer();
 });
 
@@ -94,9 +102,19 @@ class _EcranImportState extends ConsumerState<_EcranImport> {
       setState(() => _fichiers.removeWhere(deposes.contains));
       if (ajoutes.isEmpty) return;
     } else if (repris.isNotEmpty) {
-      afficherMessage(context, repris.length == 1 ? '« ${repris.first} » était déjà dans votre Drive : il est repris.' : '${repris.length} fichiers étaient déjà dans votre Drive : ils sont repris.');
+      afficherMessage(
+        context,
+        repris.length == 1
+            ? '« ${repris.first} » était déjà dans votre Drive : il est repris.'
+            : '${repris.length} fichiers étaient déjà dans votre Drive : ils sont repris.',
+      );
     } else {
-      afficherMessage(context, ajoutes.length == 1 ? '« ${ajoutes.first.nom} » ajouté au Drive.' : '${ajoutes.length} fichiers ajoutés au Drive.');
+      afficherMessage(
+        context,
+        ajoutes.length == 1
+            ? '« ${ajoutes.first.nom} » ajouté au Drive.'
+            : '${ajoutes.length} fichiers ajoutés au Drive.',
+      );
     }
     ref.invalidate(documentsDriveProvider);
     Navigator.of(context).pop(ajoutes);
@@ -133,9 +151,12 @@ class _EcranImportState extends ConsumerState<_EcranImport> {
               isExpanded: true,
               borderRadius: BorderRadius.circular(12),
               items: [
-                const DropdownMenuItem<int?>(value: null, child: Text('Mon espace (racine)')),
+                const DropdownMenuItem<int?>(child: Text('Mon espace (racine)')),
                 for (final dossier in dossiers)
-                  DropdownMenuItem<int?>(value: dossier.id, child: Text('Dossier « ${dossier.nom} »', overflow: TextOverflow.ellipsis)),
+                  DropdownMenuItem<int?>(
+                    value: dossier.id,
+                    child: Text('Dossier « ${dossier.nom} »', overflow: TextOverflow.ellipsis),
+                  ),
               ],
               onChanged: _envoi ? null : (id) => setState(() => _idDossier = id),
             ),
@@ -154,9 +175,14 @@ class _EcranImportState extends ConsumerState<_EcranImport> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 foregroundColor: CouleursCnx.texte,
               ),
-              icon: Icon(classement == null ? Icons.category_outlined : Icons.edit_outlined, size: 18),
+              icon: Icon(
+                classement == null ? Icons.category_outlined : Icons.edit_outlined,
+                size: 18,
+              ),
               label: Text(
-                classement == null ? 'Choisir la catégorie et le type' : (classement.resume.isEmpty ? 'Classement choisi' : classement.resume),
+                classement == null
+                    ? 'Choisir la catégorie et le type'
+                    : (classement.resume.isEmpty ? 'Classement choisi' : classement.resume),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -180,13 +206,30 @@ class _EcranImportState extends ConsumerState<_EcranImport> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.insert_drive_file_outlined, size: 20, color: CouleursCnx.texteSecondaire),
+                        const Icon(
+                          Icons.insert_drive_file_outlined,
+                          size: 20,
+                          color: CouleursCnx.texteSecondaire,
+                        ),
                         const SizedBox(width: 10),
-                        Expanded(child: Text(_nom(fichier), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
+                        Expanded(
+                          child: Text(
+                            _nom(fichier),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
                         IconButton(
                           tooltip: 'Retirer',
-                          onPressed: _envoi ? null : () => setState(() => _fichiers.remove(fichier)),
-                          icon: const Icon(Icons.close_rounded, size: 18, color: CouleursCnx.erreur),
+                          onPressed: _envoi
+                              ? null
+                              : () => setState(() => _fichiers.remove(fichier)),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: CouleursCnx.erreur,
+                          ),
                         ),
                       ],
                     ),
@@ -195,16 +238,18 @@ class _EcranImportState extends ConsumerState<_EcranImport> {
                   onPressed: _envoi ? null : _ajouterFichiers,
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
-                    side: const BorderSide(color: CouleursCnx.primaireVif, style: BorderStyle.solid),
+                    side: const BorderSide(color: CouleursCnx.primaireVif),
                     foregroundColor: CouleursCnx.primaire,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   icon: const Icon(Icons.phone_android_rounded, size: 18),
-                  label: Text(_fichiers.isEmpty
-                      ? 'Choisir sur le téléphone'
-                      : widget.nombreMax == 1
-                          ? 'Changer de fichier'
-                          : 'Ajouter un autre fichier'),
+                  label: Text(
+                    _fichiers.isEmpty
+                        ? 'Choisir sur le téléphone'
+                        : widget.nombreMax == 1
+                        ? 'Changer de fichier'
+                        : 'Ajouter un autre fichier',
+                  ),
                 ),
               ],
             ),
@@ -222,14 +267,17 @@ class _EcranImportState extends ConsumerState<_EcranImport> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             icon: _envoi
-                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
                 : const Icon(Icons.cloud_upload_outlined),
             label: Text(
               classement == null && _fichiers.isNotEmpty
                   ? "Choisissez d'abord le classement"
                   : _fichiers.isEmpty
-                      ? 'Ajouter au Drive'
-                      : 'Ajouter au Drive (${_fichiers.length})',
+                  ? 'Ajouter au Drive'
+                  : 'Ajouter au Drive (${_fichiers.length})',
             ),
           ),
         ),
@@ -240,7 +288,12 @@ class _EcranImportState extends ConsumerState<_EcranImport> {
 
 // Étape numérotée de l'import, pastille verte une fois remplie.
 class _Etape extends StatelessWidget {
-  const _Etape({required this.numero, required this.titre, required this.fait, required this.enfant});
+  const _Etape({
+    required this.numero,
+    required this.titre,
+    required this.fait,
+    required this.enfant,
+  });
 
   final int numero;
   final String titre;
@@ -265,10 +318,20 @@ class _Etape extends StatelessWidget {
                 width: 24,
                 height: 24,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: fait ? CouleursCnx.primaire : CouleursCnx.fondBoutonRond, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: fait ? CouleursCnx.primaire : CouleursCnx.fondBoutonRond,
+                  shape: BoxShape.circle,
+                ),
                 child: fait
                     ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
-                    : Text('$numero', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.texteCorps)),
+                    : Text(
+                        '$numero',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: CouleursCnx.texteCorps,
+                        ),
+                      ),
               ),
               const SizedBox(width: 10),
               Text(titre, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),

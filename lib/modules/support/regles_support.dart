@@ -88,16 +88,17 @@ String libelleStatut(String statut) => _libellesStatut[statut.toLowerCase()] ?? 
 
 // Couleurs du badge de statut (fond, texte), comme le site web.
 (Color, Color) couleursStatut(String statut) => switch (statut.toLowerCase()) {
-      'pending' => (const Color(0xFFFDF3EA), const Color(0xFFB4531F)),
-      'approved' => (const Color(0xFFF2F8F5), const Color(0xFF077A44)),
-      'rejected' => (const Color(0xFFFDECEC), const Color(0xFFB53434)),
-      'cancelled' => (const Color(0xFFF4F6F5), const Color(0xFF6B7280)),
-      'treated' => (const Color(0xFFE6F4F2), const Color(0xFF0F766E)),
-      _ => (const Color(0xFFEEF2FF), const Color(0xFF3B4BB8)),
-    };
+  'pending' => (const Color(0xFFFDF3EA), const Color(0xFFB4531F)),
+  'approved' => (const Color(0xFFF2F8F5), const Color(0xFF077A44)),
+  'rejected' => (const Color(0xFFFDECEC), const Color(0xFFB53434)),
+  'cancelled' => (const Color(0xFFF4F6F5), const Color(0xFF6B7280)),
+  'treated' => (const Color(0xFFE6F4F2), const Color(0xFF0F766E)),
+  _ => (const Color(0xFFEEF2FF), const Color(0xFF3B4BB8)),
+};
 
 // Couleurs d'une priorité : les libellés usuels ont la leur, les autres un style neutre.
-(Color, Color) couleursPriorite(String? priorite) => switch ((priorite ?? '').trim().toLowerCase()) {
+(Color, Color) couleursPriorite(String? priorite) =>
+    switch ((priorite ?? '').trim().toLowerCase()) {
       'urgente' => (const Color(0xFFFDECEC), const Color(0xFFB53434)),
       'haute' => (const Color(0xFFFDF3EA), const Color(0xFFB4531F)),
       'faible' => (const Color(0xFFF4F6F5), const Color(0xFF6B7280)),
@@ -125,10 +126,12 @@ List<CategorieSupport> ordonnerCatalogue(List<CategorieSupport> categories) {
   const ordre = {'capability_domain': 0, 'cnx_platform': 1, 'custom': 2};
   final triees = [
     for (final categorie in categories)
-      categorie.avecTypes([
-        for (final (index, type) in categorie.types.indexed)
-          if (_sansAccents(type.libelle) != 'parler a un expert') (index, type),
-      ].trierPar((paire) => paire.$2.ordre ?? paire.$1).map((paire) => paire.$2).toList()),
+      categorie.avecTypes(
+        [
+          for (final (index, type) in categorie.types.indexed)
+            if (_sansAccents(type.libelle) != 'parler a un expert') (index, type),
+        ].trierPar((paire) => paire.$2.ordre ?? paire.$1).map((paire) => paire.$2).toList(),
+      ),
   ];
   return triees.trierPar((c) => ordre[c.source] ?? 3);
 }
@@ -138,7 +141,10 @@ bool estTypeProjet(TypeSupport? type) {
   if (type == null) return false;
   final code = type.code.toUpperCase();
   final libelle = _sansAccents(type.libelle).replaceAll(RegExp(r'\s+'), '');
-  return code == 'PROJET_TACHE' || code == 'PROJET' || libelle == 'projet' || libelle == 'projet/tache';
+  return code == 'PROJET_TACHE' ||
+      code == 'PROJET' ||
+      libelle == 'projet' ||
+      libelle == 'projet/tache';
 }
 
 // ----- Classement dans les onglets -----
@@ -168,7 +174,11 @@ bool estAdresseeA(RequeteSupport requete, int idUtilisateur, {required bool siIn
 }
 
 // « En attente » côté client : en attente, reçue par le compte, hors les siennes et hors CNXONE.
-bool estEnAttentePourClient(RequeteSupport requete, Utilisateur moi, {required bool estMembreEntreprise}) =>
+bool estEnAttentePourClient(
+  RequeteSupport requete,
+  Utilisateur moi, {
+  required bool estMembreEntreprise,
+}) =>
     requete.statut == 'pending' &&
     !requete.estCnxOne &&
     requete.auteur.id != moi.id &&
@@ -185,11 +195,15 @@ Map<OngletRequetes, List<RequeteSupport>> classerRequetes(
   final natives = requetes.where((r) => !r.estCnxOne);
   return {
     if (droits.voitSoumises)
-      OngletRequetes.soumises: natives.where((r) => estDeMoi(r, moi) || (droits.voitCollegues && !pourMoi(r))).toList(),
+      OngletRequetes.soumises: natives
+          .where((r) => estDeMoi(r, moi) || (droits.voitCollegues && !pourMoi(r)))
+          .toList(),
     if (droits.voitRecues) ...{
       OngletRequetes.recues: natives.where((r) => !estDeMoi(r, moi) && pourMoi(r)).toList(),
       OngletRequetes.attente: requetes
-          .where((r) => estEnAttentePourClient(r, moi, estMembreEntreprise: droits.estMembreEntreprise))
+          .where(
+            (r) => estEnAttentePourClient(r, moi, estMembreEntreprise: droits.estMembreEntreprise),
+          )
           .toList(),
     },
     if (droits.voitCnxOne) OngletRequetes.cnxone: requetes.where((r) => r.estCnxOne).toList(),
@@ -204,11 +218,19 @@ bool estRecue(RequeteSupport requete, Utilisateur moi, {required bool estMembreE
 }
 
 // Recherche (objet, numéro, description) et statut.
-List<RequeteSupport> filtrerRequetes(List<RequeteSupport> requetes, {String recherche = '', String? statut}) {
+List<RequeteSupport> filtrerRequetes(
+  List<RequeteSupport> requetes, {
+  String recherche = '',
+  String? statut,
+}) {
   final texte = recherche.trim().toLowerCase();
   return requetes
       .where((r) => statut == null || r.statut == statut)
-      .where((r) => texte.isEmpty || [r.sujet, r.numero, r.description].any((champ) => champ.toLowerCase().contains(texte)))
+      .where(
+        (r) =>
+            texte.isEmpty ||
+            [r.sujet, r.numero, r.description].any((champ) => champ.toLowerCase().contains(texte)),
+      )
       .toList();
 }
 
@@ -220,7 +242,9 @@ String sousTitreRequete(RequeteSupport requete, {DateTime? maintenant}) {
   if (date == null) return '';
   if (estCloturee(requete.statut)) return 'Clôturée le ${FormatCnx.date(date)}';
   final ouverture = requete.creeLe ?? date;
-  if ((maintenant ?? DateTime.now()).difference(ouverture).inDays >= 7) return 'Ouverte le ${FormatCnx.date(ouverture)}';
+  if ((maintenant ?? DateTime.now()).difference(ouverture).inDays >= 7) {
+    return 'Ouverte le ${FormatCnx.date(ouverture)}';
+  }
   return 'Ouverte ${FormatCnx.depuis(ouverture, maintenant: maintenant)}';
 }
 
@@ -230,13 +254,13 @@ List<CommentaireRequete> messagesInitiaux(RequeteSupport requete) {
   final pieces = requete.piecesJointes;
   if (requete.description.isEmpty && pieces.isEmpty) return const [];
   CommentaireRequete message(String texte, PieceJointeRequete? piece) => CommentaireRequete(
-        id: 0,
-        texte: texte,
-        nomAuteur: requete.auteur.nom.isEmpty ? 'Demandeur' : requete.auteur.nom,
-        idAuteur: requete.auteur.id,
-        date: requete.creeLe,
-        pieceJointe: piece,
-      );
+    id: 0,
+    texte: texte,
+    nomAuteur: requete.auteur.nom.isEmpty ? 'Demandeur' : requete.auteur.nom,
+    idAuteur: requete.auteur.id,
+    date: requete.creeLe,
+    pieceJointe: piece,
+  );
   return [
     message(requete.description, pieces.firstOrNull),
     for (final piece in pieces.skip(1)) message('', piece),
@@ -268,29 +292,43 @@ String? motifRejet(String statut, List<CommentaireRequete> commentaires) {
 // personne, ou inconnu (le serveur tranche à la clôture).
 enum PriseEnCharge { personne, moi, autre, inconnu }
 
-bool _nomMasque(String nom) => nom.trim().isEmpty || RegExp(r'^équipe\b', caseSensitive: false).hasMatch(nom.trim());
+bool _nomMasque(String nom) =>
+    nom.trim().isEmpty || RegExp(r'^équipe\b', caseSensitive: false).hasMatch(nom.trim());
 
 ({PriseEnCharge etat, String? nom}) priseEnCharge(RequeteSupport requete, int idUtilisateur) {
   final agent = requete.cycle?.agent ?? requete.agent;
   if (agent == null) return (etat: PriseEnCharge.personne, nom: null);
   final nomReel = _nomMasque(agent.nom) ? null : agent.nom.trim();
   if (requete.assigneeAMoi != null) {
-    return requete.assigneeAMoi! ? (etat: PriseEnCharge.moi, nom: null) : (etat: PriseEnCharge.autre, nom: nomReel);
+    return requete.assigneeAMoi!
+        ? (etat: PriseEnCharge.moi, nom: null)
+        : (etat: PriseEnCharge.autre, nom: nomReel);
   }
   if (nomReel != null) {
-    return agent.id == idUtilisateur ? (etat: PriseEnCharge.moi, nom: null) : (etat: PriseEnCharge.autre, nom: nomReel);
+    return agent.id == idUtilisateur
+        ? (etat: PriseEnCharge.moi, nom: null)
+        : (etat: PriseEnCharge.autre, nom: nomReel);
   }
   final destinataires = requete.destinataires ?? const [];
-  if (destinataires.length == 1 && destinataires.first.id == idUtilisateur) return (etat: PriseEnCharge.moi, nom: null);
+  if (destinataires.length == 1 && destinataires.first.id == idUtilisateur) {
+    return (etat: PriseEnCharge.moi, nom: null);
+  }
   final nomme = destinataires.where((d) => d.id != null && d.id == agent.id).firstOrNull;
   if (nomme != null) {
-    return nomme.id == idUtilisateur ? (etat: PriseEnCharge.moi, nom: null) : (etat: PriseEnCharge.autre, nom: nomme.nom);
+    return nomme.id == idUtilisateur
+        ? (etat: PriseEnCharge.moi, nom: null)
+        : (etat: PriseEnCharge.autre, nom: nomme.nom);
   }
   return (etat: PriseEnCharge.inconnu, nom: null);
 }
 
 class EtapeSuivi {
-  const EtapeSuivi({required this.libelle, required this.faite, required this.annulee, this.precision});
+  const EtapeSuivi({
+    required this.libelle,
+    required this.faite,
+    required this.annulee,
+    this.precision,
+  });
 
   final String libelle;
   final bool faite;
@@ -308,19 +346,31 @@ List<EtapeSuivi> etapesSuivi(RequeteSupport requete, {required bool recue}) {
   final rejetee = requete.statut == 'rejected';
   final cycle = requete.cycle;
   String dateHeure(DateTime d) => '${FormatCnx.date(d)} ${FormatCnx.heure(d)}';
-  EtapeSuivi etape(String libelle, bool atteinte, [String? precision]) =>
-      EtapeSuivi(libelle: libelle, faite: !annulee && (rejetee || atteinte), annulee: annulee, precision: precision);
+  EtapeSuivi etape(String libelle, bool atteinte, [String? precision]) => EtapeSuivi(
+    libelle: libelle,
+    faite: !annulee && (rejetee || atteinte),
+    annulee: annulee,
+    precision: precision,
+  );
 
   final agent = cycle?.agent;
   return [
-    etape('Ouverture de la requête', cycle?.estOuverte ?? false, requete.creeLe == null ? null : dateHeure(requete.creeLe!)),
+    etape(
+      'Ouverture de la requête',
+      cycle?.estOuverte ?? false,
+      requete.creeLe == null ? null : dateHeure(requete.creeLe!),
+    ),
     etape(
       recue ? 'Agent assigné' : 'Prise en charge',
       agent != null || cycle?.statut == 'treated',
       agent != null && !_nomMasque(agent.nom) ? agent.nom : null,
     ),
     etape('Approuvée', cycle?.statut == 'approved' || cycle?.statut == 'treated'),
-    etape('Traitée', cycle?.statut == 'treated', cycle?.traiteeLe == null ? null : dateHeure(cycle!.traiteeLe!)),
+    etape(
+      'Traitée',
+      cycle?.statut == 'treated',
+      cycle?.traiteeLe == null ? null : dateHeure(cycle!.traiteeLe!),
+    ),
   ];
 }
 
@@ -342,9 +392,16 @@ String _compacter(String? texte) => _sansAccents(texte ?? '').replaceAll(RegExp(
 // Type imposé par la cible d'une demande venue de Mes demandes, comme le site web :
 // le type rattaché à la plateforme ou au domaine, sinon celui de même code ou de même nom
 // dans une catégorie de la bonne source.
-({CategorieSupport categorie, TypeSupport type})? typeDeLaCible(List<CategorieSupport> categories, CibleRequete? cible) {
+({CategorieSupport categorie, TypeSupport type})? typeDeLaCible(
+  List<CategorieSupport> categories,
+  CibleRequete? cible,
+) {
   if (cible == null) return null;
-  final source = cible.idPlateforme != null ? 'cnx_platform' : cible.idDomaine != null ? 'capability_domain' : null;
+  final source = cible.idPlateforme != null
+      ? 'cnx_platform'
+      : cible.idDomaine != null
+      ? 'capability_domain'
+      : null;
   if (source == null) return null;
   final paires = [
     for (final categorie in categories)
@@ -352,22 +409,37 @@ String _compacter(String? texte) => _sansAccents(texte ?? '').replaceAll(RegExp(
         if (type.actif) (categorie: categorie, type: type),
   ];
   return paires
-          .where((p) => (cible.idPlateforme != null && p.type.idPlateforme == cible.idPlateforme) || (cible.idDomaine != null && p.type.idDomaine == cible.idDomaine))
+          .where(
+            (p) =>
+                (cible.idPlateforme != null && p.type.idPlateforme == cible.idPlateforme) ||
+                (cible.idDomaine != null && p.type.idDomaine == cible.idDomaine),
+          )
           .firstOrNull ??
       paires
-          .where((p) =>
-              p.categorie.source == source &&
-              ((cible.code != null && cible.code!.isNotEmpty && _compacter(p.type.code) == _compacter(cible.code)) ||
-                  (cible.nom != null && cible.nom!.isNotEmpty && _compacter(p.type.libelle) == _compacter(cible.nom))))
+          .where(
+            (p) =>
+                p.categorie.source == source &&
+                ((cible.code != null &&
+                        cible.code!.isNotEmpty &&
+                        _compacter(p.type.code) == _compacter(cible.code)) ||
+                    (cible.nom != null &&
+                        cible.nom!.isNotEmpty &&
+                        _compacter(p.type.libelle) == _compacter(cible.nom))),
+          )
           .firstOrNull;
 }
 
 // Type pré-rempli par son libellé (« Technique »), sans cible.
-({CategorieSupport categorie, TypeSupport type})? typeDeLibelle(List<CategorieSupport> categories, String? libelle) {
+({CategorieSupport categorie, TypeSupport type})? typeDeLibelle(
+  List<CategorieSupport> categories,
+  String? libelle,
+) {
   if (libelle == null || libelle.isEmpty) return null;
   for (final categorie in categories) {
     for (final type in categorie.types) {
-      if (type.actif && _compacter(type.libelle) == _compacter(libelle)) return (categorie: categorie, type: type);
+      if (type.actif && _compacter(type.libelle) == _compacter(libelle)) {
+        return (categorie: categorie, type: type);
+      }
     }
   }
   return null;

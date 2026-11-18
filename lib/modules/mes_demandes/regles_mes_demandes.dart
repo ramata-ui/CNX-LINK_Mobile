@@ -18,14 +18,19 @@ PreRemplissageRequete demandeAcces(PlateformeCnx plateforme) => PreRemplissageRe
   sujet: "Demande d'accès à ${plateforme.nom}",
   type: _typeDemande,
   priorite: _prioriteDemande,
-  description: "Bonjour,\n\nJe souhaite obtenir l'accès à ${plateforme.nom} pour mon compte.\n\nMerci de votre retour.",
+  description:
+      "Bonjour,\n\nJe souhaite obtenir l'accès à ${plateforme.nom} pour mon compte.\n\nMerci de votre retour.",
 );
 
-PreRemplissageRequete demandeOffre(DomaineCapacite domaine, OffreCapacite offre) => PreRemplissageRequete(
+PreRemplissageRequete demandeOffre(
+  DomaineCapacite domaine,
+  OffreCapacite offre,
+) => PreRemplissageRequete(
   sujet: 'Demande — ${domaine.nom} / ${offre.libelle}',
   type: _typeDemande,
   priorite: _prioriteDemande,
-  description: "Bonjour,\n\nJe souhaite adresser une demande concernant l'offre « ${offre.libelle} » du domaine ${domaine.nom}.\n\nMerci de votre retour.",
+  description:
+      "Bonjour,\n\nJe souhaite adresser une demande concernant l'offre « ${offre.libelle} » du domaine ${domaine.nom}.\n\nMerci de votre retour.",
   idOffre: offre.id,
   // Domaine posé aussi sur la requête : l'opportunité générée en hérite.
   idDomaine: domaine.id,
@@ -50,14 +55,33 @@ PreRemplissageRequete demandeSupport(DomaineCapacite domaine) => PreRemplissageR
 
 // Petits mots ignorés dans un sigle : « Socle technique et infrastructure » donne STI.
 const _motsIgnores = {
-  'et', 'de', 'la', 'le', 'les', 'un', 'une', 'des', 'du', 'à', 'au', 'aux', 'en', 'sur', 'pour', 'par', //
+  'et',
+  'de',
+  'la',
+  'le',
+  'les',
+  'un',
+  'une',
+  'des',
+  'du',
+  'à',
+  'au',
+  'aux',
+  'en',
+  'sur',
+  'pour',
+  'par', //
   'the', 'of', 'and', 'a', 'an', 'to', 'for', 'in', 'on',
 };
 
 // Accroche suivie de l'abréviation entre parenthèses : celle saisie, sinon les initiales.
 String ajouterAbreviation(String accroche, String abreviation) {
   if (abreviation.trim().isNotEmpty) return '$accroche (${abreviation.trim()})';
-  final mots = accroche.trim().split(RegExp(r'\s+')).where((m) => m.length > 2 && !_motsIgnores.contains(m.toLowerCase())).toList();
+  final mots = accroche
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((m) => m.length > 2 && !_motsIgnores.contains(m.toLowerCase()))
+      .toList();
   if (mots.length < 2) return accroche;
   return '$accroche (${mots.map((m) => m[0].toUpperCase()).join()})';
 }
@@ -113,9 +137,17 @@ Set<String> _codesTypes(AffairePipeline affaire) {
 }
 
 // Opportunités, offres et projets du compte sur ce domaine.
-Map<EtapePipeline, int> repartitionDomaine(DomaineCapacite domaine, List<AffairePipeline> affaires) {
-  final duDomaine = domaine.code.isEmpty ? const <AffairePipeline>[] : affaires.where((a) => _codesTypes(a).contains(domaine.code));
-  return {for (final etape in EtapePipeline.values) etape: duDomaine.where((a) => etapeDe(a) == etape).length};
+Map<EtapePipeline, int> repartitionDomaine(
+  DomaineCapacite domaine,
+  List<AffairePipeline> affaires,
+) {
+  final duDomaine = domaine.code.isEmpty
+      ? const <AffairePipeline>[]
+      : affaires.where((a) => _codesTypes(a).contains(domaine.code));
+  return {
+    for (final etape in EtapePipeline.values)
+      etape: duDomaine.where((a) => etapeDe(a) == etape).length,
+  };
 }
 
 // Suivi d'une offre demandée : les demandes du compte qui la portent, et les
@@ -145,7 +177,13 @@ enum StatutPlateforme {
 }
 
 // CNX ONE a son propre état (vérifié auprès du serveur) ; les autres lisent l'accès réel du compte.
-StatutPlateforme statutPlateforme(PlateformeCnx plateforme, {required Map<int, bool> acces, required bool cnxOneActif}) {
-  if (plateforme.aUnAccesNatif) return cnxOneActif ? StatutPlateforme.actif : StatutPlateforme.nonActive;
+StatutPlateforme statutPlateforme(
+  PlateformeCnx plateforme, {
+  required Map<int, bool> acces,
+  required bool cnxOneActif,
+}) {
+  if (plateforme.aUnAccesNatif) {
+    return cnxOneActif ? StatutPlateforme.actif : StatutPlateforme.nonActive;
+  }
   return acces[plateforme.id] == true ? StatutPlateforme.actif : StatutPlateforme.surDemande;
 }

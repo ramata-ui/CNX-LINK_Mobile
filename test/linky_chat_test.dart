@@ -22,18 +22,30 @@ void main() {
 
   test('questions de départ : selon l’écran et seulement avec le privilège', () {
     final sansDroit = questionsLinky(Routes.requetes, (_) => false);
-    expect(sansDroit.map((q) => q.texte), ['Comment contacter le support ?', 'Où trouver la documentation ?']);
+    expect(sansDroit.map((q) => q.texte), [
+      'Comment contacter le support ?',
+      'Où trouver la documentation ?',
+    ]);
     final avecDroits = questionsLinky(Routes.requetes, (_) => true);
     expect(avecDroits, hasLength(5));
     expect(avecDroits.first.texte, 'Comment créer une nouvelle requête ?');
   });
 
-  test("historique : sans les erreurs, 20 tours au plus", () {
+  test('historique : sans les erreurs, 20 tours au plus', () {
     final maintenant = DateTime(2026, 11, 10);
     final messages = [
       for (var i = 0; i < 25; i++)
-        MessageLinky(role: i.isEven ? RoleMessageLinky.utilisateur : RoleMessageLinky.assistant, contenu: 'm$i', heure: maintenant),
-      MessageLinky(role: RoleMessageLinky.assistant, contenu: 'erreur', heure: maintenant, estErreur: true),
+        MessageLinky(
+          role: i.isEven ? RoleMessageLinky.utilisateur : RoleMessageLinky.assistant,
+          contenu: 'm$i',
+          heure: maintenant,
+        ),
+      MessageLinky(
+        role: RoleMessageLinky.assistant,
+        contenu: 'erreur',
+        heure: maintenant,
+        estErreur: true,
+      ),
     ];
     final historique = versHistorique(messages);
     expect(historique, hasLength(20));

@@ -51,7 +51,12 @@ class EcranAcces extends StatelessWidget {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 440),
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(20, 28, 20, 28 + MediaQuery.paddingOf(context).bottom),
+                          padding: EdgeInsets.fromLTRB(
+                            20,
+                            28,
+                            20,
+                            28 + MediaQuery.paddingOf(context).bottom,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -101,8 +106,15 @@ class _Bandeau extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  if (surRetour != null) ...[_BoutonRetour(surAppui: surRetour!), const SizedBox(width: 14)],
-                  Image.asset('assets/images/logo_cnx_4_0_clair.png', height: 36, semanticLabel: 'CNX 4.0'),
+                  if (surRetour != null) ...[
+                    _BoutonRetour(surAppui: surRetour!),
+                    const SizedBox(width: 14),
+                  ],
+                  Image.asset(
+                    'assets/images/logo_cnx_4_0_clair.png',
+                    height: 36,
+                    semanticLabel: 'CNX 4.0',
+                  ),
                 ],
               ),
               if (accroche != null) ...[const SizedBox(height: 22), accroche!],
@@ -126,9 +138,21 @@ class TexteBandeau extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(titre, style: styleOutfit(taille: 26, graisse: 700, couleur: Colors.white, hauteur: 1.1, espacement: -0.4)),
+        Text(
+          titre,
+          style: styleOutfit(
+            taille: 26,
+            graisse: 700,
+            couleur: Colors.white,
+            hauteur: 1.1,
+            espacement: -0.4,
+          ),
+        ),
         const SizedBox(height: 10),
-        Text(texte, style: styleOutfit(taille: 15, graisse: 300, couleur: const Color(0xCCFFFFFF), hauteur: 1.6)),
+        Text(
+          texte,
+          style: styleOutfit(graisse: 300, couleur: const Color(0xCCFFFFFF), hauteur: 1.6),
+        ),
       ],
     );
   }
@@ -158,13 +182,25 @@ class EnteteCarteAcces extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: Image.asset('assets/images/logo_cnx_link_v3.png', height: 44, semanticLabel: 'CNX Link')),
+        Center(
+          child: Image.asset(
+            'assets/images/logo_cnx_link_v3.png',
+            height: 44,
+            semanticLabel: 'CNX Link',
+          ),
+        ),
         if (titre != null) ...[
           const SizedBox(height: 22),
           Text(
             titre!,
             textAlign: TextAlign.center,
-            style: styleOutfit(taille: 28, graisse: 900, couleur: CouleursMarque.encre, hauteur: 1.1, espacement: -0.28),
+            style: styleOutfit(
+              taille: 28,
+              graisse: 900,
+              couleur: CouleursMarque.encre,
+              hauteur: 1.1,
+              espacement: -0.28,
+            ),
           ),
         ],
         if (texte != null) ...[
@@ -209,7 +245,15 @@ class LibelleChamp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(texte.toUpperCase(), style: styleOutfit(taille: 11.5, graisse: 600, couleur: CouleursMarque.ardoise, espacement: 0.92));
+    return Text(
+      texte.toUpperCase(),
+      style: styleOutfit(
+        taille: 11.5,
+        graisse: 600,
+        couleur: CouleursMarque.ardoise,
+        espacement: 0.92,
+      ),
+    );
   }
 }
 
@@ -222,7 +266,10 @@ class ChampAvecLibelle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [LibelleChamp(libelle), const SizedBox(height: 8), enfant]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [LibelleChamp(libelle), const SizedBox(height: 8), enfant],
+    );
   }
 }
 
@@ -312,7 +359,11 @@ class _ChampAccesState extends State<ChampAcces> {
               ? IconButton(
                   tooltip: _masque ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
                   onPressed: () => setState(() => _masque = !_masque),
-                  icon: Icon(_masque ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20, color: CouleursMarque.vertCnx),
+                  icon: Icon(
+                    _masque ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                    size: 20,
+                    color: CouleursMarque.vertCnx,
+                  ),
                 )
               : null,
         ),
@@ -332,7 +383,15 @@ class SeparateurOu extends StatelessWidget {
         const Expanded(child: Divider(color: CouleursMarque.trait)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text('OU', style: styleOutfit(taille: 12.5, graisse: 600, couleur: CouleursMarque.ardoise, espacement: 1)),
+          child: Text(
+            'OU',
+            style: styleOutfit(
+              taille: 12.5,
+              graisse: 600,
+              couleur: CouleursMarque.ardoise,
+              espacement: 1,
+            ),
+          ),
         ),
         const Expanded(child: Divider(color: CouleursMarque.trait)),
       ],
@@ -348,7 +407,10 @@ class TexteDiscretAcces extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(texte, style: styleOutfit(taille: 13, couleur: CouleursMarque.ardoise, hauteur: 1.5));
+    return Text(
+      texte,
+      style: styleOutfit(taille: 13, couleur: CouleursMarque.ardoise, hauteur: 1.5),
+    );
   }
 }
 
@@ -381,8 +443,10 @@ class MentionLegale extends StatefulWidget {
 }
 
 class _MentionLegaleState extends State<MentionLegale> {
-  late final _termes = TapGestureRecognizer()..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.termes));
-  late final _confidentialite = TapGestureRecognizer()..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.confidentialite));
+  late final _termes = TapGestureRecognizer()
+    ..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.termes));
+  late final _confidentialite = TapGestureRecognizer()
+    ..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.confidentialite));
 
   @override
   void dispose() {

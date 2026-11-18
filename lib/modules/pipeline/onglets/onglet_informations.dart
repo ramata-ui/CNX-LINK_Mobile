@@ -30,8 +30,12 @@ class OngletInformations extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final phases = voitPhases ? ref.watch(phasesProvider(affaire.id)).value ?? const <Phase>[] : const <Phase>[];
-    final sprints = voitPhases ? ref.watch(sprintsProvider(affaire.id)).value ?? const <SprintProjet>[] : const <SprintProjet>[];
+    final phases = voitPhases
+        ? ref.watch(phasesProvider(affaire.id)).value ?? const <Phase>[]
+        : const <Phase>[];
+    final sprints = voitPhases
+        ? ref.watch(sprintsProvider(affaire.id)).value ?? const <SprintProjet>[]
+        : const <SprintProjet>[];
     final pourcentage = avancement(affaire, sprints);
     final couleurs = couleursStatut(affaire.statut);
     final equipe = membresMisEnAvant(affaire.membres);
@@ -62,10 +66,19 @@ class OngletInformations extends ConsumerWidget {
                 children: [
                   Text(
                     etapeDe(affaire).libelle.toUpperCase(),
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: Color(0xFF4B5563)),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                      color: Color(0xFF4B5563),
+                    ),
                   ),
                   const Spacer(),
-                  PastilleStatut(libelle: libelleStatut(affaire.statut), fond: couleurs.fond, texte: couleurs.texte),
+                  PastilleStatut(
+                    libelle: libelleStatut(affaire.statut),
+                    fond: couleurs.fond,
+                    texte: couleurs.texte,
+                  ),
                 ],
               ),
               for (final (libelle, valeur) in details)
@@ -76,9 +89,17 @@ class OngletInformations extends ConsumerWidget {
                     children: [
                       SizedBox(
                         width: 110,
-                        child: Text(libelle, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
+                        child: Text(
+                          libelle,
+                          style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+                        ),
                       ),
-                      Expanded(child: Text(valeur, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+                      Expanded(
+                        child: Text(
+                          valeur,
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -104,8 +125,16 @@ class OngletInformations extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: 10),
                     child: Row(
                       children: [
-                        Expanded(child: Text(phase.libelle, style: const TextStyle(fontSize: 13, color: Color(0xFF354155)))),
-                        EtatColore(libelle: libelleEtat(phase.statut), couleur: couleurEtat(phase.statut)),
+                        Expanded(
+                          child: Text(
+                            phase.libelle,
+                            style: const TextStyle(fontSize: 13, color: Color(0xFF354155)),
+                          ),
+                        ),
+                        EtatColore(
+                          libelle: libelleEtat(phase.statut),
+                          couleur: couleurEtat(phase.statut),
+                        ),
                       ],
                     ),
                   ),
@@ -127,7 +156,11 @@ class OngletInformations extends ConsumerWidget {
                           backgroundColor: CouleursCnx.fondAvatar,
                           child: Text(
                             FormatCnx.initiales(membre.nom),
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.texteAvatar),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: CouleursCnx.texteAvatar,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -135,9 +168,18 @@ class OngletInformations extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(membre.nom, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                              Text(
+                                membre.nom,
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                              ),
                               if (membre.role != null)
-                                Text(membre.role!, style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire)),
+                                Text(
+                                  membre.role!,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: CouleursCnx.texteSecondaire,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -150,7 +192,10 @@ class OngletInformations extends ConsumerWidget {
         if (affaire.description != null)
           BlocFiche(
             intitule: 'Description',
-            enfant: Text(texteSansHtml(affaire.description!), style: const TextStyle(fontSize: 14, height: 1.45)),
+            enfant: Text(
+              texteSansHtml(affaire.description!),
+              style: const TextStyle(fontSize: 14, height: 1.45),
+            ),
           ),
       ],
     );
@@ -175,7 +220,9 @@ class _ValidationOffreState extends ConsumerState<_ValidationOffre> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("Valider l'offre ?"),
-        content: Text("En validant « ${widget.affaire.nom} », vous acceptez l'offre de CNX 4.0. Elle devient un projet."),
+        content: Text(
+          "En validant « ${widget.affaire.nom} », vous acceptez l'offre de CNX 4.0. Elle devient un projet.",
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
           FilledButton(
@@ -213,7 +260,10 @@ class _ValidationOffreState extends ConsumerState<_ValidationOffre> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Cette offre attend votre validation', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          const Text(
+            'Cette offre attend votre validation',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 4),
           const Text(
             'Vous êtes le client principal : votre accord lance le projet.',
@@ -223,7 +273,11 @@ class _ValidationOffreState extends ConsumerState<_ValidationOffre> {
           FilledButton.icon(
             onPressed: _enCours ? null : _valider,
             icon: _enCours
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
                 : const Icon(Icons.verified_outlined),
             label: const Text("Valider l'offre"),
             style: FilledButton.styleFrom(

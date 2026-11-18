@@ -7,7 +7,12 @@ void revelerElement(BuildContext context) {
   final rangee = Scrollable.maybeOf(context, axis: Axis.horizontal);
   final element = context.findRenderObject();
   if (rangee == null || element == null) return;
-  rangee.position.ensureVisible(element, alignment: 0.5, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+  rangee.position.ensureVisible(
+    element,
+    alignment: 0.5,
+    duration: const Duration(milliseconds: 300),
+    curve: Curves.easeOutCubic,
+  );
 }
 
 // Enveloppe un élément de la rangée : `reveler` est à appeler dans son appui.

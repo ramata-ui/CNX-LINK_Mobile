@@ -26,7 +26,10 @@ class SessionNotifier extends Notifier<EtatSession> {
   // L'écran de démarrage reste au moins le temps d'un tour complet du logo.
   Future<void> _verifierJetonEnregistre() async {
     final stockage = ref.read(stockageSecuriseProvider);
-    final (jeton, _) = await (stockage.lireJeton(), Future<void>.delayed(dureeMinimaleDemarrage)).wait;
+    final (jeton, _) = await (
+      stockage.lireJeton(),
+      Future<void>.delayed(dureeMinimaleDemarrage),
+    ).wait;
     if (jeton != null && !await ref.read(preferencesLocalesProvider).resterConnecte()) {
       await stockage.effacerSession();
       state = EtatSession.deconnectee;
@@ -40,10 +43,9 @@ class SessionNotifier extends Notifier<EtatSession> {
     required String jetonRenouvellement,
     required bool resterConnecte,
   }) async {
-    await ref.read(stockageSecuriseProvider).enregistrerSession(
-          jeton: jeton,
-          jetonRenouvellement: jetonRenouvellement,
-        );
+    await ref
+        .read(stockageSecuriseProvider)
+        .enregistrerSession(jeton: jeton, jetonRenouvellement: jetonRenouvellement);
     await ref.read(preferencesLocalesProvider).enregistrerResterConnecte(resterConnecte);
     state = EtatSession.connectee;
   }
@@ -54,10 +56,7 @@ class SessionNotifier extends Notifier<EtatSession> {
   // l'écran de démarrage (logo qui tourne), au moins une seconde pour qu'on le voie.
   Future<void> deconnecter() async {
     state = EtatSession.inconnue;
-    await Future.wait([
-      _prevenirServeur(),
-      Future<void>.delayed(dureeMinimaleDemarrage),
-    ]);
+    await Future.wait([_prevenirServeur(), Future<void>.delayed(dureeMinimaleDemarrage)]);
     await fermer();
   }
 

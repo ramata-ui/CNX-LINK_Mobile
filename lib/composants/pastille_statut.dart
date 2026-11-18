@@ -25,7 +25,10 @@ class PastilleStatut extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(12)),
-      child: Text(libelle, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: texte)),
+      child: Text(
+        libelle,
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: texte),
+      ),
     );
   }
 }

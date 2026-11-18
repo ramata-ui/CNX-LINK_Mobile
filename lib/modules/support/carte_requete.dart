@@ -34,7 +34,12 @@ class PastillePriorite extends StatelessWidget {
 // Carte d'une requête dans la liste : numéro, statut, objet, type, priorité,
 // auteur pour une requête reçue, date et messages non lus.
 class CarteRequete extends StatelessWidget {
-  const CarteRequete({super.key, required this.requete, required this.afficherAuteur, this.surAppui});
+  const CarteRequete({
+    super.key,
+    required this.requete,
+    required this.afficherAuteur,
+    this.surAppui,
+  });
 
   final RequeteSupport requete;
   final bool afficherAuteur;
@@ -64,7 +69,11 @@ class CarteRequete extends StatelessWidget {
                   Expanded(
                     child: Text(
                       requete.numero.isEmpty ? '—' : requete.numero,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: CouleursCnx.primaire),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: CouleursCnx.primaire,
+                      ),
                     ),
                   ),
                   if (requete.nonLus > 0) ...[
@@ -125,7 +134,14 @@ class _Etiquette extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: CouleursCnx.bordure),
       ),
-      child: Text(texte, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: CouleursCnx.texteCorps)),
+      child: Text(
+        texte,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: CouleursCnx.texteCorps,
+        ),
+      ),
     );
   }
 }
@@ -144,7 +160,10 @@ class _CompteurNonLus extends StatelessWidget {
         height: 20,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: CouleursCnx.pastille, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(
+          color: CouleursCnx.pastille,
+          borderRadius: BorderRadius.circular(10),
+        ),
         child: Text(
           nombre > 99 ? '99+' : '$nombre',
           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),

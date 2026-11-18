@@ -52,7 +52,11 @@ class _ChampTexteState extends State<ChampTexte> {
       children: [
         Text(
           widget.libelle,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: CouleursCnx.texteCorps),
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: CouleursCnx.texteCorps,
+          ),
         ),
         const SizedBox(height: 6),
         TextFormField(
@@ -74,7 +78,10 @@ class _ChampTexteState extends State<ChampTexte> {
             suffixIcon: widget.motDePasse
                 ? IconButton(
                     tooltip: _masque ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
-                    icon: Icon(_masque ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20),
+                    icon: Icon(
+                      _masque ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                      size: 20,
+                    ),
                     onPressed: () => setState(() => _masque = !_masque),
                   )
                 : null,

@@ -13,7 +13,10 @@ void main() {
         'status': 'Publié',
         'media_path': 'events/video.mp4',
         'media_type': 'video/mp4',
-        'documents': ['documents/1730000000_guide.pdf', {'id': 9, 'name': 'Programme.pdf', 'path': 'documents/programme.pdf'}],
+        'documents': [
+          'documents/1730000000_guide.pdf',
+          {'id': 9, 'name': 'Programme.pdf', 'path': 'documents/programme.pdf'},
+        ],
       });
       expect(annonce.type, TypeAnnonce.video);
       expect(annonce.estPubliee, isTrue);
@@ -22,7 +25,7 @@ void main() {
       expect(Annonce.depuisJson({'id': 5, 'status': 'Brouillon'}).type, TypeAnnonce.texte);
     });
 
-    test("réactions : anciens émojis comptés dans le bon camp, ma réaction repérée", () {
+    test('réactions : anciens émojis comptés dans le bon camp, ma réaction repérée', () {
       final resume = resumerReactions(const [
         Reaction(idUtilisateur: 1, emoji: '👍'),
         Reaction(idUtilisateur: 2, emoji: '❤️'),
@@ -35,8 +38,14 @@ void main() {
 
     test('commentaires : arbre des réponses et mentions', () {
       final arbre = construireArbre([
-        CommentaireAnnonce(id: 2, idUtilisateur: 1, idParent: 1, contenu: 'réponse', creeLe: DateTime(2026, 11, 2)),
-        CommentaireAnnonce(id: 1, idUtilisateur: 1, contenu: 'premier', creeLe: DateTime(2026, 11, 1)),
+        CommentaireAnnonce(
+          id: 2,
+          idUtilisateur: 1,
+          idParent: 1,
+          contenu: 'réponse',
+          creeLe: DateTime(2026, 11, 2),
+        ),
+        CommentaireAnnonce(id: 1, idUtilisateur: 1, contenu: 'premier', creeLe: DateTime(2026, 11)),
         const CommentaireAnnonce(id: 3, idUtilisateur: 2, idParent: 99, contenu: 'orpheline'),
       ]);
       expect(arbre.map((n) => n.commentaire.id), [3, 1]);
@@ -47,9 +56,15 @@ void main() {
     });
 
     test('période : bornes incluses, sans date exclue', () {
-      final periode = DateTimeRange(start: DateTime(2026, 11, 1), end: DateTime(2026, 11, 30));
-      expect(estDansPeriode(Annonce.depuisJson({'id': 1, 'created_at': '2026-11-30T22:00:00'}), periode), isTrue);
-      expect(estDansPeriode(Annonce.depuisJson({'id': 2, 'created_at': '2026-10-31T10:00:00'}), periode), isFalse);
+      final periode = DateTimeRange(start: DateTime(2026, 11), end: DateTime(2026, 11, 30));
+      expect(
+        estDansPeriode(Annonce.depuisJson({'id': 1, 'created_at': '2026-11-30T22:00:00'}), periode),
+        isTrue,
+      );
+      expect(
+        estDansPeriode(Annonce.depuisJson({'id': 2, 'created_at': '2026-10-31T10:00:00'}), periode),
+        isFalse,
+      );
       expect(estDansPeriode(Annonce.depuisJson({'id': 3}), periode), isFalse);
     });
   });

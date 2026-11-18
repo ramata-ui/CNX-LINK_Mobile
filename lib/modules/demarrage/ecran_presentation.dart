@@ -30,7 +30,8 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
       surTitre: 'Bienvenue sur CNX Link',
       titre: 'Quand une expertise de classe mondiale devient un ',
       accent: 'avantage local',
-      texte: "CNX 4.0 est une entreprise d'ingénierie des capacités. CNX Link réunit clients, fournisseurs et "
+      texte:
+          "CNX 4.0 est une entreprise d'ingénierie des capacités. CNX Link réunit clients, fournisseurs et "
           'partenaires avec ses équipes, dans un environnement unifié, sécurisé et personnalisé.',
     ),
     (
@@ -43,7 +44,8 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
       surTitre: 'Vos échanges',
       titre: 'Échangez avec les équipes ',
       accent: 'CNX 4.0',
-      texte: 'Prenez rendez-vous en visio ou en présentiel, et suivez vos requêtes jusqu’à leur résolution.',
+      texte:
+          'Prenez rendez-vous en visio ou en présentiel, et suivez vos requêtes jusqu’à leur résolution.',
     ),
   ];
 
@@ -68,7 +70,12 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
 
   Widget _illustration(int page, BoxConstraints contraintes) {
     return switch (page) {
-      0 => SphereIntelligence(taille: (contraintes.maxWidth * 0.9).clamp(0, contraintes.maxHeight - 24).clamp(0, 420).toDouble()),
+      0 => SphereIntelligence(
+        taille: (contraintes.maxWidth * 0.9)
+            .clamp(0, contraintes.maxHeight - 24)
+            .clamp(0, 420)
+            .toDouble(),
+      ),
       1 => const _IllustrationAffaires(),
       _ => const _IllustrationEchanges(),
     };
@@ -90,9 +97,19 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
               children: [
                 Row(
                   children: [
-                    Image.asset('assets/images/logo_cnx_4_0_clair.png', height: 40, semanticLabel: 'CNX 4.0'),
+                    Image.asset(
+                      'assets/images/logo_cnx_4_0_clair.png',
+                      height: 40,
+                      semanticLabel: 'CNX 4.0',
+                    ),
                     const Spacer(),
-                    if (!derniere) BoutonMarque(libelle: 'Passer', genre: GenreBoutonMarque.contourClair, petit: true, surAppui: _terminer),
+                    if (!derniere)
+                      BoutonMarque(
+                        libelle: 'Passer',
+                        genre: GenreBoutonMarque.contourClair,
+                        petit: true,
+                        surAppui: _terminer,
+                      ),
                   ],
                 ),
                 Expanded(
@@ -110,22 +127,34 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
                     ),
                   ),
                 ),
-                Text(contenu.surTitre, style: styleOutfit(taille: 15, graisse: 700, couleur: const Color(0xC7FFFFFF))),
+                Text(
+                  contenu.surTitre,
+                  style: styleOutfit(graisse: 700, couleur: const Color(0xC7FFFFFF)),
+                ),
                 const SizedBox(height: 8),
                 Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(text: contenu.titre),
-                      TextSpan(text: contenu.accent, style: const TextStyle(color: CouleursMarque.vertVif)),
+                      TextSpan(
+                        text: contenu.accent,
+                        style: const TextStyle(color: CouleursMarque.vertVif),
+                      ),
                       const TextSpan(text: '.'),
                     ],
                   ),
-                  style: styleOutfit(taille: 28, graisse: 700, couleur: Colors.white, hauteur: 1.12, espacement: -0.5),
+                  style: styleOutfit(
+                    taille: 28,
+                    graisse: 700,
+                    couleur: Colors.white,
+                    hauteur: 1.12,
+                    espacement: -0.5,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   contenu.texte,
-                  style: styleOutfit(taille: 15, graisse: 300, couleur: const Color(0xCCFFFFFF), hauteur: 1.6),
+                  style: styleOutfit(graisse: 300, couleur: const Color(0xCCFFFFFF), hauteur: 1.6),
                 ),
                 const SizedBox(height: 18),
                 Semantics(
@@ -139,7 +168,9 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
                           width: i == _pageActuelle ? 24 : 6,
                           height: 6,
                           decoration: BoxDecoration(
-                            color: i == _pageActuelle ? CouleursMarque.vertVif : const Color(0x59FFFFFF),
+                            color: i == _pageActuelle
+                                ? CouleursMarque.vertVif
+                                : const Color(0x59FFFFFF),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
@@ -147,7 +178,11 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                BoutonMarque(libelle: derniere ? 'Commencer' : 'Suivant', genre: GenreBoutonMarque.blanc, surAppui: _suivant),
+                BoutonMarque(
+                  libelle: derniere ? 'Commencer' : 'Suivant',
+                  genre: GenreBoutonMarque.blanc,
+                  surAppui: _suivant,
+                ),
               ],
             ),
           ),
@@ -175,7 +210,11 @@ class _Carte extends StatelessWidget {
 }
 
 class _Pastille extends StatelessWidget {
-  const _Pastille(this.texte, {this.fond = Colors.white, this.couleur = CouleursMarque.vertProfond});
+  const _Pastille(
+    this.texte, {
+    this.fond = Colors.white,
+    this.couleur = CouleursMarque.vertProfond,
+  });
 
   final String texte;
   final Color fond;
@@ -186,7 +225,10 @@ class _Pastille extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(16)),
-      child: Text(texte, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: couleur)),
+      child: Text(
+        texte,
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: couleur),
+      ),
     );
   }
 }
@@ -200,31 +242,49 @@ class _IllustrationAffaires extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Wrap(spacing: 8, runSpacing: 8, children: [
-          _Pastille('Opportunité', fond: Color(0x33FFFFFF), couleur: Colors.white),
-          _Pastille('Offre', fond: Color(0x33FFFFFF), couleur: Colors.white),
-          _Pastille('Projet'),
-        ]),
+        const Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _Pastille('Opportunité', fond: Color(0x33FFFFFF), couleur: Colors.white),
+            _Pastille('Offre', fond: Color(0x33FFFFFF), couleur: Colors.white),
+            _Pastille('Projet'),
+          ],
+        ),
         const SizedBox(height: 12),
         _Carte(
           enfant: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              const Row(
                 children: [
-                  const Expanded(
-                    child: Text('Portail fournisseurs', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  Expanded(
+                    child: Text(
+                      'Portail fournisseurs',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                    ),
                   ),
-                  _Pastille('Réalisation', fond: CouleursMarque.vertPale, couleur: CouleursMarque.vertCnx),
+                  _Pastille(
+                    'Réalisation',
+                    fond: CouleursMarque.vertPale,
+                    couleur: CouleursMarque.vertCnx,
+                  ),
                 ],
               ),
               const SizedBox(height: 4),
-              const Text('NOVALIS · DIGITAL & GO', style: TextStyle(fontSize: 12, color: CouleursMarque.ardoise)),
+              const Text(
+                'NOVALIS · DIGITAL & GO',
+                style: TextStyle(fontSize: 12, color: CouleursMarque.ardoise),
+              ),
               const SizedBox(height: 14),
               const Row(
                 children: [
-                  Expanded(child: _Info(libelle: 'PRIORITÉ', valeur: 'Modérée')),
-                  Expanded(child: _Info(libelle: 'MONTANT', valeur: '150 K FCFA')),
+                  Expanded(
+                    child: _Info(libelle: 'PRIORITÉ', valeur: 'Modérée'),
+                  ),
+                  Expanded(
+                    child: _Info(libelle: 'MONTANT', valeur: '150 K FCFA'),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -241,13 +301,15 @@ class _IllustrationAffaires extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _Carte(
-          marge: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        const _Carte(
+          marge: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           enfant: Row(
-            children: const [
+            children: [
               Icon(Icons.picture_as_pdf_outlined, color: Color(0xFFB53434)),
               SizedBox(width: 10),
-              Expanded(child: Text('compte-rendu.pdf', style: TextStyle(fontWeight: FontWeight.w600))),
+              Expanded(
+                child: Text('compte-rendu.pdf', style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
               Text('Documents', style: TextStyle(fontSize: 12, color: CouleursMarque.ardoise)),
             ],
           ),
@@ -268,7 +330,10 @@ class _Info extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(libelle, style: const TextStyle(fontSize: 11, letterSpacing: 0.5, color: CouleursMarque.ardoise)),
+        Text(
+          libelle,
+          style: const TextStyle(fontSize: 11, letterSpacing: 0.5, color: CouleursMarque.ardoise),
+        ),
         const SizedBox(height: 2),
         Text(valeur, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
       ],
@@ -282,7 +347,7 @@ class _IllustrationEchanges extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Carte(
@@ -291,41 +356,58 @@ class _IllustrationEchanges extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.videocam_outlined, color: CouleursMarque.vertCnx),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text('Revue de cadrage', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  Icon(Icons.videocam_outlined, color: CouleursMarque.vertCnx),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Revue de cadrage',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    ),
                   ),
-                  _Pastille('Confirmé', fond: CouleursMarque.vertPale, couleur: CouleursMarque.vertCnx),
+                  _Pastille(
+                    'Confirmé',
+                    fond: CouleursMarque.vertPale,
+                    couleur: CouleursMarque.vertCnx,
+                  ),
                 ],
               ),
-              const SizedBox(height: 6),
-              const Text(
+              SizedBox(height: 6),
+              Text(
                 'Ven. 20 nov. · 10:00 · Visioconférence CNX-LINK',
                 style: TextStyle(fontSize: 13, color: CouleursMarque.ardoise),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         _Carte(
           enfant: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  const Expanded(
-                    child: Text('R_CNX0004/26', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  Expanded(
+                    child: Text(
+                      'R_CNX0004/26',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    ),
                   ),
-                  _Pastille('Approuvé', fond: CouleursMarque.vertPale, couleur: CouleursMarque.vertCnx),
+                  _Pastille(
+                    'Approuvé',
+                    fond: CouleursMarque.vertPale,
+                    couleur: CouleursMarque.vertCnx,
+                  ),
                 ],
               ),
-              const SizedBox(height: 4),
-              const Text('Demande — CHANGE & GO', style: TextStyle(fontSize: 13, color: CouleursMarque.ardoise)),
-              const SizedBox(height: 12),
-              const _Bulle('Bonjour, votre demande a bien été prise en charge.', aGauche: true),
-              const SizedBox(height: 8),
-              const _Bulle('Merci pour votre retour.', aGauche: false),
+              SizedBox(height: 4),
+              Text(
+                'Demande — CHANGE & GO',
+                style: TextStyle(fontSize: 13, color: CouleursMarque.ardoise),
+              ),
+              SizedBox(height: 12),
+              _Bulle('Bonjour, votre demande a bien été prise en charge.', aGauche: true),
+              SizedBox(height: 8),
+              _Bulle('Merci pour votre retour.', aGauche: false),
             ],
           ),
         ),
@@ -351,7 +433,10 @@ class _Bulle extends StatelessWidget {
           color: aGauche ? CouleursMarque.vertPale : CouleursMarque.vertCnx,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Text(texte, style: TextStyle(fontSize: 13, color: aGauche ? CouleursMarque.encre : Colors.white)),
+        child: Text(
+          texte,
+          style: TextStyle(fontSize: 13, color: aGauche ? CouleursMarque.encre : Colors.white),
+        ),
       ),
     );
   }

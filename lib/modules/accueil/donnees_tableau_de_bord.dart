@@ -88,7 +88,13 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
     charger(peutDocuments, depot.documentsHerites),
   ).wait;
 
-  final nombreSources = [peutPipeline, peutSupport, peutAnnonces, peutDocuments, peutDocuments].where((p) => p).length;
+  final nombreSources = [
+    peutPipeline,
+    peutSupport,
+    peutAnnonces,
+    peutDocuments,
+    peutDocuments,
+  ].where((p) => p).length;
   if (nombreSources > 0 && erreurs.length == nombreSources) throw erreurs.first;
 
   final id = utilisateur.id;
@@ -104,7 +110,13 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
         CarteStatistique(
           libelle: 'Requêtes reçues en attente',
           valeur: requetes
-              .where((r) => estEnAttentePourClient(r, id, estMembreEntreprise: utilisateur.estMembreEntreprise))
+              .where(
+                (r) => estEnAttentePourClient(
+                  r,
+                  id,
+                  estMembreEntreprise: utilisateur.estMembreEntreprise,
+                ),
+              )
               .length,
           couleur: const Color(0xFFB4531F),
           module: 'support',
@@ -184,7 +196,10 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
 });
 
 // Avancement d'un projet du pipeline, chargé à part pour ne pas retarder le reste.
-final avancementProjetProvider = FutureProvider.family<AvancementProjet?, int>((ref, idProjet) async {
+final avancementProjetProvider = FutureProvider.family<AvancementProjet?, int>((
+  ref,
+  idProjet,
+) async {
   final resultat = await ref.read(depotTableauDeBordProvider).avancement(idProjet);
   return switch (resultat) {
     Succes(:final donnee) => donnee,

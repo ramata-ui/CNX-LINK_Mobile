@@ -10,17 +10,23 @@ import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
+import 'bulle_linky.dart';
 import 'conversation_linky.dart';
 import 'modeles_linky.dart';
 import 'regles_linky.dart';
-import 'bulle_linky.dart';
 import 'texte_linky.dart';
 
 // Ligne du support, la même que celle du pied du menu.
 const _telephoneSupport = '+241 76 40 28 86';
 
 // Onglets de la barre du bas : un lien vers eux change d'onglet au lieu d'empiler une page.
-const _onglets = {Routes.tableauDeBord, Routes.pipeline, Routes.rendezVous, Routes.documents, Routes.profil};
+const _onglets = {
+  Routes.tableauDeBord,
+  Routes.pipeline,
+  Routes.rendezVous,
+  Routes.documents,
+  Routes.profil,
+};
 
 // Chat Linky en plein écran, ouvert depuis la bulle flottante. `chemin` : l'écran
 // d'où il est ouvert, envoyé avec chaque question pour une réponse adaptée.
@@ -90,7 +96,13 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
 
     // Nouveau message ou attente : la liste (inversée) revient en bas.
     ref.listen(conversationLinkyProvider, (_, _) {
-      if (_defilement.hasClients) _defilement.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      if (_defilement.hasClients) {
+        _defilement.animateTo(
+          0,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
     });
 
     final elements = <Widget>[
@@ -99,7 +111,9 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
           message: message,
           avecLinky: message.deLinky && (index == 0 || !messages[index - 1].deLinky),
           surLien: _ouvrirLien,
-          surReessai: message.estErreur && index == messages.length - 1 && !etat.enAttente ? () => _conversation.reessayer(chemin: widget.chemin) : null,
+          surReessai: message.estErreur && index == messages.length - 1 && !etat.enAttente
+              ? () => _conversation.reessayer(chemin: widget.chemin)
+              : null,
         ),
       if (etat.enAttente)
         Row(
@@ -107,7 +121,10 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
             const SizedBox(width: 44),
             Container(
               padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -115,7 +132,11 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
                   SizedBox(width: 6),
                   Text(
                     'Linky écrit…',
-                    style: TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire, fontStyle: FontStyle.italic),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: CouleursCnx.texteSecondaire,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ],
               ),
@@ -145,7 +166,10 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
                       controller: _defilement,
                       reverse: true,
                       padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
-                      children: [for (final element in elements.reversed) Padding(padding: const EdgeInsets.only(bottom: 10), child: element)],
+                      children: [
+                        for (final element in elements.reversed)
+                          Padding(padding: const EdgeInsets.only(bottom: 10), child: element),
+                      ],
                     ),
             ),
             // Questions proposées, au-dessus de la saisie, tant que rien n'a été demandé.
@@ -162,7 +186,11 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
                         child: ActionChip(
                           avatar: Icon(q.icone, size: 18, color: CouleursCnx.primaire),
                           label: Text(q.texte),
-                          labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: CouleursCnx.texte),
+                          labelStyle: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: CouleursCnx.texte,
+                          ),
                           backgroundColor: Colors.white,
                           side: const BorderSide(color: Color(0xFFE2E5E9)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -190,7 +218,11 @@ const _fondConversation = Color(0xFFF0F2F5);
 
 // En-tête d'une conversation, comme dans WhatsApp : retour, avatar, nom, menu.
 class _EnteteLinky extends StatelessWidget {
-  const _EnteteLinky({required this.surNouvelle, required this.surFermer, required this.surTerminer});
+  const _EnteteLinky({
+    required this.surNouvelle,
+    required this.surFermer,
+    required this.surTerminer,
+  });
 
   final VoidCallback? surNouvelle;
 
@@ -207,7 +239,11 @@ class _EnteteLinky extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
         child: Row(
           children: [
-            IconButton(tooltip: 'Retour', onPressed: surFermer, icon: const Icon(Icons.arrow_back_rounded)),
+            IconButton(
+              tooltip: 'Retour',
+              onPressed: surFermer,
+              icon: const Icon(Icons.arrow_back_rounded),
+            ),
             const BouleLinky(taille: 40),
             const SizedBox(width: 10),
             const Expanded(
@@ -215,7 +251,10 @@ class _EnteteLinky extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Linky', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                  Text('Assistant IA · CNX LINK', style: TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire)),
+                  Text(
+                    'Assistant IA · CNX LINK',
+                    style: TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire),
+                  ),
                 ],
               ),
             ),
@@ -226,11 +265,21 @@ class _EnteteLinky extends StatelessWidget {
                 PopupMenuItem(
                   enabled: surNouvelle != null,
                   onTap: surNouvelle,
-                  child: const Row(children: [Icon(Icons.add_comment_outlined, size: 20), SizedBox(width: 12), Text('Nouvelle conversation')]),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.add_comment_outlined, size: 20),
+                      SizedBox(width: 12),
+                      Text('Nouvelle conversation'),
+                    ],
+                  ),
                 ),
               ],
             ),
-            IconButton(tooltip: 'Fermer la conversation', onPressed: surTerminer, icon: const Icon(Icons.close_rounded)),
+            IconButton(
+              tooltip: 'Fermer la conversation',
+              onPressed: surTerminer,
+              icon: const Icon(Icons.close_rounded),
+            ),
           ],
         ),
       ),
@@ -244,22 +293,25 @@ class _Accueil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return const Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ImageLinky(ExpressionLinky.coucou, taille: 120, description: 'Linky vous salue'),
-            const SizedBox(height: 10),
-            const Text('Linky', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 2),
-            const Text('Assistant IA de CNX LINK', style: TextStyle(fontSize: 13.5, color: CouleursCnx.texteSecondaire)),
-            const SizedBox(height: 14),
+            ImageLinky(ExpressionLinky.coucou, taille: 120, description: 'Linky vous salue'),
+            SizedBox(height: 10),
+            Text('Linky', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            SizedBox(height: 2),
+            Text(
+              'Assistant IA de CNX LINK',
+              style: TextStyle(fontSize: 13.5, color: CouleursCnx.texteSecondaire),
+            ),
+            SizedBox(height: 14),
             Text(
               messageAccueilLinky,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14.5, height: 1.45, color: CouleursCnx.texte),
+              style: TextStyle(fontSize: 14.5, height: 1.45, color: CouleursCnx.texte),
             ),
           ],
         ),
@@ -269,7 +321,12 @@ class _Accueil extends StatelessWidget {
 }
 
 class _Bulle extends StatelessWidget {
-  const _Bulle({required this.message, required this.avecLinky, required this.surLien, this.surReessai});
+  const _Bulle({
+    required this.message,
+    required this.avecLinky,
+    required this.surLien,
+    this.surReessai,
+  });
 
   final MessageLinky message;
 
@@ -300,7 +357,10 @@ class _Bulle extends StatelessWidget {
                     bottomRight: Radius.circular(4),
                   ),
                 ),
-                child: Text(message.contenu, style: const TextStyle(color: Colors.white, fontSize: 14.5, height: 1.4)),
+                child: Text(
+                  message.contenu,
+                  style: const TextStyle(color: Colors.white, fontSize: 14.5, height: 1.4),
+                ),
               ),
               _Heure(heure),
             ],
@@ -313,7 +373,12 @@ class _Bulle extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 36, child: avecLinky ? ImageLinky(erreur ? ExpressionLinky.oups : ExpressionLinky.tete, taille: 36) : null),
+        SizedBox(
+          width: 36,
+          child: avecLinky
+              ? ImageLinky(erreur ? ExpressionLinky.oups : ExpressionLinky.tete, taille: 36)
+              : null,
+        ),
         const SizedBox(width: 8),
         Flexible(
           child: Column(
@@ -336,17 +401,28 @@ class _Bulle extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.error_outline_rounded, size: 18, color: CouleursCnx.erreur),
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            size: 18,
+                            color: CouleursCnx.erreur,
+                          ),
                           const SizedBox(width: 8),
                           Flexible(
-                            child: Text(message.contenu, style: const TextStyle(fontSize: 14, color: CouleursCnx.erreur)),
+                            child: Text(
+                              message.contenu,
+                              style: const TextStyle(fontSize: 14, color: CouleursCnx.erreur),
+                            ),
                           ),
                         ],
                       )
                     : TexteLinky(
                         message.contenu,
                         surLien: surLien,
-                        style: const TextStyle(fontSize: 14.5, height: 1.45, color: CouleursCnx.texte),
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          height: 1.45,
+                          color: CouleursCnx.texte,
+                        ),
                       ),
               ),
               Row(
@@ -359,7 +435,10 @@ class _Bulle extends StatelessWidget {
                       onPressed: surReessai,
                       icon: const Icon(Icons.refresh_rounded, size: 16),
                       label: const Text('Réessayer'),
-                      style: TextButton.styleFrom(foregroundColor: CouleursCnx.primaire, visualDensity: VisualDensity.compact),
+                      style: TextButton.styleFrom(
+                        foregroundColor: CouleursCnx.primaire,
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ),
                 ],
               ),
@@ -416,7 +495,12 @@ class _CopierState extends State<_Copier> {
 }
 
 class _Saisie extends StatelessWidget {
-  const _Saisie({required this.controleur, required this.enAttente, required this.surEnvoi, required this.surContact});
+  const _Saisie({
+    required this.controleur,
+    required this.enAttente,
+    required this.surEnvoi,
+    required this.surContact,
+  });
 
   final TextEditingController controleur;
   final bool enAttente;
@@ -455,7 +539,10 @@ class _Saisie extends StatelessWidget {
                       filled: true,
                       fillColor: const Color(0xFFF3F4F6),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
                   ),
                 ),
@@ -491,7 +578,12 @@ class _Saisie extends StatelessWidget {
                   onTap: surContact,
                   child: const Text(
                     "Contacter l'équipe CNX",
-                    style: TextStyle(fontSize: 11.5, color: CouleursCnx.primaire, fontWeight: FontWeight.w600, decoration: TextDecoration.underline),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: CouleursCnx.primaire,
+                      fontWeight: FontWeight.w600,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
                 ),
               ],

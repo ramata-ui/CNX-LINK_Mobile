@@ -34,12 +34,25 @@ enum _Onglet { domaines, plateformes }
 
 const _vert = Color(0xFF099955);
 const _grisTitre = Color(0xFF8D97A5);
-const _styleSurtitre = TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: _vert);
-const _styleTitreSection = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: _grisTitre);
+const _styleSurtitre = TextStyle(
+  fontSize: 11.5,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 1.2,
+  color: _vert,
+);
+const _styleTitreSection = TextStyle(
+  fontSize: 11,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 1.1,
+  color: _grisTitre,
+);
 
-PastilleStatut _pastilleActive(String libelle) => PastilleStatut(libelle: libelle, fond: const Color(0xFFEEF8F3), texte: const Color(0xFF077A44));
-PastilleStatut _pastilleAlerte(String libelle) => PastilleStatut(libelle: libelle, fond: const Color(0xFFFEF0E6), texte: const Color(0xFFB54708));
-PastilleStatut _pastilleNeutre(String libelle) => PastilleStatut(libelle: libelle, fond: const Color(0xFFF1F2F4), texte: const Color(0xFF4B5563));
+PastilleStatut _pastilleActive(String libelle) =>
+    PastilleStatut(libelle: libelle, fond: const Color(0xFFEEF8F3), texte: const Color(0xFF077A44));
+PastilleStatut _pastilleAlerte(String libelle) =>
+    PastilleStatut(libelle: libelle, fond: const Color(0xFFFEF0E6), texte: const Color(0xFFB54708));
+PastilleStatut _pastilleNeutre(String libelle) =>
+    PastilleStatut(libelle: libelle, fond: const Color(0xFFF1F2F4), texte: const Color(0xFF4B5563));
 
 class EcranMesDemandes extends ConsumerStatefulWidget {
   const EcranMesDemandes({super.key});
@@ -78,7 +91,11 @@ class _EcranMesDemandesState extends ConsumerState<EcranMesDemandes> {
             titre: 'Mes demandes',
             avecRetour: true,
             action: (utilisateur?.peut('client.home.request') ?? false)
-                ? BoutonRond(icone: Icons.add_rounded, libelle: 'Nouvelle requête', surAppui: () => demander(context, ref, const PreRemplissageRequete()))
+                ? BoutonRond(
+                    icone: Icons.add_rounded,
+                    libelle: 'Nouvelle requête',
+                    surAppui: () => demander(context, ref, const PreRemplissageRequete()),
+                  )
                 : null,
           ),
           if (onglets.length > 1)
@@ -93,12 +110,19 @@ class _EcranMesDemandesState extends ConsumerState<EcranMesDemandes> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           border: Border(
-                            bottom: BorderSide(color: o == onglet ? _vert : CouleursCnx.bordure, width: o == onglet ? 2.5 : 1),
+                            bottom: BorderSide(
+                              color: o == onglet ? _vert : CouleursCnx.bordure,
+                              width: o == onglet ? 2.5 : 1,
+                            ),
                           ),
                         ),
                         child: Text(
                           o == _Onglet.domaines ? 'Capability Domains' : 'CNX Digital Platform',
-                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: o == onglet ? CouleursCnx.texte : _grisTitre),
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: o == onglet ? CouleursCnx.texte : _grisTitre,
+                          ),
                         ),
                       ),
                     ),
@@ -109,7 +133,10 @@ class _EcranMesDemandesState extends ConsumerState<EcranMesDemandes> {
             child: onglet == null || utilisateur == null
                 ? (utilisateur == null
                       ? const AffichageChargement()
-                      : const AffichageVide(titre: 'Mes demandes indisponibles', texte: "Votre compte n'a accès à aucune rubrique de Mes demandes."))
+                      : const AffichageVide(
+                          titre: 'Mes demandes indisponibles',
+                          texte: "Votre compte n'a accès à aucune rubrique de Mes demandes.",
+                        ))
                 : AffichageAsynchrone(
                     valeur: catalogue,
                     surReessai: () => ref.invalidate(catalogueCapacitesProvider),
@@ -153,13 +180,22 @@ class _ListeDomaines extends ConsumerWidget {
       children: [
         const Text('DOMAINES DE CAPACITÉS', style: _styleSurtitre),
         const SizedBox(height: 4),
-        const Text('Touchez un domaine pour voir son détail.', style: TextStyle(fontSize: 12.5, color: _grisTitre)),
+        const Text(
+          'Touchez un domaine pour voir son détail.',
+          style: TextStyle(fontSize: 12.5, color: _grisTitre),
+        ),
         const SizedBox(height: 14),
-        if (catalogue.domaines.isEmpty) const AffichageVide(titre: 'Aucun domaine', texte: "Aucun domaine de capacités n'est publié pour le moment."),
+        if (catalogue.domaines.isEmpty)
+          const AffichageVide(
+            titre: 'Aucun domaine',
+            texte: "Aucun domaine de capacités n'est publié pour le moment.",
+          ),
         for (final domaine in catalogue.domaines) ...[
           _CarteDomaine(
             domaine: domaine,
-            repartition: repartitionChargee ? repartitionDomaine(domaine, affaires.value ?? const []) : null,
+            repartition: repartitionChargee
+                ? repartitionDomaine(domaine, affaires.value ?? const [])
+                : null,
             peutDetail: utilisateur.peut('client.home.domains.detail'),
             surDetail: () => _ouvrirDomaine(context, domaine),
           ),
@@ -174,7 +210,9 @@ class _ListeDomaines extends ConsumerWidget {
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
     builder: (_) => _DetailDomaine(idDomaine: domaine.id),
   );
 }
@@ -192,14 +230,18 @@ class _IconeDomaine extends StatelessWidget {
       width: taille,
       height: taille,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: accent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(taille / 4)),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(taille / 4),
+      ),
       child: domaine.urlImageIcone != null
           ? Image.network(
               domaine.urlImageIcone!,
               width: taille * 0.46,
               height: taille * 0.46,
               fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => Icon(iconeDomaine(domaine.icone), size: taille * 0.46, color: accent),
+              errorBuilder: (_, _, _) =>
+                  Icon(iconeDomaine(domaine.icone), size: taille * 0.46, color: accent),
             )
           : Icon(iconeDomaine(domaine.icone), size: taille * 0.46, color: accent),
     );
@@ -208,7 +250,12 @@ class _IconeDomaine extends StatelessWidget {
 
 // Carte d'un domaine sur un dégradé de sa couleur ; chaque nombre de la répartition ouvre le pipeline sur son étape.
 class _CarteDomaine extends StatelessWidget {
-  const _CarteDomaine({required this.domaine, required this.repartition, required this.peutDetail, required this.surDetail});
+  const _CarteDomaine({
+    required this.domaine,
+    required this.repartition,
+    required this.peutDetail,
+    required this.surDetail,
+  });
 
   final DomaineCapacite domaine;
   final Map<pipeline.EtapePipeline, int>? repartition;
@@ -249,19 +296,29 @@ class _CarteDomaine extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(domaine.nom, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                              Text(
+                                domaine.nom,
+                                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                              ),
                               if (domaine.sousTitre.isNotEmpty) ...[
                                 const SizedBox(height: 2),
                                 Text(
                                   domaine.sousTitre.toUpperCase(),
-                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: accent),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.8,
+                                    color: accent,
+                                  ),
                                 ),
                               ],
                             ],
                           ),
                         ),
                         const SizedBox(width: 8),
-                        domaine.estEngage ? _pastilleActive('Engagé') : _pastilleNeutre('Non engagé'),
+                        domaine.estEngage
+                            ? _pastilleActive('Engagé')
+                            : _pastilleNeutre('Non engagé'),
                       ],
                     ),
                     if (peutDetail) ...[
@@ -300,16 +357,29 @@ class _CarteDomaine extends StatelessWidget {
                                 children: [
                                   FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    child: Text(switch (etape) {
-                                      pipeline.EtapePipeline.opportunite => 'OPPORTUNITÉS',
-                                      pipeline.EtapePipeline.offre => 'OFFRES',
-                                      pipeline.EtapePipeline.projet => 'PROJETS',
-                                    }, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: _grisTitre)),
+                                    child: Text(
+                                      switch (etape) {
+                                        pipeline.EtapePipeline.opportunite => 'OPPORTUNITÉS',
+                                        pipeline.EtapePipeline.offre => 'OFFRES',
+                                        pipeline.EtapePipeline.projet => 'PROJETS',
+                                      },
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.8,
+                                        color: _grisTitre,
+                                      ),
+                                    ),
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
                                     repartition == null ? '…' : '${repartition![etape]}',
-                                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: accent, decoration: TextDecoration.underline),
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: accent,
+                                      decoration: TextDecoration.underline,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -340,7 +410,9 @@ class _DetailDomaine extends ConsumerWidget {
     final catalogue = ref.watch(catalogueCapacitesProvider).value;
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
     final domaine = catalogue?.domaines.where((d) => d.id == idDomaine).firstOrNull;
-    if (catalogue == null || domaine == null || utilisateur == null) return const SizedBox(height: 200, child: AffichageChargement());
+    if (catalogue == null || domaine == null || utilisateur == null) {
+      return const SizedBox(height: 200, child: AffichageChargement());
+    }
     final peutEngager = utilisateur.peut('client.home.domains.engage');
     final accent = couleurDomaine(domaine.couleur);
 
@@ -373,19 +445,29 @@ class _DetailDomaine extends ConsumerWidget {
                         children: [
                           const Text(
                             'DOMAINE DE CAPACITÉS',
-                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1, color: _grisTitre),
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1,
+                              color: _grisTitre,
+                            ),
                           ),
-                          domaine.estEngage ? _pastilleActive('Engagé') : _pastilleNeutre('Non engagé'),
+                          domaine.estEngage
+                              ? _pastilleActive('Engagé')
+                              : _pastilleNeutre('Non engagé'),
                           if (!domaine.estEngage && peutEngager)
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 FilledButton(
-                                  onPressed: () => demander(context, ref, demandeEngagement(domaine)),
+                                  onPressed: () =>
+                                      demander(context, ref, demandeEngagement(domaine)),
                                   style: FilledButton.styleFrom(
                                     backgroundColor: CouleursCnx.primaire,
                                     visualDensity: VisualDensity.compact,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
                                   ),
                                   child: const Text("S'engager ?"),
                                 ),
@@ -393,14 +475,22 @@ class _DetailDomaine extends ConsumerWidget {
                                   tooltip: "Plus d'informations",
                                   visualDensity: VisualDensity.compact,
                                   onPressed: () => _expliquerEngagement(context),
-                                  icon: const Icon(Icons.info_outline_rounded, size: 18, color: _grisTitre),
+                                  icon: const Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 18,
+                                    color: _grisTitre,
+                                  ),
                                 ),
                               ],
                             ),
                         ],
                       ),
                     ),
-                    IconButton(tooltip: 'Fermer', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
+                    IconButton(
+                      tooltip: 'Fermer',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -412,11 +502,19 @@ class _DetailDomaine extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(domaine.nom, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
+                          Text(
+                            domaine.nom,
+                            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+                          ),
                           if (domaine.sousTitre.isNotEmpty)
                             Text(
                               domaine.sousTitre.toUpperCase(),
-                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: accent),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.8,
+                                color: accent,
+                              ),
                             ),
                         ],
                       ),
@@ -425,21 +523,38 @@ class _DetailDomaine extends ConsumerWidget {
                 ),
                 const SizedBox(height: 18),
                 if (domaine.description.isNotEmpty) ...[
-                  Text(domaine.description, style: const TextStyle(fontSize: 14.5, height: 1.6, color: Color(0xFF354155))),
+                  Text(
+                    domaine.description,
+                    style: const TextStyle(fontSize: 14.5, height: 1.6, color: Color(0xFF354155)),
+                  ),
                   const SizedBox(height: 18),
                 ],
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Chiffre(libelle: 'PROJETS', valeur: domaine.nombreProjets == 0 ? '—' : '${domaine.nombreProjets}'),
+                    _Chiffre(
+                      libelle: 'PROJETS',
+                      valeur: domaine.nombreProjets == 0 ? '—' : '${domaine.nombreProjets}',
+                    ),
                     const SizedBox(width: 8),
-                    _Chiffre(libelle: 'SUPPORT', valeur: domaine.nombreRequetes == 0 ? '—' : '${domaine.nombreRequetes}'),
+                    _Chiffre(
+                      libelle: 'SUPPORT',
+                      valeur: domaine.nombreRequetes == 0 ? '—' : '${domaine.nombreRequetes}',
+                    ),
                     const SizedBox(width: 8),
-                    _Chiffre(libelle: 'RÉFÉRENT', valeur: domaine.nomReferent.isEmpty ? 'Non désigné' : domaine.nomReferent, petit: true),
+                    _Chiffre(
+                      libelle: 'RÉFÉRENT',
+                      valeur: domaine.nomReferent.isEmpty ? 'Non désigné' : domaine.nomReferent,
+                      petit: true,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
-                _OffresDomaine(domaine: domaine, idsOffresEnCours: catalogue.idsOffresEnCours, utilisateur: utilisateur),
+                _OffresDomaine(
+                  domaine: domaine,
+                  idsOffresEnCours: catalogue.idsOffresEnCours,
+                  utilisateur: utilisateur,
+                ),
                 const SizedBox(height: 20),
                 const Text('PLATEFORMES ASSOCIÉES', style: _styleTitreSection),
                 const SizedBox(height: 10),
@@ -448,7 +563,9 @@ class _DetailDomaine extends ConsumerWidget {
                   runSpacing: 6,
                   children: [
                     for (final id in domaine.idsPlateformes)
-                      if (catalogue.plateformes.where((p) => p.id == id).firstOrNull case final plateforme?) _pastilleActive(plateforme.nom),
+                      if (catalogue.plateformes.where((p) => p.id == id).firstOrNull
+                          case final plateforme?)
+                        _pastilleActive(plateforme.nom),
                   ],
                 ),
               ],
@@ -506,12 +623,17 @@ class _DetailDomaine extends ConsumerWidget {
     context: context,
     builder: (contexte) => AlertDialog(
       icon: const Icon(Icons.info_outline_rounded, color: _vert),
-      title: const Text("S'engager sur un domaine", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+      title: const Text(
+        "S'engager sur un domaine",
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
       content: const Text(
         "S'engager sur ce domaine, c'est signaler votre intérêt pour qu'on démarre ensemble un projet orienté vers ce domaine — un membre de l'équipe CNX 4.0 vous recontactera.",
         style: TextStyle(fontSize: 13.5, height: 1.5),
       ),
-      actions: [FilledButton(onPressed: () => Navigator.of(contexte).pop(), child: const Text('Compris'))],
+      actions: [
+        FilledButton(onPressed: () => Navigator.of(contexte).pop(), child: const Text('Compris')),
+      ],
     ),
   );
 }
@@ -538,12 +660,20 @@ class _Chiffre extends StatelessWidget {
         children: [
           Text(
             libelle,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: Color(0xFFB7C0CB)),
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: Color(0xFFB7C0CB),
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             valeur,
-            style: TextStyle(fontSize: petit ? 13 : 19, fontWeight: petit ? FontWeight.w600 : FontWeight.w700),
+            style: TextStyle(
+              fontSize: petit ? 13 : 19,
+              fontWeight: petit ? FontWeight.w600 : FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -554,7 +684,11 @@ class _Chiffre extends StatelessWidget {
 // Offres d'un domaine : celles déjà demandées (« Vos offres en cours », avec le
 // suivi de la demande puis de l'élément du pipeline qui en est né), puis les autres.
 class _OffresDomaine extends ConsumerWidget {
-  const _OffresDomaine({required this.domaine, required this.idsOffresEnCours, required this.utilisateur});
+  const _OffresDomaine({
+    required this.domaine,
+    required this.idsOffresEnCours,
+    required this.utilisateur,
+  });
 
   final DomaineCapacite domaine;
   final Set<int> idsOffresEnCours;
@@ -570,11 +704,16 @@ class _OffresDomaine extends ConsumerWidget {
         children: [
           Text('OFFRES DU DOMAINE', style: _styleTitreSection),
           SizedBox(height: 8),
-          Text('Aucune offre publiée pour ce domaine pour le moment.', style: TextStyle(fontSize: 13, color: _grisTitre)),
+          Text(
+            'Aucune offre publiée pour ce domaine pour le moment.',
+            style: TextStyle(fontSize: 13, color: _grisTitre),
+          ),
         ],
       );
     }
-    final enCours = domaine.offres.where((o) => idsOffresEnCours.contains(o.id) || requetes.any((r) => r.idOffre == o.id)).toList();
+    final enCours = domaine.offres
+        .where((o) => idsOffresEnCours.contains(o.id) || requetes.any((r) => r.idOffre == o.id))
+        .toList();
     final autres = domaine.offres.where((o) => !enCours.contains(o)).toList();
     final peutDemander = utilisateur.peut('client.home.domains.request-offer');
 
@@ -584,11 +723,19 @@ class _OffresDomaine extends ConsumerWidget {
         if (enCours.isNotEmpty) ...[
           const Text('VOS OFFRES EN COURS', style: _styleTitreSection),
           const SizedBox(height: 4),
-          for (final offre in enCours) _LigneOffreEnCours(offre: offre, suivi: suiviOffre(offre, requetes, affaires), utilisateur: utilisateur),
+          for (final offre in enCours)
+            _LigneOffreEnCours(
+              offre: offre,
+              suivi: suiviOffre(offre, requetes, affaires),
+              utilisateur: utilisateur,
+            ),
           const SizedBox(height: 16),
         ],
         if (autres.isNotEmpty) ...[
-          Text(enCours.isEmpty ? 'OFFRES DU DOMAINE' : 'AUTRES OFFRES DU DOMAINE', style: _styleTitreSection),
+          Text(
+            enCours.isEmpty ? 'OFFRES DU DOMAINE' : 'AUTRES OFFRES DU DOMAINE',
+            style: _styleTitreSection,
+          ),
           const SizedBox(height: 4),
           for (final offre in autres)
             _LigneOffre(
@@ -634,7 +781,13 @@ class _LigneOffre extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(offre.libelle, style: TextStyle(fontSize: 14, fontWeight: enGras ? FontWeight.w600 : FontWeight.w500)),
+                child: Text(
+                  offre.libelle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: enGras ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
               ),
               if (offre.description.isNotEmpty)
                 IconButton(
@@ -643,9 +796,20 @@ class _LigneOffre extends StatelessWidget {
                   onPressed: () => showDialog<void>(
                     context: context,
                     builder: (contexte) => AlertDialog(
-                      title: Text(offre.libelle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                      content: Text(offre.description, style: const TextStyle(fontSize: 13.5, height: 1.5)),
-                      actions: [TextButton(onPressed: () => Navigator.of(contexte).pop(), child: const Text('Fermer'))],
+                      title: Text(
+                        offre.libelle,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
+                      content: Text(
+                        offre.description,
+                        style: const TextStyle(fontSize: 13.5, height: 1.5),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(contexte).pop(),
+                          child: const Text('Fermer'),
+                        ),
+                      ],
                     ),
                   ),
                   icon: const Icon(Icons.info_outline_rounded, size: 17, color: _grisTitre),
@@ -653,7 +817,13 @@ class _LigneOffre extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 6, children: actions),
+          Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: actions,
+          ),
         ],
       ),
     );
@@ -682,7 +852,8 @@ class _LigneOffreEnCours extends ConsumerWidget {
         actions: [
           _pastilleAlerte(derniere == null ? 'Envoyée' : support.libelleStatut(derniere.statut)),
           OutlinedButton(
-            onPressed: () => context.push(Routes.versRequetes(onglet: support.OngletRequetes.soumises.name)),
+            onPressed: () =>
+                context.push(Routes.versRequetes(onglet: support.OngletRequetes.soumises.name)),
             style: petit,
             child: const Text('Voir la demande', style: TextStyle(fontSize: 12.5)),
           ),
@@ -696,14 +867,19 @@ class _LigneOffreEnCours extends ConsumerWidget {
         for (final affaire in suivi.elements) ...[
           _pastilleEtape(affaire),
           if (pipeline.etapeDe(affaire) == pipeline.EtapePipeline.offre)
-            affaire.offreValideeLe == null ? _pastilleNeutre('En attente de validation') : _pastilleActive('Offre validée'),
+            affaire.offreValideeLe == null
+                ? _pastilleNeutre('En attente de validation')
+                : _pastilleActive('Offre validée'),
           if (pipeline.etapeDe(affaire) == pipeline.EtapePipeline.offre &&
               affaire.offreValideeLe == null &&
               utilisateur.peut('client.home.domains.validate-offer') &&
               affaire.idClientPrincipal == utilisateur.id)
             FilledButton(
               onPressed: () => _validerOffre(context, ref, affaire),
-              style: FilledButton.styleFrom(backgroundColor: CouleursCnx.primaire, visualDensity: VisualDensity.compact),
+              style: FilledButton.styleFrom(
+                backgroundColor: CouleursCnx.primaire,
+                visualDensity: VisualDensity.compact,
+              ),
               child: const Text("Valider l'offre", style: TextStyle(fontSize: 12.5)),
             ),
           if (utilisateur.peut(pipeline.etapeDe(affaire).privilege))
@@ -725,8 +901,12 @@ class _LigneOffreEnCours extends ConsumerWidget {
   Widget _pastilleEtape(AffairePipeline affaire) {
     final etape = pipeline.etapeDe(affaire);
     final statut = pipeline.libelleStatut(affaire.statut);
-    final libelle = etape.libelle.toLowerCase() == statut.trim().toLowerCase() ? etape.libelle : '${etape.libelle} · $statut';
-    return etape == pipeline.EtapePipeline.projet ? _pastilleActive(libelle) : _pastilleAlerte(libelle);
+    final libelle = etape.libelle.toLowerCase() == statut.trim().toLowerCase()
+        ? etape.libelle
+        : '${etape.libelle} · $statut';
+    return etape == pipeline.EtapePipeline.projet
+        ? _pastilleActive(libelle)
+        : _pastilleAlerte(libelle);
   }
 
   // Même confirmation que la fiche du pipeline.
@@ -735,10 +915,18 @@ class _LigneOffreEnCours extends ConsumerWidget {
       context: context,
       builder: (contexte) => AlertDialog(
         title: const Text("Valider l'offre"),
-        content: Text("Confirmez-vous la validation de l'offre « ${affaire.nom} » ? Elle passera alors au statut suivant."),
+        content: Text(
+          "Confirmez-vous la validation de l'offre « ${affaire.nom} » ? Elle passera alors au statut suivant.",
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(contexte).pop(false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.of(contexte).pop(true), child: const Text('Valider')),
+          TextButton(
+            onPressed: () => Navigator.of(contexte).pop(false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(contexte).pop(true),
+            child: const Text('Valider'),
+          ),
         ],
       ),
     );
@@ -768,7 +956,10 @@ class _ListePlateformes extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final acces = ref.watch(mesAccesPlateformesProvider).value ?? const {};
     final cnxOneActif = ref.watch(etatCnxOneProvider).value?.actif ?? false;
-    final statuts = {for (final p in catalogue.plateformes) p.id: statutPlateforme(p, acces: acces, cnxOneActif: cnxOneActif)};
+    final statuts = {
+      for (final p in catalogue.plateformes)
+        p.id: statutPlateforme(p, acces: acces, cnxOneActif: cnxOneActif),
+    };
     final actives = statuts.values.where((s) => s == StatutPlateforme.actif).length;
 
     return ListView(
@@ -782,13 +973,23 @@ class _ListePlateformes extends ConsumerWidget {
           style: const TextStyle(fontSize: 12.5, color: _grisTitre),
         ),
         const SizedBox(height: 14),
-        if (catalogue.plateformes.isEmpty) const AffichageVide(titre: 'Aucune plateforme', texte: "Aucune plateforme n'est publiée pour le moment."),
+        if (catalogue.plateformes.isEmpty)
+          const AffichageVide(
+            titre: 'Aucune plateforme',
+            texte: "Aucune plateforme n'est publiée pour le moment.",
+          ),
         for (final plateforme in catalogue.plateformes) ...[
           _CartePlateforme(
             plateforme: plateforme,
             statut: statuts[plateforme.id]!,
-            surDetail: utilisateur.peut('client.home.platforms.detail') ? () => _ouvrirPlateforme(context, plateforme, statuts[plateforme.id]!) : null,
-            action: _ActionPlateforme(plateforme: plateforme, statut: statuts[plateforme.id]!, utilisateur: utilisateur),
+            surDetail: utilisateur.peut('client.home.platforms.detail')
+                ? () => _ouvrirPlateforme(context, plateforme, statuts[plateforme.id]!)
+                : null,
+            action: _ActionPlateforme(
+              plateforme: plateforme,
+              statut: statuts[plateforme.id]!,
+              utilisateur: utilisateur,
+            ),
           ),
           const SizedBox(height: 14),
         ],
@@ -796,22 +997,35 @@ class _ListePlateformes extends ConsumerWidget {
     );
   }
 
-  void _ouvrirPlateforme(BuildContext context, PlateformeCnx plateforme, StatutPlateforme statut) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-    builder: (_) => _DetailPlateforme(
-      plateforme: plateforme,
-      statut: statut,
-      action: _ActionPlateforme(plateforme: plateforme, statut: statut, utilisateur: utilisateur, pleineLargeur: true),
-    ),
-  );
+  void _ouvrirPlateforme(BuildContext context, PlateformeCnx plateforme, StatutPlateforme statut) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        ),
+        builder: (_) => _DetailPlateforme(
+          plateforme: plateforme,
+          statut: statut,
+          action: _ActionPlateforme(
+            plateforme: plateforme,
+            statut: statut,
+            utilisateur: utilisateur,
+            pleineLargeur: true,
+          ),
+        ),
+      );
 }
 
 class _CartePlateforme extends StatelessWidget {
-  const _CartePlateforme({required this.plateforme, required this.statut, required this.surDetail, required this.action});
+  const _CartePlateforme({
+    required this.plateforme,
+    required this.statut,
+    required this.surDetail,
+    required this.action,
+  });
 
   final PlateformeCnx plateforme;
   final StatutPlateforme statut;
@@ -844,20 +1058,36 @@ class _CartePlateforme extends StatelessWidget {
                       children: [
                         Text(
                           plateforme.nom,
-                          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: sombre ? Colors.white : CouleursCnx.texte),
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: sombre ? Colors.white : CouleursCnx.texte,
+                          ),
                         ),
                         if (plateforme.accroche.isNotEmpty)
-                          Text(plateforme.accroche, style: TextStyle(fontSize: 12.5, color: sombre ? _grisTitre : const Color(0xFF6B7280))),
+                          Text(
+                            plateforme.accroche,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: sombre ? _grisTitre : const Color(0xFF6B7280),
+                            ),
+                          ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
-                  statut == StatutPlateforme.actif ? _pastilleActive(statut.libelle) : _pastilleAlerte(statut.libelle),
+                  statut == StatutPlateforme.actif
+                      ? _pastilleActive(statut.libelle)
+                      : _pastilleAlerte(statut.libelle),
                 ],
               ),
               if (plateforme.etiquettes.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Wrap(spacing: 6, runSpacing: 6, children: [for (final e in plateforme.etiquettes) _Etiquette(e, sombre: sombre)]),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [for (final e in plateforme.etiquettes) _Etiquette(e, sombre: sombre)],
+                ),
               ],
               const SizedBox(height: 14),
               Align(alignment: Alignment.centerRight, child: action),
@@ -884,7 +1114,11 @@ class _Etiquette extends StatelessWidget {
     ),
     child: Text(
       texte,
-      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: sombre ? const Color(0xFFB4B4B4) : const Color(0xFF354155)),
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: sombre ? const Color(0xFFB4B4B4) : const Color(0xFF354155),
+      ),
     ),
   );
 }
@@ -923,15 +1157,27 @@ class _DetailPlateforme extends StatelessWidget {
                   children: [
                     const Text(
                       'PLATEFORME DIGITALE',
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1, color: _grisTitre),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
+                        color: _grisTitre,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     actif ? _pastilleActive(statut.libelle) : _pastilleAlerte(statut.libelle),
                     const Spacer(),
-                    IconButton(tooltip: 'Fermer', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
+                    IconButton(
+                      tooltip: 'Fermer',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
                   ],
                 ),
-                Text(plateforme.nom, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
+                Text(
+                  plateforme.nom,
+                  style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 14),
                 if (plateforme.accroche.isNotEmpty) ...[
                   Text(
@@ -941,13 +1187,20 @@ class _DetailPlateforme extends StatelessWidget {
                   const SizedBox(height: 14),
                 ],
                 if (description.isNotEmpty) ...[
-                  Text(description, style: const TextStyle(fontSize: 14, height: 1.6, color: Color(0xFF354155))),
+                  Text(
+                    description,
+                    style: const TextStyle(fontSize: 14, height: 1.6, color: Color(0xFF354155)),
+                  ),
                   const SizedBox(height: 18),
                 ],
                 if (plateforme.etiquettes.isNotEmpty) ...[
                   const Text('CARACTÉRISTIQUES', style: _styleTitreSection),
                   const SizedBox(height: 10),
-                  Wrap(spacing: 6, runSpacing: 6, children: [for (final e in plateforme.etiquettes) _Etiquette(e)]),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [for (final e in plateforme.etiquettes) _Etiquette(e)],
+                  ),
                 ],
               ],
             ),
@@ -972,7 +1225,12 @@ class _DetailPlateforme extends StatelessWidget {
 
 // Action d'une plateforme : ouvrir CNX ONE, accès déjà actif, ou demande d'accès pré-remplie.
 class _ActionPlateforme extends ConsumerStatefulWidget {
-  const _ActionPlateforme({required this.plateforme, required this.statut, required this.utilisateur, this.pleineLargeur = false});
+  const _ActionPlateforme({
+    required this.plateforme,
+    required this.statut,
+    required this.utilisateur,
+    this.pleineLargeur = false,
+  });
 
   final PlateformeCnx plateforme;
   final StatutPlateforme statut;
@@ -989,7 +1247,11 @@ class _ActionPlateformeState extends ConsumerState<_ActionPlateforme> {
   // Avec plusieurs entreprises, le compte choisit celle à ouvrir dans CNX ONE.
   Future<void> _ouvrirCnxOne() async {
     if (Environnement.urlRetourCnxOne.isEmpty) {
-      afficherMessage(context, "L'ouverture de CNX ONE n'est pas encore configurée sur l'application.", erreur: true);
+      afficherMessage(
+        context,
+        "L'ouverture de CNX ONE n'est pas encore configurée sur l'application.",
+        erreur: true,
+      );
       return;
     }
     final etat = await ref.read(etatCnxOneProvider.future);
@@ -1006,7 +1268,10 @@ class _ActionPlateformeState extends ConsumerState<_ActionPlateforme> {
             children: [
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text('Ouvrir CNX ONE pour…', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                child: Text(
+                  'Ouvrir CNX ONE pour…',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                ),
               ),
               for (final e in etat.entreprises)
                 ListTile(
@@ -1022,7 +1287,9 @@ class _ActionPlateformeState extends ConsumerState<_ActionPlateforme> {
       if (idEntreprise == null) return;
     }
     setState(() => _ouverture = true);
-    final resultat = await ref.read(depotMesDemandesProvider).autorisationCnxOne(idEntreprise: idEntreprise);
+    final resultat = await ref
+        .read(depotMesDemandesProvider)
+        .autorisationCnxOne(idEntreprise: idEntreprise);
     if (!mounted) return;
     setState(() => _ouverture = false);
     switch (resultat) {
@@ -1037,9 +1304,17 @@ class _ActionPlateformeState extends ConsumerState<_ActionPlateforme> {
   Widget build(BuildContext context) {
     final p = widget.plateforme;
     final (libelle, action) = switch (widget.statut) {
-      StatutPlateforme.actif when p.aUnAccesNatif => (_ouverture ? 'Ouverture…' : 'Ouvrir', _ouverture ? null : _ouvrirCnxOne),
+      StatutPlateforme.actif when p.aUnAccesNatif => (
+        _ouverture ? 'Ouverture…' : 'Ouvrir',
+        _ouverture ? null : _ouvrirCnxOne,
+      ),
       StatutPlateforme.actif => ('Accès actif', null),
-      _ => ("Demander l'accès", widget.utilisateur.peut('client.home.platforms.request-access') ? () => demander(context, ref, demandeAcces(p)) : null),
+      _ => (
+        "Demander l'accès",
+        widget.utilisateur.peut('client.home.platforms.request-access')
+            ? () => demander(context, ref, demandeAcces(p))
+            : null,
+      ),
     };
     return FilledButton(
       onPressed: action,

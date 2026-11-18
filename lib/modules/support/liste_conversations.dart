@@ -16,8 +16,16 @@ class BasculeVueRequetes extends StatelessWidget {
   Widget build(BuildContext context) {
     return SegmentedButton<bool>(
       segments: const [
-        ButtonSegment(value: true, icon: Icon(Icons.forum_outlined, size: 18), label: Text('Messagerie')),
-        ButtonSegment(value: false, icon: Icon(Icons.view_agenda_outlined, size: 18), label: Text('Liste')),
+        ButtonSegment(
+          value: true,
+          icon: Icon(Icons.forum_outlined, size: 18),
+          label: Text('Messagerie'),
+        ),
+        ButtonSegment(
+          value: false,
+          icon: Icon(Icons.view_agenda_outlined, size: 18),
+          label: Text('Liste'),
+        ),
       ],
       selected: {messagerie},
       showSelectedIcon: false,
@@ -60,7 +68,9 @@ class ListeConversations extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                   decoration: BoxDecoration(
-                    border: index == 0 ? null : const Border(top: BorderSide(color: Color(0xFFF1F2F4))),
+                    border: index == 0
+                        ? null
+                        : const Border(top: BorderSide(color: Color(0xFFF1F2F4))),
                   ),
                   child: _LigneConversation(requete: requete),
                 ),
@@ -102,7 +112,11 @@ class _LigneConversation extends StatelessWidget {
                   Expanded(
                     child: Text(
                       requete.numero.isEmpty ? '#${requete.id}' : requete.numero,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.primaire),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: CouleursCnx.primaire,
+                      ),
                     ),
                   ),
                   PastilleStatutRequete(statut: requete.statut),
@@ -113,13 +127,17 @@ class _LigneConversation extends StatelessWidget {
                 requete.sujet.isEmpty ? 'Sans objet' : requete.sujet,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14, fontWeight: nonLu ? FontWeight.w800 : FontWeight.w600),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: nonLu ? FontWeight.w800 : FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
-                [if (requete.nomProjet != null) 'Projet ${requete.nomProjet}', sousTitreRequete(requete)]
-                    .where((texte) => texte.isNotEmpty)
-                    .join(' · '),
+                [
+                  if (requete.nomProjet != null) 'Projet ${requete.nomProjet}',
+                  sousTitreRequete(requete),
+                ].where((texte) => texte.isNotEmpty).join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
@@ -134,10 +152,17 @@ class _LigneConversation extends StatelessWidget {
             height: 20,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: CouleursCnx.pastille, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(
+              color: CouleursCnx.pastille,
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: Text(
               requete.nonLus > 99 ? '99+' : '${requete.nonLus}',
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
             ),
           ),
         ],

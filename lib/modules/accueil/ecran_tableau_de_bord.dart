@@ -85,7 +85,10 @@ class _Contenu extends StatelessWidget {
           espace,
         ],
         ActivitesRecentes(activites: donnees.activites),
-        if (donnees.requetesRecentes != null) ...[espace, RequetesRecentes(requetes: donnees.requetesRecentes!)],
+        if (donnees.requetesRecentes != null) ...[
+          espace,
+          RequetesRecentes(requetes: donnees.requetesRecentes!),
+        ],
       ],
     );
   }

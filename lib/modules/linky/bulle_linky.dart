@@ -30,7 +30,13 @@ const _pagesAvecLinky = {
 };
 
 // Onglets de la barre du bas : la bulle se pose au-dessus de la barre.
-const _onglets = {Routes.tableauDeBord, Routes.pipeline, Routes.rendezVous, Routes.documents, Routes.profil};
+const _onglets = {
+  Routes.tableauDeBord,
+  Routes.pipeline,
+  Routes.rendezVous,
+  Routes.documents,
+  Routes.profil,
+};
 
 // Pages avec un bouton rond « + » en bas à droite : la bulle se pose au-dessus.
 const _pagesAvecBoutonRond = {Routes.rendezVous, Routes.requetes};
@@ -59,12 +65,19 @@ class _BulleLinkyState extends ConsumerState<BulleLinky> {
   // Haut de la bulle à sa place prévue : au-dessus du bouton rond, ou à sa place.
   double _hautPrevu(MediaQueryData ecran, String chemin) {
     final bas = ecran.padding.bottom + (_onglets.contains(chemin) ? _hauteurBarreBas : 0) + _marge;
-    final auDessusDuBouton = _pagesAvecBoutonRond.contains(chemin) ? _tailleBoutonRond + 12 : (_tailleBoutonRond - _taille) / 2;
+    final auDessusDuBouton = _pagesAvecBoutonRond.contains(chemin)
+        ? _tailleBoutonRond + 12
+        : (_tailleBoutonRond - _taille) / 2;
     return ecran.size.height - bas - auDessusDuBouton - _taille;
   }
 
   ({double haut, double bas}) _limites(MediaQueryData ecran, String chemin) {
-    final basPage = ecran.size.height - ecran.padding.bottom - (_onglets.contains(chemin) ? _hauteurBarreBas : 0) - _marge - _taille;
+    final basPage =
+        ecran.size.height -
+        ecran.padding.bottom -
+        (_onglets.contains(chemin) ? _hauteurBarreBas : 0) -
+        _marge -
+        _taille;
     return (haut: ecran.padding.top + 76, bas: basPage);
   }
 
@@ -94,14 +107,19 @@ class _BulleLinkyState extends ConsumerState<BulleLinky> {
         // Page du dessus, y compris une page ouverte par-dessus (le chat, les Requêtes).
         final chemin = routeur.state.uri.path;
         // Clavier ouvert : la bulle s'efface pour ne rien cacher.
-        if (!connecte || !_pagesAvecLinky.contains(chemin) || ecran.viewInsets.bottom > 0) return const SizedBox.shrink();
+        if (!connecte || !_pagesAvecLinky.contains(chemin) || ecran.viewInsets.bottom > 0) {
+          return const SizedBox.shrink();
+        }
 
         final limites = _limites(ecran, chemin);
         // Alignée sur le centre du bouton rond (56 px) de la page.
-        final droite = _marge + (_tailleBoutonRond - _taille) / 2;
+        const droite = _marge + (_tailleBoutonRond - _taille) / 2;
         final repos = Offset(
           _aDroite ? ecran.size.width - droite - _taille : droite,
-          (_hautPrevu(ecran, chemin) + _decalage).clamp(limites.haut, math.max(limites.haut, limites.bas)),
+          (_hautPrevu(ecran, chemin) + _decalage).clamp(
+            limites.haut,
+            math.max(limites.haut, limites.bas),
+          ),
         );
         final glisse = _enGlissement != null;
         final position = _enGlissement ?? repos;
@@ -120,7 +138,8 @@ class _BulleLinkyState extends ConsumerState<BulleLinky> {
                 child: GestureDetector(
                   onTap: () => _ouvrir(routeur),
                   onPanStart: (_) => setState(() => _enGlissement = position),
-                  onPanUpdate: (details) => setState(() => _enGlissement = (_enGlissement ?? position) + details.delta),
+                  onPanUpdate: (details) =>
+                      setState(() => _enGlissement = (_enGlissement ?? position) + details.delta),
                   onPanEnd: (_) => _relacher(ecran, chemin),
                   onPanCancel: () => _relacher(ecran, chemin),
                   child: AnimatedScale(

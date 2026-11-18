@@ -22,10 +22,9 @@ abstract final class ThemeCnx {
       scaffoldBackgroundColor: CouleursCnx.fondEcran,
     );
 
-    final textes = GoogleFonts.interTextTheme(base.textTheme).apply(
-      bodyColor: CouleursCnx.texte,
-      displayColor: CouleursCnx.texte,
-    );
+    final textes = GoogleFonts.interTextTheme(
+      base.textTheme,
+    ).apply(bodyColor: CouleursCnx.texte, displayColor: CouleursCnx.texte);
 
     final bordureChamp = OutlineInputBorder(
       borderRadius: BorderRadius.circular(rayonChamp),
@@ -50,9 +49,7 @@ abstract final class ThemeCnx {
         focusedBorder: bordureChamp.copyWith(
           borderSide: const BorderSide(color: CouleursCnx.primaire, width: 1.5),
         ),
-        errorBorder: bordureChamp.copyWith(
-          borderSide: const BorderSide(color: CouleursCnx.erreur),
-        ),
+        errorBorder: bordureChamp.copyWith(borderSide: const BorderSide(color: CouleursCnx.erreur)),
         focusedErrorBorder: bordureChamp.copyWith(
           borderSide: const BorderSide(color: CouleursCnx.erreur, width: 1.5),
         ),

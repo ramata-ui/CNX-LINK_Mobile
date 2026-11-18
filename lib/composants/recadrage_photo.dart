@@ -9,8 +9,8 @@ import 'package:path_provider/path_provider.dart';
 // la photo se déplace et s'agrandit au doigt, un bouton la fait pivoter d'un quart
 // de tour. « Valider » renvoie le carré recadré (512 px), « Annuler » rien.
 Future<File?> recadrerPhoto(BuildContext context, File photo) => Navigator.of(context).push<File>(
-      MaterialPageRoute(fullscreenDialog: true, builder: (_) => _EcranRecadrage(photo: photo)),
-    );
+  MaterialPageRoute(fullscreenDialog: true, builder: (_) => _EcranRecadrage(photo: photo)),
+);
 
 class _EcranRecadrage extends StatefulWidget {
   const _EcranRecadrage({required this.photo});
@@ -83,7 +83,10 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
     _affichee = Size(image.width * echelle, image.height * echelle);
     _cadre = cadre;
     // Modifiée sur place, sans prévenir : on est en pleine construction de l'écran.
-    _transformation.value.setFrom(Matrix4.identity()..translateByDouble(-(_affichee.width - cadre) / 2, -(_affichee.height - cadre) / 2, 0, 1));
+    _transformation.value.setFrom(
+      Matrix4.identity()
+        ..translateByDouble(-(_affichee.width - cadre) / 2, -(_affichee.height - cadre) / 2, 0, 1),
+    );
   }
 
   Future<void> _valider() async {
@@ -112,7 +115,9 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
       final octets = await carre.toByteData(format: ui.ImageByteFormat.png);
       carre.dispose();
       final dossier = await getTemporaryDirectory();
-      final fichier = File('${dossier.path}/photo_profil_${DateTime.now().millisecondsSinceEpoch}.png');
+      final fichier = File(
+        '${dossier.path}/photo_profil_${DateTime.now().millisecondsSinceEpoch}.png',
+      );
       await fichier.writeAsBytes(octets!.buffer.asUint8List());
       if (mounted) Navigator.of(context).pop(fichier);
     } catch (_) {
@@ -143,10 +148,17 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
                     icon: const Icon(Icons.close_rounded, color: Colors.white),
                   ),
                   const Expanded(
-                    child: Text('Recadrer la photo', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      'Recadrer la photo',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                   IconButton(
-                    tooltip: "Faire pivoter",
+                    tooltip: 'Faire pivoter',
                     onPressed: image == null || _enregistrement ? null : _pivoter,
                     icon: const Icon(Icons.rotate_90_degrees_cw_outlined, color: Colors.white),
                   ),
@@ -183,7 +195,9 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
                                     child: RawImage(image: image, fit: BoxFit.fill),
                                   ),
                                 ),
-                                const IgnorePointer(child: CustomPaint(size: Size.infinite, painter: _MasqueRond())),
+                                const IgnorePointer(
+                                  child: CustomPaint(size: Size.infinite, painter: _MasqueRond()),
+                                ),
                               ],
                             ),
                           ),
@@ -196,7 +210,10 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(_erreur!, style: const TextStyle(color: Color(0xFFFCA5A5))),
               ),
-            const Text('Déplacez et agrandissez la photo avec vos doigts', style: TextStyle(color: Colors.white60, fontSize: 12.5)),
+            const Text(
+              'Déplacez et agrandissez la photo avec vos doigts',
+              style: TextStyle(color: Colors.white60, fontSize: 12.5),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
               child: Row(
@@ -204,7 +221,10 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
                   Expanded(
                     child: TextButton(
                       onPressed: _enregistrement ? null : () => Navigator.of(context).pop(),
-                      style: TextButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size.fromHeight(48)),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(48),
+                      ),
                       child: const Text('Annuler', style: TextStyle(fontSize: 15.5)),
                     ),
                   ),
@@ -218,8 +238,17 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                       ),
                       child: _enregistrement
-                          ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                          : const Text('Valider', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Valider',
+                              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
+                            ),
                     ),
                   ),
                 ],
@@ -245,10 +274,13 @@ class _MasqueRond extends CustomPainter {
       ..addOval(cercle);
     canvas
       ..drawPath(autour, Paint()..color = const Color(0xB3000000))
-      ..drawOval(cercle, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = Colors.white);
+      ..drawOval(
+        cercle,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = Colors.white,
+      );
   }
 
   @override

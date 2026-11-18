@@ -37,26 +37,57 @@ void main() {
     expect(couleurDomaine('bleu').toARGB32(), 0xFF099955);
   });
 
-  test("accroche et abréviation : saisie, sinon initiales des mots significatifs", () {
-    expect(ajouterAbreviation('Socle technique et infrastructure', ''), 'Socle technique et infrastructure (STI)');
+  test('accroche et abréviation : saisie, sinon initiales des mots significatifs', () {
+    expect(
+      ajouterAbreviation('Socle technique et infrastructure', ''),
+      'Socle technique et infrastructure (STI)',
+    );
     expect(ajouterAbreviation('Paie', ''), 'Paie');
     expect(ajouterAbreviation('Gestion des talents', 'GDT'), 'Gestion des talents (GDT)');
   });
 
   test('répartition des affaires du domaine par étape', () {
-    AffairePipeline affaire(int id, String statut, String code) =>
-        AffairePipeline.depuisJson({'id': id, 'name': 'A$id', 'status': statut, 'project_types': [{'code': code, 'label': code}]});
-    final affaires = [affaire(1, 'opportunite', 'EXO_GO'), affaire(2, 'evaluation', 'EXO_GO'), affaire(3, 'realisation', 'EXO_GO'), affaire(4, 'realisation', 'DATA_GO')];
-    expect(repartitionDomaine(domaine, affaires), {EtapePipeline.opportunite: 1, EtapePipeline.offre: 1, EtapePipeline.projet: 1});
+    AffairePipeline affaire(int id, String statut, String code) => AffairePipeline.depuisJson({
+      'id': id,
+      'name': 'A$id',
+      'status': statut,
+      'project_types': [
+        {'code': code, 'label': code},
+      ],
+    });
+    final affaires = [
+      affaire(1, 'opportunite', 'EXO_GO'),
+      affaire(2, 'evaluation', 'EXO_GO'),
+      affaire(3, 'realisation', 'EXO_GO'),
+      affaire(4, 'realisation', 'DATA_GO'),
+    ];
+    expect(repartitionDomaine(domaine, affaires), {
+      EtapePipeline.opportunite: 1,
+      EtapePipeline.offre: 1,
+      EtapePipeline.projet: 1,
+    });
   });
 
   test("statut d'une plateforme : CNX ONE selon son accès, les autres selon l'accès réel", () {
-    final cnxOne = PlateformeCnx.depuisJson({'id': 1, 'name': 'CNX ONE', 'has_real_access_check': true});
+    final cnxOne = PlateformeCnx.depuisJson({
+      'id': 1,
+      'name': 'CNX ONE',
+      'has_real_access_check': true,
+    });
     final autre = PlateformeCnx.depuisJson({'id': 2, 'name': 'CNX INFRA'});
-    expect(statutPlateforme(cnxOne, acces: const {}, cnxOneActif: false), StatutPlateforme.nonActive);
+    expect(
+      statutPlateforme(cnxOne, acces: const {}, cnxOneActif: false),
+      StatutPlateforme.nonActive,
+    );
     expect(statutPlateforme(cnxOne, acces: const {}, cnxOneActif: true), StatutPlateforme.actif);
-    expect(statutPlateforme(autre, acces: const {2: true}, cnxOneActif: false), StatutPlateforme.actif);
-    expect(statutPlateforme(autre, acces: const {}, cnxOneActif: false), StatutPlateforme.surDemande);
+    expect(
+      statutPlateforme(autre, acces: const {2: true}, cnxOneActif: false),
+      StatutPlateforme.actif,
+    );
+    expect(
+      statutPlateforme(autre, acces: const {}, cnxOneActif: false),
+      StatutPlateforme.surDemande,
+    );
   });
 
   test('demande pré-remplie : type imposé par la cible, sinon par le libellé', () {

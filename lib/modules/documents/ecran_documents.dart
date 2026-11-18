@@ -97,7 +97,11 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
       child: Column(
         children: [
           const Entete(titre: 'Documents'),
-          Expanded(child: utilisateur == null ? const AffichageChargement() : _contenu(utilisateur, DroitsDocuments.de(utilisateur))),
+          Expanded(
+            child: utilisateur == null
+                ? const AffichageChargement()
+                : _contenu(utilisateur, DroitsDocuments.de(utilisateur)),
+          ),
         ],
       ),
     );
@@ -118,11 +122,23 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
         if (niveau == null)
           _BandeauEntreprise(utilisateur: utilisateur)
         else
-          _FilAriane(racine: _nomEntreprise(utilisateur), chemin: [for (final n in _chemin) n.libelle], surEtape: _revenirA),
+          _FilAriane(
+            racine: _nomEntreprise(utilisateur),
+            chemin: [for (final n in _chemin) n.libelle],
+            surEtape: _revenirA,
+          ),
         Expanded(
           child: switch (niveau) {
-            null => _VueRacine(droits: droits, surZone: (e) => _ouvrirNiveau(_Zone(e)), surAutres: () => _ouvrirNiveau(const _Autres())),
-            _Zone(:final etape) => _VueZone(etape: etape, droits: droits, surElement: (id, nom) => _ouvrirNiveau(_Element(id, nom))),
+            null => _VueRacine(
+              droits: droits,
+              surZone: (e) => _ouvrirNiveau(_Zone(e)),
+              surAutres: () => _ouvrirNiveau(const _Autres()),
+            ),
+            _Zone(:final etape) => _VueZone(
+              etape: etape,
+              droits: droits,
+              surElement: (id, nom) => _ouvrirNiveau(_Element(id, nom)),
+            ),
             _Element(:final id) => _VueElement(
               idProjet: id,
               droits: droits,
@@ -135,7 +151,10 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
               idEnCours: _idEnCours,
               surDocument: _ouvrirDocument,
             ),
-            _Autres() => _VueAutres(droits: droits, surModule: (cle, libelle) => _ouvrirNiveau(_Noeud(cle, libelle))),
+            _Autres() => _VueAutres(
+              droits: droits,
+              surModule: (cle, libelle) => _ouvrirNiveau(_Noeud(cle, libelle)),
+            ),
             _Noeud(:final cle) => _VueNoeud(
               cle: cle,
               droits: droits,
@@ -179,11 +198,15 @@ class _VueRacine extends ConsumerWidget {
     final racine = modules.isEmpty ? null : ref.watch(noeudDocumentsProvider(''));
     if (pipeline?.isLoading ?? false) return const AffichageChargement();
     if (pipeline?.error case final erreur?) {
-      return AffichageErreur(message: '$erreur', surReessai: () => ref.invalidate(_elementsParEtapeProvider));
+      return AffichageErreur(
+        message: '$erreur',
+        surReessai: () => ref.invalidate(_elementsParEtapeProvider),
+      );
     }
     final parEtape = pipeline?.value ?? const {};
     final nombreAutres = [
-      for (final module in modules) racine?.value?.dossiers.where((d) => d.cle == module.cle).firstOrNull?.nombre ?? 0,
+      for (final module in modules)
+        racine?.value?.dossiers.where((d) => d.cle == module.cle).firstOrNull?.nombre ?? 0,
     ].fold(0, (a, b) => a + b);
 
     return _Liste(
@@ -239,14 +262,20 @@ class _VueZone extends ConsumerWidget {
       contenu: (parEtape) {
         final elements = [...?parEtape[etape]];
         // Sans nombres affichés : ordre alphabétique seul.
-        if (droits.masqueNombres) elements.sort((a, b) => a.nom.toLowerCase().compareTo(b.nom.toLowerCase()));
+        if (droits.masqueNombres) {
+          elements.sort((a, b) => a.nom.toLowerCase().compareTo(b.nom.toLowerCase()));
+        }
         if (elements.isEmpty) {
           final mot = switch (etape) {
             EtapePipeline.opportunite => "d'opportunité",
             EtapePipeline.offre => "d'offre",
             EtapePipeline.projet => 'de projet',
           };
-          return AffichageVide(icone: iconesEtape[etape]!, titre: 'Aucun élément', texte: "Votre entreprise n'a pas encore $mot.");
+          return AffichageVide(
+            icone: iconesEtape[etape]!,
+            titre: 'Aucun élément',
+            texte: "Votre entreprise n'a pas encore $mot.",
+          );
         }
         return _Liste(
           compte: libelleNombreElements(etape, elements.length),
@@ -294,7 +323,11 @@ class _VueElement extends ConsumerWidget {
             if (groupe.documents.any(droits.voitDocument)) groupe,
         ];
         if (visibles.isEmpty) {
-          return const AffichageVide(icone: Icons.folder_open_rounded, titre: 'Aucun document', texte: "Rien n'a encore été déposé ici.");
+          return const AffichageVide(
+            icone: Icons.folder_open_rounded,
+            titre: 'Aucun document',
+            texte: "Rien n'a encore été déposé ici.",
+          );
         }
         return _Liste(
           compte: '${visibles.length} catégorie${visibles.length > 1 ? 's' : ''}',
@@ -303,7 +336,9 @@ class _VueElement extends ConsumerWidget {
             for (final groupe in visibles)
               _CarteDossier(
                 icone: Icons.folder_rounded,
-                couleur: groupe.idCategorie == null ? const Color(0xFF8D97A5) : CouleursCnx.primaireVif,
+                couleur: groupe.idCategorie == null
+                    ? const Color(0xFF8D97A5)
+                    : CouleursCnx.primaireVif,
                 titre: groupe.libelle,
                 details: libelleNombreFichiers(groupe.documents.where(droits.voitDocument).length),
                 surAppui: () => surCategorie(groupe.cle, groupe.libelle),
@@ -337,9 +372,10 @@ class _VueCategorie extends ConsumerWidget {
       valeur: ref.watch(_groupesElementProvider(cleElement)),
       surReessai: () => ref.invalidate(documentsElementProvider(cleElement)),
       contenu: (groupes) {
-        final documents = (groupes.where((g) => g.cle == cle).firstOrNull?.documents ?? const <DocumentEspace>[])
-            .where(droits.voitDocument)
-            .toList();
+        final documents =
+            (groupes.where((g) => g.cle == cle).firstOrNull?.documents ?? const <DocumentEspace>[])
+                .where(droits.voitDocument)
+                .toList();
         if (documents.isEmpty) {
           return const AffichageVide(
             icone: Icons.folder_open_rounded,
@@ -400,7 +436,13 @@ class _VueAutres extends ConsumerWidget {
 
 // Requêtes, Rendez-vous, Annonces : dossiers et documents tels que le serveur les range.
 class _VueNoeud extends ConsumerWidget {
-  const _VueNoeud({required this.cle, required this.droits, required this.idEnCours, required this.surDossier, required this.surDocument});
+  const _VueNoeud({
+    required this.cle,
+    required this.droits,
+    required this.idEnCours,
+    required this.surDossier,
+    required this.surDocument,
+  });
 
   final String cle;
   final DroitsDocuments droits;
@@ -423,8 +465,10 @@ class _VueNoeud extends ConsumerWidget {
         }
         return _Liste(
           compte: [
-            if (noeud.dossiers.isNotEmpty) '${noeud.dossiers.length} dossier${noeud.dossiers.length > 1 ? 's' : ''}',
-            if (noeud.documents.isNotEmpty) '${noeud.documents.length} document${noeud.documents.length > 1 ? 's' : ''}',
+            if (noeud.dossiers.isNotEmpty)
+              '${noeud.dossiers.length} dossier${noeud.dossiers.length > 1 ? 's' : ''}',
+            if (noeud.documents.isNotEmpty)
+              '${noeud.documents.length} document${noeud.documents.length > 1 ? 's' : ''}',
           ].join(' · '),
           surRechargement: () => ref.refresh(noeudDocumentsProvider(cle).future),
           enfants: [
@@ -462,37 +506,44 @@ class _ElementPipeline {
 
 // Éléments du pipeline par étape : ceux de l'arbre (avec leur nombre de
 // documents) et ceux encore sans document ; d'abord ceux qui en ont, puis par nom.
-final _elementsParEtapeProvider = FutureProvider.autoDispose<Map<EtapePipeline, List<_ElementPipeline>>>((ref) async {
-  final affaires = await ref.watch(affairesProvider.future);
-  final pipeline = await ref.watch(noeudDocumentsProvider('module:pipeline').future);
-  final parId = {for (final affaire in affaires) affaire.id: affaire};
-  final nombres = <int, int>{};
-  for (final dossier in pipeline.dossiers) {
-    final id = int.tryParse(RegExp(r'^project:(\d+)$').firstMatch(dossier.cle)?.group(1) ?? '');
-    if (id != null) nombres[id] = dossier.nombre;
-  }
-  final parEtape = <EtapePipeline, List<_ElementPipeline>>{};
-  final ids = {...nombres.keys, ...parId.keys};
-  for (final id in ids) {
-    final AffairePipeline? affaire = parId[id];
-    final etape = affaire == null ? EtapePipeline.projet : etapeDe(affaire);
-    final libelle = affaire?.nom ?? pipeline.dossiers.firstWhere((d) => d.cle == 'project:$id').libelle;
-    (parEtape[etape] ??= []).add(_ElementPipeline(id: id, nom: libelle, nombre: nombres[id] ?? 0));
-  }
-  for (final liste in parEtape.values) {
-    liste.sort((a, b) {
-      final avecDocuments = (b.nombre > 0 ? 1 : 0) - (a.nombre > 0 ? 1 : 0);
-      return avecDocuments != 0 ? avecDocuments : a.nom.toLowerCase().compareTo(b.nom.toLowerCase());
+final _elementsParEtapeProvider =
+    FutureProvider.autoDispose<Map<EtapePipeline, List<_ElementPipeline>>>((ref) async {
+      final affaires = await ref.watch(affairesProvider.future);
+      final pipeline = await ref.watch(noeudDocumentsProvider('module:pipeline').future);
+      final parId = {for (final affaire in affaires) affaire.id: affaire};
+      final nombres = <int, int>{};
+      for (final dossier in pipeline.dossiers) {
+        final id = int.tryParse(RegExp(r'^project:(\d+)$').firstMatch(dossier.cle)?.group(1) ?? '');
+        if (id != null) nombres[id] = dossier.nombre;
+      }
+      final parEtape = <EtapePipeline, List<_ElementPipeline>>{};
+      final ids = {...nombres.keys, ...parId.keys};
+      for (final id in ids) {
+        final AffairePipeline? affaire = parId[id];
+        final etape = affaire == null ? EtapePipeline.projet : etapeDe(affaire);
+        final libelle =
+            affaire?.nom ?? pipeline.dossiers.firstWhere((d) => d.cle == 'project:$id').libelle;
+        (parEtape[etape] ??= []).add(
+          _ElementPipeline(id: id, nom: libelle, nombre: nombres[id] ?? 0),
+        );
+      }
+      for (final liste in parEtape.values) {
+        liste.sort((a, b) {
+          final avecDocuments = (b.nombre > 0 ? 1 : 0) - (a.nombre > 0 ? 1 : 0);
+          return avecDocuments != 0
+              ? avecDocuments
+              : a.nom.toLowerCase().compareTo(b.nom.toLowerCase());
+        });
+      }
+      return parEtape;
     });
-  }
-  return parEtape;
-});
 
-final _groupesElementProvider = FutureProvider.autoDispose.family<List<GroupeCategorie>, ({int id, bool avecPhases})>((ref, cle) async {
-  final documents = await ref.watch(documentsElementProvider(cle).future);
-  final categories = await ref.watch(categoriesDocumentsProvider.future);
-  return grouperParCategorie(documents, categories);
-});
+final _groupesElementProvider = FutureProvider.autoDispose
+    .family<List<GroupeCategorie>, ({int id, bool avecPhases})>((ref, cle) async {
+      final documents = await ref.watch(documentsElementProvider(cle).future);
+      final categories = await ref.watch(categoriesDocumentsProvider.future);
+      return grouperParCategorie(documents, categories);
+    });
 
 // ----- Composants -----
 
@@ -522,7 +573,9 @@ class _BandeauEntreprise extends StatelessWidget {
         .where((m) => m.isNotEmpty)
         .toList();
     if (mots.isEmpty) return '?';
-    final texte = mots.length > 1 ? '${mots[0][0]}${mots[1][0]}' : mots[0].substring(0, mots[0].length < 2 ? mots[0].length : 2);
+    final texte = mots.length > 1
+        ? '${mots[0][0]}${mots[1][0]}'
+        : mots[0].substring(0, mots[0].length < 2 ? mots[0].length : 2);
     return texte.toUpperCase();
   }
 
@@ -563,7 +616,10 @@ class _BandeauEntreprise extends StatelessWidget {
               width: 52,
               height: 52,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+              ),
               alignment: Alignment.center,
               child: logo == null
                   ? initiales
@@ -582,14 +638,24 @@ class _BandeauEntreprise extends StatelessWidget {
                 children: [
                   const Text(
                     'ESPACE DOCUMENTAIRE',
-                    style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                    style: TextStyle(
+                      color: Color(0xCCFFFFFF),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     nom,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, height: 1.2),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
                   ),
                   if (utilisateur.libelleRole.isNotEmpty) ...[
                     const SizedBox(height: 2),
@@ -637,7 +703,12 @@ class _FilAriane extends StatelessWidget {
             child: Row(
               children: [
                 for (final (index, libelle) in etapes.indexed) ...[
-                  if (index > 0) const Icon(Icons.chevron_right_rounded, size: 18, color: CouleursCnx.texteSecondaire),
+                  if (index > 0)
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: CouleursCnx.texteSecondaire,
+                    ),
                   TextButton.icon(
                     onPressed: index == etapes.length - 1 ? null : () => surEtape(index),
                     // L'entreprise reste repérable en tête du chemin.
@@ -656,7 +727,9 @@ class _FilAriane extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13.5,
-                          fontWeight: index == 0 || index == etapes.length - 1 ? FontWeight.w700 : FontWeight.w600,
+                          fontWeight: index == 0 || index == etapes.length - 1
+                              ? FontWeight.w700
+                              : FontWeight.w600,
                         ),
                       ),
                     ),
@@ -694,7 +767,12 @@ class _Liste extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10, left: 2),
               child: Text(
                 compte!.toUpperCase(),
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: CouleursCnx.texteSecondaire),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                  color: CouleursCnx.texteSecondaire,
+                ),
               ),
             ),
           if (enfants.isNotEmpty)
@@ -732,14 +810,23 @@ class _Pastille extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: BoxDecoration(color: couleur.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: couleur.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Icon(icone, color: couleur, size: 21),
     );
   }
 }
 
 class _CarteDossier extends StatelessWidget {
-  const _CarteDossier({required this.icone, required this.couleur, required this.titre, required this.details, required this.surAppui});
+  const _CarteDossier({
+    required this.icone,
+    required this.couleur,
+    required this.titre,
+    required this.details,
+    required this.surAppui,
+  });
 
   final IconData icone;
   final Color couleur;
@@ -770,7 +857,10 @@ class _CarteDossier extends StatelessWidget {
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
-                    Text(details, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
+                    Text(
+                      details,
+                      style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+                    ),
                   ],
                 ),
               ),
@@ -859,7 +949,11 @@ class _LigneDocument extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               if (enCours)
-                const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               else if (peutOuvrir)
                 const Icon(Icons.download_rounded, size: 20, color: CouleursCnx.primaire),
             ],

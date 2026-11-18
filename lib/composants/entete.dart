@@ -53,7 +53,8 @@ class Entete extends StatelessWidget {
                 BoutonRond(
                   icone: Icons.chevron_left_rounded,
                   libelle: 'Retour',
-                  surAppui: () => context.canPop() ? context.pop() : context.go(Routes.tableauDeBord),
+                  surAppui: () =>
+                      context.canPop() ? context.pop() : context.go(Routes.tableauDeBord),
                 ),
                 const SizedBox(width: 8),
               ] else
@@ -68,7 +69,11 @@ class Entete extends StatelessWidget {
               ),
               if (surRecherche != null) ...[
                 const SizedBox(width: 8),
-                BoutonRond(icone: Icons.search_rounded, libelle: 'Rechercher', surAppui: surRecherche!),
+                BoutonRond(
+                  icone: Icons.search_rounded,
+                  libelle: 'Rechercher',
+                  surAppui: surRecherche!,
+                ),
               ],
               if (action != null) ...[const SizedBox(width: 8), action!],
               if (afficherNotifications) ...[
@@ -108,12 +113,20 @@ extension on Entete {
                     label: 'CNX Link',
                     image: true,
                     // Logo officiel du site (v3) : « CNX » vert, « Link » argent.
-                    child: Image.asset('assets/images/logo_cnx_link_v3.png', height: 30, fit: BoxFit.contain),
+                    child: Image.asset(
+                      'assets/images/logo_cnx_link_v3.png',
+                      height: 30,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
               if (surRecherche != null) ...[
-                BoutonRond(icone: Icons.search_rounded, libelle: 'Rechercher', surAppui: surRecherche!),
+                BoutonRond(
+                  icone: Icons.search_rounded,
+                  libelle: 'Rechercher',
+                  surAppui: surRecherche!,
+                ),
                 const SizedBox(width: 8),
               ],
               if (action != null) ...[action!, const SizedBox(width: 8)],
@@ -172,7 +185,9 @@ class _BoutonNotifications extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nonLues = nonLuesForcees > 0 ? nonLuesForcees : ref.watch(nombreNotificationsNonLuesProvider).value ?? 0;
+    final nonLues = nonLuesForcees > 0
+        ? nonLuesForcees
+        : ref.watch(nombreNotificationsNonLuesProvider).value ?? 0;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -189,11 +204,18 @@ class _BoutonNotifications extends ConsumerWidget {
               constraints: const BoxConstraints(minWidth: 18),
               height: 18,
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(color: CouleursCnx.pastille, borderRadius: BorderRadius.circular(9)),
+              decoration: BoxDecoration(
+                color: CouleursCnx.pastille,
+                borderRadius: BorderRadius.circular(9),
+              ),
               alignment: Alignment.center,
               child: Text(
                 nonLues > 99 ? '99+' : '$nonLues',
-                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),

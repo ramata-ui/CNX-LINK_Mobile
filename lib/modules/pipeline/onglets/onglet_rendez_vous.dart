@@ -16,7 +16,12 @@ import 'bloc_fiche.dart';
 // ses rendez-vous (visibles de tout membre du projet, même non invité), filtrés par
 // période, et la prise de rendez-vous sur les créneaux du référent en priorité.
 class OngletRendezVous extends ConsumerStatefulWidget {
-  const OngletRendezVous({super.key, required this.affaire, required this.peutReserver, required this.peutOuvrir});
+  const OngletRendezVous({
+    super.key,
+    required this.affaire,
+    required this.peutReserver,
+    required this.peutOuvrir,
+  });
 
   final AffairePipeline affaire;
   final bool peutReserver;
@@ -37,14 +42,20 @@ class _OngletRendezVousState extends ConsumerState<OngletRendezVous> {
       valeur: rendezVous,
       surReessai: () => ref.invalidate(rendezVousProjetProvider(widget.affaire.id)),
       contenu: (liste) {
-        final affiches = liste.where((r) => correspondALaPeriode(r, _periode)).toList()..sort((a, b) => b.debut.compareTo(a.debut));
+        final affiches = liste.where((r) => correspondALaPeriode(r, _periode)).toList()
+          ..sort((a, b) => b.debut.compareTo(a.debut));
 
         return ListeOnglet(
           surRechargement: () => ref.refresh(rendezVousProjetProvider(widget.affaire.id).future),
           enfants: [
             if (widget.peutReserver)
               FilledButton.icon(
-                onPressed: () => context.push(Routes.versPrendreRendezVous(idProjet: widget.affaire.id, idReferent: widget.affaire.idReferent)),
+                onPressed: () => context.push(
+                  Routes.versPrendreRendezVous(
+                    idProjet: widget.affaire.id,
+                    idReferent: widget.affaire.idReferent,
+                  ),
+                ),
                 icon: const Icon(Icons.event_available_rounded),
                 label: const Text('Prendre un rendez-vous'),
                 style: FilledButton.styleFrom(
@@ -69,10 +80,16 @@ class _OngletRendezVousState extends ConsumerState<OngletRendezVous> {
                             reveler();
                             setState(() => _periode = periode);
                           },
-                          labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: periode == _periode ? Colors.white : CouleursCnx.texte),
+                          labelStyle: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: periode == _periode ? Colors.white : CouleursCnx.texte,
+                          ),
                           selectedColor: CouleursCnx.texte,
                           backgroundColor: CouleursCnx.surface,
-                          side: BorderSide(color: periode == _periode ? CouleursCnx.texte : CouleursCnx.bordure),
+                          side: BorderSide(
+                            color: periode == _periode ? CouleursCnx.texte : CouleursCnx.bordure,
+                          ),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
                       ),
@@ -84,11 +101,18 @@ class _OngletRendezVousState extends ConsumerState<OngletRendezVous> {
               AffichageVide(
                 icone: Icons.event_outlined,
                 titre: 'Aucun rendez-vous',
-                texte: _periode == PeriodeRendezVous.tout ? "Aucun rendez-vous lié à cette affaire pour l'instant." : 'Aucun rendez-vous sur cette période.',
+                texte: _periode == PeriodeRendezVous.tout
+                    ? "Aucun rendez-vous lié à cette affaire pour l'instant."
+                    : 'Aucun rendez-vous sur cette période.',
               )
             else
               for (final r in affiches)
-                CarteRendezVous(rendezVous: r, surAppui: widget.peutOuvrir ? () => context.push(Routes.versDetailRendezVous(r.id)) : null),
+                CarteRendezVous(
+                  rendezVous: r,
+                  surAppui: widget.peutOuvrir
+                      ? () => context.push(Routes.versDetailRendezVous(r.id))
+                      : null,
+                ),
           ],
         );
       },

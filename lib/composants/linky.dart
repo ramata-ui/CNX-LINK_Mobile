@@ -108,7 +108,9 @@ class _ImageLinkyState extends State<ImageLinky> {
     setState(() => _image = trame.image);
     ancienne?.dispose();
     if (codec.frameCount > 1) {
-      final duree = trame.duration == Duration.zero ? const Duration(milliseconds: 100) : trame.duration;
+      final duree = trame.duration == Duration.zero
+          ? const Duration(milliseconds: 100)
+          : trame.duration;
       _minuterie = Timer(duree, () => _suivante(serie));
     }
   }
@@ -130,7 +132,14 @@ class _ImageLinkyState extends State<ImageLinky> {
 
   @override
   Widget build(BuildContext context) {
-    final image = RawImage(image: _image, width: widget.taille, height: widget.taille, fit: BoxFit.contain);
-    return widget.description == null ? ExcludeSemantics(child: image) : Semantics(label: widget.description, image: true, child: image);
+    final image = RawImage(
+      image: _image,
+      width: widget.taille,
+      height: widget.taille,
+      fit: BoxFit.contain,
+    );
+    return widget.description == null
+        ? ExcludeSemantics(child: image)
+        : Semantics(label: widget.description, image: true, child: image);
   }
 }

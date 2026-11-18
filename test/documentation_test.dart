@@ -18,14 +18,24 @@ const _module = ModuleDocumentation(
       resume: 'Les onglets et les vues.',
       etapes: [
         EtapeDocumentation(titre: 'Les onglets', texte: 'Quatre onglets.'),
-        EtapeDocumentation(titre: 'Vue Kanban', texte: 'Une colonne par statut.', privilege: 'client.support.submitted'),
+        EtapeDocumentation(
+          titre: 'Vue Kanban',
+          texte: 'Une colonne par statut.',
+          privilege: 'client.support.submitted',
+        ),
       ],
     ),
     ArticleDocumentation(
       id: 'creer',
       titre: 'Créer une requête',
       resume: 'Le formulaire.',
-      etapes: [EtapeDocumentation(titre: 'Ouvrir le formulaire', texte: 'Le bouton vert.', privilege: 'client.support.create')],
+      etapes: [
+        EtapeDocumentation(
+          titre: 'Ouvrir le formulaire',
+          texte: 'Le bouton vert.',
+          privilege: 'client.support.create',
+        ),
+      ],
     ),
   ],
 );
@@ -51,7 +61,13 @@ void main() {
           id: 'membres',
           titre: 'Mon équipe',
           resume: 'Les membres.',
-          etapes: [EtapeDocumentation(titre: 'Les membres', texte: 'Leur rôle.', permission: 'client.members.manage')],
+          etapes: [
+            EtapeDocumentation(
+              titre: 'Les membres',
+              texte: 'Leur rôle.',
+              permission: 'client.members.manage',
+            ),
+          ],
         ),
       ],
     );
@@ -72,7 +88,13 @@ void main() {
   });
 
   test('libellés de l’interface repérés entre guillemets', () {
-    expect(decouperLibelles('Cliquez sur « Soumettre » puis « Annuler ».'), ['Cliquez sur ', 'Soumettre', ' puis ', 'Annuler', '.']);
+    expect(decouperLibelles('Cliquez sur « Soumettre » puis « Annuler ».'), [
+      'Cliquez sur ',
+      'Soumettre',
+      ' puis ',
+      'Annuler',
+      '.',
+    ]);
     expect(decouperLibelles('Sans libellé.'), ['Sans libellé.']);
   });
 

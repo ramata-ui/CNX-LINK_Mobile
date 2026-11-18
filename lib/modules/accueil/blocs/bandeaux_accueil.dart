@@ -36,7 +36,10 @@ class _AlerteProfilState extends State<AlerteProfil> {
           Row(
             children: [
               Expanded(
-                child: Text('Profil complété à $pourcentage %', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                child: Text(
+                  'Profil complété à $pourcentage %',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
               ),
               IconButton(
                 tooltip: "Fermer l'alerte",

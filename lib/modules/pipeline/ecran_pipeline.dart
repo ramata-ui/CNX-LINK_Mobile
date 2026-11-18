@@ -48,13 +48,25 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
             surReessai: () => ref.invalidate(affairesProvider),
             contenu: (liste) {
               if (etapes.isEmpty) {
-                return const AffichageVide(titre: 'Pipeline indisponible', texte: "Votre compte n'a accès à aucune étape du pipeline.");
+                return const AffichageVide(
+                  titre: 'Pipeline indisponible',
+                  texte: "Votre compte n'a accès à aucune étape du pipeline.",
+                );
               }
-              final parEtape = {for (final etape in etapes) etape: liste.where((a) => etapeDe(a) == etape).toList()};
+              final parEtape = {
+                for (final etape in etapes) etape: liste.where((a) => etapeDe(a) == etape).toList(),
+              };
               // Par défaut, la première étape qui contient des affaires, en partant des projets.
-              final etape = _etape ?? etapes.reversed.firstWhere((e) => parEtape[e]!.isNotEmpty, orElse: () => etapes.last);
+              final etape =
+                  _etape ??
+                  etapes.reversed.firstWhere(
+                    (e) => parEtape[e]!.isNotEmpty,
+                    orElse: () => etapes.last,
+                  );
               final affairesEtape = parEtape[etape]!;
-              final filtrees = etape == EtapePipeline.projet && _phase != null ? affairesEtape.where((a) => a.statut == _phase).toList() : affairesEtape;
+              final filtrees = etape == EtapePipeline.projet && _phase != null
+                  ? affairesEtape.where((a) => a.statut == _phase).toList()
+                  : affairesEtape;
 
               return Column(
                 children: [
@@ -79,7 +91,11 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                         children: [
                           if (etape == EtapePipeline.projet)
-                            _FiltrePhases(affaires: affairesEtape, phase: _phase, surChoix: (phase) => setState(() => _phase = phase)),
+                            _FiltrePhases(
+                              affaires: affairesEtape,
+                              phase: _phase,
+                              surChoix: (phase) => setState(() => _phase = phase),
+                            ),
                           const SizedBox(height: 10),
                           Text.rich(
                             TextSpan(
@@ -87,8 +103,13 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
                               style: const TextStyle(fontWeight: FontWeight.w700),
                               children: [
                                 TextSpan(
-                                  text: _phase == null ? 'aucun filtre actif' : filtresPhase.firstWhere((f) => f.cle == _phase).libelle,
-                                  style: const TextStyle(fontWeight: FontWeight.w400, color: CouleursCnx.texteSecondaire),
+                                  text: _phase == null
+                                      ? 'aucun filtre actif'
+                                      : filtresPhase.firstWhere((f) => f.cle == _phase).libelle,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w400,
+                                    color: CouleursCnx.texteSecondaire,
+                                  ),
                                 ),
                               ],
                             ),
@@ -98,10 +119,16 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
                           if (filtrees.isEmpty)
                             const Padding(
                               padding: EdgeInsets.only(top: 40),
-                              child: AffichageVide(titre: 'Aucun élément disponible', texte: "Aucun élément ne vous est actuellement assigné."),
+                              child: AffichageVide(
+                                titre: 'Aucun élément disponible',
+                                texte: 'Aucun élément ne vous est actuellement assigné.',
+                              ),
                             )
                           else
-                            for (final affaire in filtrees) ...[CarteAffaire(affaire: affaire, voitBudget: voitBudget), const SizedBox(height: 12)],
+                            for (final affaire in filtrees) ...[
+                              CarteAffaire(affaire: affaire, voitBudget: voitBudget),
+                              const SizedBox(height: 12),
+                            ],
                         ],
                       ),
                     ),
@@ -117,7 +144,12 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
 }
 
 class _BarreEtapes extends StatelessWidget {
-  const _BarreEtapes({required this.etapes, required this.actuelle, required this.comptes, required this.surChoix});
+  const _BarreEtapes({
+    required this.etapes,
+    required this.actuelle,
+    required this.comptes,
+    required this.surChoix,
+  });
 
   final List<EtapePipeline> etapes;
   final EtapePipeline actuelle;
@@ -139,12 +171,19 @@ class _BarreEtapes extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(color: etape == actuelle ? CouleursCnx.primaireVif : CouleursCnx.bordure, width: etape == actuelle ? 2.5 : 1),
+                      bottom: BorderSide(
+                        color: etape == actuelle ? CouleursCnx.primaireVif : CouleursCnx.bordure,
+                        width: etape == actuelle ? 2.5 : 1,
+                      ),
                     ),
                   ),
                   child: Text(
                     '${etape.libelle} ${comptes[etape]}',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: etape == actuelle ? CouleursCnx.texte : CouleursCnx.texteSecondaire),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: etape == actuelle ? CouleursCnx.texte : CouleursCnx.texteSecondaire,
+                    ),
                   ),
                 ),
               ),
@@ -167,7 +206,10 @@ class _TitreEtapeUnique extends StatelessWidget {
       width: double.infinity,
       color: CouleursCnx.surface,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      child: Text('${etape.libelle} $nombre', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+      child: Text(
+        '${etape.libelle} $nombre',
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+      ),
     );
   }
 }
@@ -195,7 +237,11 @@ class _FiltrePhases extends StatelessWidget {
               reveler();
               surChoix(valeur);
             },
-            labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: actif ? Colors.white : CouleursCnx.texte),
+            labelStyle: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: actif ? Colors.white : CouleursCnx.texte,
+            ),
             selectedColor: CouleursCnx.texte,
             backgroundColor: CouleursCnx.surface,
             side: BorderSide(color: actif ? CouleursCnx.texte : CouleursCnx.bordure),
@@ -210,7 +256,12 @@ class _FiltrePhases extends StatelessWidget {
       child: Row(
         children: [
           pastille('Toutes', affaires.length, null),
-          for (final filtre in filtresPhase) pastille(filtre.libelle, affaires.where((a) => a.statut == filtre.cle).length, filtre.cle),
+          for (final filtre in filtresPhase)
+            pastille(
+              filtre.libelle,
+              affaires.where((a) => a.statut == filtre.cle).length,
+              filtre.cle,
+            ),
         ],
       ),
     );
