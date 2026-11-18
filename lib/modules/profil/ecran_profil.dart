@@ -35,10 +35,11 @@ class EcranProfil extends ConsumerWidget {
           const Entete(titre: 'Mon profil'),
           Expanded(
             child: AffichageAsynchrone(
+              formeChargement: FormeSquelette.fiche,
               valeur: utilisateur,
               surReessai: () => ref.invalidate(utilisateurConnecteProvider),
               contenu: (u) {
-                if (u == null) return const AffichageChargement();
+                if (u == null) return const AffichageChargement(forme: FormeSquelette.fiche);
                 return RefreshIndicator(
                   color: CouleursCnx.primaire,
                   onRefresh: () async {

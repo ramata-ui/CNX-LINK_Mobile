@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../../composants/lecteur_video/lire_video.dart';
 import '../../../composants/messages.dart';
 import '../../../noyau/api/resultat.dart';
 import '../../../noyau/fichiers/gestion_fichiers.dart';
@@ -30,10 +30,7 @@ class _FeuilleApercuState extends ConsumerState<FeuilleApercu> {
     // Une vidéo est hébergée à part : elle se lit directement, sans tout télécharger.
     final adresse = document.adresse;
     if (document.nature == NatureBrand.video && adresse != null) {
-      final lancee = await launchUrl(Uri.parse(adresse), mode: LaunchMode.externalApplication);
-      if (!lancee && mounted) {
-        afficherMessage(context, "Impossible d'ouvrir cette vidéo.", erreur: true);
-      }
+      await lireVideo(context, url: adresse, titre: document.nom);
       return;
     }
     setState(() => _ouverture = true);

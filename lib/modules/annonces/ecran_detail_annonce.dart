@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
+import '../../composants/lecteur_video/lire_video.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/fichiers/gestion_fichiers.dart';
 import '../../noyau/format/format_cnx.dart';
+import '../../noyau/navigation/ouverture_liens.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
@@ -73,11 +75,14 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
     if (resultat case Echec(:final erreur)) afficherMessage(context, erreur.message, erreur: true);
   }
 
+  // La vidéo se lit dans l'application, sans ouvrir une autre application.
   Future<void> _lireVideo(Annonce annonce) async {
     final url = annonce.urlMedia;
-    final ouvert =
-        url != null && await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ouvert && mounted) afficherMessage(context, "Impossible d'ouvrir la vidéo.", erreur: true);
+    if (url == null) {
+      afficherMessage(context, "Impossible d'ouvrir la vidéo.", erreur: true);
+      return;
+    }
+    await lireVideo(context, url: url, titre: annonce.titre);
   }
 
   Future<void> _envoyer() async {
@@ -146,8 +151,9 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
           const Entete(titre: 'Annonce', avecRetour: true),
           Expanded(
             child: utilisateur == null
-                ? const AffichageChargement()
+                ? const AffichageChargement(forme: FormeSquelette.fiche)
                 : AffichageAsynchrone(
+                    formeChargement: FormeSquelette.fiche,
                     valeur: annonces,
                     surReessai: () => ref.invalidate(annoncesProvider),
                     contenu: (liste) {
@@ -224,8 +230,10 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
                       height: 1.6,
                       color: Color(0xFF354155),
                     ),
-                    onTapUrl: (lien) =>
-                        launchUrl(Uri.parse(lien), mode: LaunchMode.externalApplication),
+                    onTapUrl: (lien) async {
+                      await ouvrirLien(GoRouter.of(context), lien);
+                      return true;
+                    },
                   ),
                 ],
                 if (annonce.piecesJointes.isNotEmpty) ...[

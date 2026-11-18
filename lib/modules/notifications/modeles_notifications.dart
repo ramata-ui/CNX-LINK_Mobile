@@ -1,5 +1,6 @@
 import '../../noyau/configuration/environnement.dart';
 import '../../noyau/format/format_cnx.dart';
+import '../../noyau/navigation/liens_web.dart';
 import '../../noyau/navigation/routes.dart';
 
 // Notifications du compte (GET /notifications/user/{id}/paginated), lues et
@@ -127,32 +128,6 @@ String _titreDeduit(String classe, Map<String, dynamic> d) {
   return 'Notification';
 }
 
-// Adresse du site web ramenée à l'écran correspondant de l'application.
-String? _lienDepuisAdresseWeb(String brut) {
-  var chemin = brut.trim();
-  if (RegExp(r'^https?://', caseSensitive: false).hasMatch(chemin)) {
-    final adresse = Uri.tryParse(chemin);
-    if (adresse == null) return chemin;
-    // Un autre site reste une adresse externe.
-    if (!RegExp(r'^/(dashboard|user)(/|$)').hasMatch(adresse.path)) return chemin;
-    chemin = adresse.path;
-  }
-  final morceaux = chemin.split('?').first.split('/').where((m) => m.isNotEmpty).toList();
-  if (morceaux.isEmpty || (morceaux.first != 'user' && morceaux.first != 'dashboard')) return null;
-  final module = morceaux.length > 1 ? morceaux[1] : '';
-  final id = morceaux.length > 2 ? int.tryParse(morceaux[2]) : null;
-  return switch (module) {
-    'projets' => id == null ? Routes.pipeline : Routes.versFicheProjet(id),
-    'announcements' || 'spots' => id == null ? Routes.annonces : Routes.versDetailAnnonce(id),
-    'requests' || 'requetes' => id == null ? Routes.requetes : Routes.versConversation(id),
-    'rdv' => id == null ? Routes.rendezVous : Routes.versDetailRendezVous(id),
-    'mediatech' => Routes.documents,
-    'cnx-brand' => Routes.cnxBrand,
-    '' => Routes.tableauDeBord,
-    _ => null,
-  };
-}
-
 // Même ordre que le site web : message de discussion, rendez-vous, requête,
 // adresse explicite du serveur, identifiant connu, puis nom de la classe.
 NotificationFormatee formaterNotification(NotificationRecue notification) {
@@ -186,7 +161,7 @@ NotificationFormatee formaterNotification(NotificationRecue notification) {
   if (explicite != null) {
     final tache = RegExp(r'task_?assigned', caseSensitive: false).hasMatch(classe);
     return avec(
-      _lienDepuisAdresseWeb(explicite),
+      routeDepuisAdresseWeb(explicite),
       autreTitre: titreServeur ?? (tache ? 'Tâche assignée' : null),
     );
   }

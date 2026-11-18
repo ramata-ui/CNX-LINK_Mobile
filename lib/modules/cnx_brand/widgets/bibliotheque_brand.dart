@@ -33,10 +33,7 @@ class BibliothequeBrand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (chargement) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const Squelette(forme: FormeSquelette.cartes);
     }
     if (erreur case final message?) {
       return SizedBox(

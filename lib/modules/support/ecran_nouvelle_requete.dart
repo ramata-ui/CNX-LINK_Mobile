@@ -106,9 +106,11 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
           const Entete(titre: 'Nouvelle requête', avecRetour: true, afficherNotifications: false),
           Expanded(
             child: AffichageAsynchrone(
+              formeChargement: FormeSquelette.fiche,
               valeur: categories,
               surReessai: () => ref.invalidate(categoriesSupportProvider),
               contenu: (categories) => AffichageAsynchrone(
+                formeChargement: FormeSquelette.fiche,
                 valeur: priorites,
                 surReessai: () => ref.invalidate(prioritesRequeteProvider),
                 contenu: (priorites) => _formulaire(categories, priorites),

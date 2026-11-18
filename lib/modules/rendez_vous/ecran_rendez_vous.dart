@@ -128,6 +128,7 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
                 child: _Filtre<PeriodeRendezVous>(
                   titre: 'Période',
                   valeur: _periode,
+                  sansChoix: _periode == PeriodeRendezVous.tout,
                   options: {for (final p in PeriodeRendezVous.values) p: p.libelle},
                   surChoix: (p) => setState(() => _periode = p),
                 ),
@@ -138,6 +139,7 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
                   titre: 'Statut',
                   valeur: _statut ?? _tousStatuts,
                   actif: _statut != null,
+                  sansChoix: _statut == null,
                   options: {
                     _tousStatuts: 'Tous les statuts',
                     for (final s in const ['pending', 'confirmed', 'cancelled', 'completed'])
@@ -279,6 +281,7 @@ class _Filtre<T> extends StatelessWidget {
     required this.options,
     required this.surChoix,
     this.actif = false,
+    this.sansChoix = false,
   });
 
   final String titre;
@@ -288,6 +291,9 @@ class _Filtre<T> extends StatelessWidget {
 
   // Vrai quand le filtre réduit la liste (bordure verte).
   final bool actif;
+
+  // Valeur « tout » (tous les statuts, toutes les dates) : seul le nom du filtre s'affiche.
+  final bool sansChoix;
 
   Future<void> _ouvrir(BuildContext context) async {
     final choix = await showModalBottomSheet<T>(
@@ -350,26 +356,41 @@ class _Filtre<T> extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      titre,
-                      style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      options[valeur] ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: actif ? CouleursCnx.primaire : CouleursCnx.texte,
+                child: sansChoix
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        child: Text(
+                          titre,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: CouleursCnx.texte,
+                          ),
+                        ),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            titre,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: CouleursCnx.texteSecondaire,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            options[valeur] ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: actif ? CouleursCnx.primaire : CouleursCnx.texte,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
               ),
               Icon(
                 Icons.expand_more_rounded,

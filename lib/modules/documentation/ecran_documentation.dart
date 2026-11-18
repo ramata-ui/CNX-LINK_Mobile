@@ -45,7 +45,7 @@ class _EcranDocumentationState extends ConsumerState<EcranDocumentation> {
           const Entete(titre: 'Documentation', avecRetour: true),
           Expanded(
             child: chargement
-                ? const AffichageChargement()
+                ? const AffichageChargement(forme: FormeSquelette.cartes)
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

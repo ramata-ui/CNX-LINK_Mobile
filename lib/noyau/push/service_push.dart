@@ -7,13 +7,13 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../modules/notifications/depot_notifications.dart';
 import '../../modules/notifications/modeles_notifications.dart';
 import '../api/exceptions_reseau.dart';
 import '../api/resultat.dart';
 import '../fournisseurs_noyau.dart';
+import '../navigation/ouverture_liens.dart';
 import '../navigation/routes.dart';
 import '../navigation/routeur.dart';
 import '../session/utilisateur_connecte.dart';
@@ -210,19 +210,8 @@ class ServicePush {
   void _ouvrir(String? lien) {
     _ref.invalidate(nombreNotificationsNonLuesProvider);
     final cible = (lien == null || lien.isEmpty) ? Routes.notifications : lien;
-    if (cible.startsWith('http')) {
-      launchUrl(Uri.parse(cible), mode: LaunchMode.externalApplication);
-      return;
-    }
-    const onglets = {
-      Routes.pipeline,
-      Routes.documents,
-      Routes.rendezVous,
-      Routes.profil,
-      Routes.tableauDeBord,
-    };
-    final routeur = _ref.read(routeurProvider);
-    onglets.contains(Uri.parse(cible).path) ? routeur.go(cible) : routeur.push(cible);
+    // Écran de l'application, ou navigateur intégré : jamais une autre application.
+    ouvrirLien(_ref.read(routeurProvider), cible, repli: Routes.notifications);
   }
 
   void liberer() {

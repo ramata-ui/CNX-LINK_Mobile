@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../composants/etats_affichage.dart';
 import '../api/exceptions_reseau.dart';
 import '../api/resultat.dart';
 import '../fournisseurs_noyau.dart';
@@ -273,10 +274,7 @@ class _FenetreClassementState extends ConsumerState<_FenetreClassement> {
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: taxonomie.when(
-        loading: () => const SizedBox(
-          height: 160,
-          child: Center(child: CircularProgressIndicator(color: CouleursCnx.primaire)),
-        ),
+        loading: () => const SizedBox(height: 160, child: Squelette()),
         error: (erreur, _) => SizedBox(
           height: 160,
           child: Center(

@@ -27,6 +27,7 @@ class EcranTableauDeBord extends ConsumerWidget {
         const Entete(titre: 'Tableau de bord', avecMarque: true),
         Expanded(
           child: AffichageAsynchrone(
+            formeChargement: FormeSquelette.tableauDeBord,
             valeur: donnees,
             surReessai: () => ref.invalidate(tableauDeBordProvider),
             contenu: (donnees) => RefreshIndicator(

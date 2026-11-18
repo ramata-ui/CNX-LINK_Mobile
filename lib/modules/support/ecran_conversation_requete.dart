@@ -86,10 +86,13 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
           ),
           Expanded(
             child: AffichageAsynchrone(
+              formeChargement: FormeSquelette.conversation,
               valeur: requete,
               surReessai: () => ref.invalidate(requeteProvider(widget.idRequete)),
               contenu: (requete) {
-                if (utilisateur == null) return const AffichageChargement();
+                if (utilisateur == null) {
+                  return const AffichageChargement(forme: FormeSquelette.conversation);
+                }
                 final droits = DroitsSupport.de(utilisateur);
                 final recue = estRecue(
                   requete,
@@ -106,7 +109,7 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
                     _Bandeau(requete: requete),
                     Expanded(
                       child: commentaires.isLoading && !commentaires.hasValue
-                          ? const AffichageChargement()
+                          ? const AffichageChargement(forme: FormeSquelette.conversation)
                           : fil.isEmpty
                           ? const AffichageVide(
                               icone: Icons.forum_outlined,

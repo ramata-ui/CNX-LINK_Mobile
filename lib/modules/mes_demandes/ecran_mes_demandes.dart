@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
@@ -10,6 +9,7 @@ import '../../composants/pastille_statut.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/configuration/environnement.dart';
 import '../../noyau/format/texte_html.dart';
+import '../../noyau/navigation/ouverture_liens.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur.dart';
@@ -132,12 +132,13 @@ class _EcranMesDemandesState extends ConsumerState<EcranMesDemandes> {
           Expanded(
             child: onglet == null || utilisateur == null
                 ? (utilisateur == null
-                      ? const AffichageChargement()
+                      ? const AffichageChargement(forme: FormeSquelette.cartes)
                       : const AffichageVide(
                           titre: 'Mes demandes indisponibles',
                           texte: "Votre compte n'a accès à aucune rubrique de Mes demandes.",
                         ))
                 : AffichageAsynchrone(
+                    formeChargement: FormeSquelette.cartes,
                     valeur: catalogue,
                     surReessai: () => ref.invalidate(catalogueCapacitesProvider),
                     contenu: (catalogue) => RefreshIndicator(
@@ -411,7 +412,7 @@ class _DetailDomaine extends ConsumerWidget {
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
     final domaine = catalogue?.domaines.where((d) => d.id == idDomaine).firstOrNull;
     if (catalogue == null || domaine == null || utilisateur == null) {
-      return const SizedBox(height: 200, child: AffichageChargement());
+      return const SizedBox(height: 200, child: AffichageChargement(forme: FormeSquelette.cartes));
     }
     final peutEngager = utilisateur.peut('client.home.domains.engage');
     final accent = couleurDomaine(domaine.couleur);
@@ -1294,7 +1295,7 @@ class _ActionPlateformeState extends ConsumerState<_ActionPlateforme> {
     setState(() => _ouverture = false);
     switch (resultat) {
       case Succes(:final donnee):
-        await launchUrl(Uri.parse(donnee), mode: LaunchMode.externalApplication);
+        await ouvrirPageWeb(donnee);
       case Echec(:final erreur):
         afficherMessage(context, erreur.message, erreur: true);
     }

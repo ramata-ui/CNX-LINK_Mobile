@@ -63,9 +63,12 @@ class EcranMesInformations extends ConsumerWidget {
           ),
           Expanded(
             child: AffichageAsynchrone(
+              formeChargement: FormeSquelette.fiche,
               valeur: utilisateur,
               surReessai: () => ref.invalidate(utilisateurConnecteProvider),
-              contenu: (u) => u == null ? const AffichageChargement() : _Formulaire(utilisateur: u),
+              contenu: (u) => u == null
+                  ? const AffichageChargement(forme: FormeSquelette.fiche)
+                  : _Formulaire(utilisateur: u),
             ),
           ),
         ],

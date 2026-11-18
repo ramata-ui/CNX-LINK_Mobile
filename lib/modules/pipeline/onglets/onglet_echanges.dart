@@ -190,6 +190,7 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
       children: [
         Expanded(
           child: AffichageAsynchrone(
+            formeChargement: FormeSquelette.conversation,
             valeur: messages,
             surReessai: _recharger,
             contenu: (messages) => RefreshIndicator(

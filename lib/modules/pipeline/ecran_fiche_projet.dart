@@ -52,10 +52,11 @@ class EcranFicheProjet extends ConsumerWidget {
           ),
           Expanded(
             child: AffichageAsynchrone(
+              formeChargement: FormeSquelette.fiche,
               valeur: affaire,
               surReessai: () => ref.invalidate(affaireProvider(idProjet)),
               contenu: (affaire) => utilisateur == null
-                  ? const AffichageChargement()
+                  ? const AffichageChargement(forme: FormeSquelette.fiche)
                   : _Onglets(affaire: affaire, utilisateur: utilisateur),
             ),
           ),

@@ -140,7 +140,7 @@ class _EcranCnxBrandState extends ConsumerState<EcranCnxBrand> {
           const Entete(titre: 'CNX Brand', avecRetour: true),
           Expanded(
             child: utilisateur == null
-                ? const AffichageChargement()
+                ? const AffichageChargement(forme: FormeSquelette.cartes)
                 : !utilisateur.peut('client.brand')
                 ? const AffichageVide(
                     icone: Icons.palette_outlined,

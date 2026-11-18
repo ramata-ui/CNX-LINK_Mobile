@@ -41,10 +41,11 @@ class EcranDetailRendezVous extends ConsumerWidget {
           Entete(titre: rendezVous.value?.titre ?? 'Rendez-vous', avecRetour: true),
           Expanded(
             child: AffichageAsynchrone(
+              formeChargement: FormeSquelette.fiche,
               valeur: rendezVous,
               surReessai: () => ref.invalidate(detailRendezVousProvider(idRendezVous)),
               contenu: (rendezVous) => utilisateur == null
-                  ? const AffichageChargement()
+                  ? const AffichageChargement(forme: FormeSquelette.fiche)
                   : _Detail(rendezVous: rendezVous, utilisateur: utilisateur),
             ),
           ),

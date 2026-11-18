@@ -38,10 +38,11 @@ class EcranRequete extends ConsumerWidget {
           Entete(titre: numero.isEmpty ? 'Requête' : numero, avecRetour: true),
           Expanded(
             child: AffichageAsynchrone(
+              formeChargement: FormeSquelette.fiche,
               valeur: requete,
               surReessai: () => ref.invalidate(requeteProvider(idRequete)),
               contenu: (requete) => utilisateur == null
-                  ? const AffichageChargement()
+                  ? const AffichageChargement(forme: FormeSquelette.fiche)
                   : _DetailRequete(requete: requete, utilisateur: utilisateur),
             ),
           ),
@@ -366,7 +367,10 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                 ),
                 const SizedBox(height: 8),
                 if (commentaires.isLoading && !commentaires.hasValue)
-                  const Padding(padding: EdgeInsets.all(20), child: AffichageChargement())
+                  const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: AffichageChargement(forme: FormeSquelette.fiche),
+                  )
                 else if (fil.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),

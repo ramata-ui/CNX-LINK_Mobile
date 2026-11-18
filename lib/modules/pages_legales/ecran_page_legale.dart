@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../composants/etats_affichage.dart';
 import '../../noyau/format/format_cnx.dart';
+import '../../noyau/navigation/ouverture_liens.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/theme/couleurs.dart';
 import 'depot_pages_legales.dart';
@@ -33,6 +33,7 @@ class EcranPageLegale extends ConsumerWidget {
         ),
       ),
       body: AffichageAsynchrone(
+        formeChargement: FormeSquelette.texte,
         valeur: page,
         surReessai: () => ref.invalidate(pageLegaleProvider(slug)),
         contenu: (page) => ListView(
@@ -88,8 +89,10 @@ class EcranPageLegale extends ConsumerWidget {
                   fontSize: 15,
                   height: 1.6,
                 ),
-                onTapUrl: (lien) =>
-                    launchUrl(Uri.parse(lien), mode: LaunchMode.externalApplication),
+                onTapUrl: (lien) async {
+                  await ouvrirLien(GoRouter.of(context), lien);
+                  return true;
+                },
               ),
           ],
         ),

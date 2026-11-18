@@ -44,6 +44,7 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
         const Entete(titre: "Pipeline d'affaires"),
         Expanded(
           child: AffichageAsynchrone(
+            formeChargement: FormeSquelette.cartes,
             valeur: affaires,
             surReessai: () => ref.invalidate(affairesProvider),
             contenu: (liste) {

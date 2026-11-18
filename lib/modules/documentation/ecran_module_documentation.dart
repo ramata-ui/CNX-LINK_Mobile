@@ -57,7 +57,7 @@ class _EcranModuleDocumentationState extends ConsumerState<EcranModuleDocumentat
           Entete(titre: module?.libelle ?? 'Documentation', avecRetour: true),
           Expanded(
             child: chargement
-                ? const AffichageChargement()
+                ? const AffichageChargement(forme: FormeSquelette.texte)
                 : module == null
                 ? const AffichageVide(
                     icone: Icons.menu_book_outlined,

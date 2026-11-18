@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../composants/boutons.dart';
 import '../../composants/champ_texte.dart';
 import '../../composants/entete.dart';
+import '../../composants/etats_affichage.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/format/format_cnx.dart';
@@ -382,10 +383,7 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
             future: _chargement,
             builder: (context, instantane) {
               if (!instantane.hasData) {
-                return const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator(color: CouleursCnx.primaire)),
-                );
+                return const SizedBox(height: 260, child: Squelette());
               }
               // Un échec revient à ne proposer aucun créneau, comme sur le site web.
               final instances = switch (instantane.data!) {

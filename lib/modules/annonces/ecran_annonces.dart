@@ -65,7 +65,7 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
           const Entete(titre: 'Annonces', avecRetour: true),
           Expanded(
             child: utilisateur == null
-                ? const AffichageChargement()
+                ? const AffichageChargement(forme: FormeSquelette.cartes)
                 : !droits!.voir
                 ? const AffichageVide(
                     icone: Icons.campaign_outlined,
@@ -73,6 +73,7 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
                     texte: 'Votre rôle ne donne pas accès au fil des annonces.',
                   )
                 : AffichageAsynchrone(
+                    formeChargement: FormeSquelette.cartes,
                     valeur: ref.watch(annoncesProvider),
                     surReessai: () => ref.invalidate(annoncesProvider),
                     contenu: (annonces) => _fil(annonces, utilisateur.id, droits),
@@ -109,7 +110,7 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
                 if (anciennetes.isNotEmpty) ...[
                   _Filtre(
                     titre: 'Ancienneté',
-                    libelle: _anciennete == _tous ? 'Toutes annonces' : _anciennete,
+                    libelle: _anciennete == _tous ? 'Ancienneté' : _anciennete,
                     actif: _anciennete != _tous,
                     options: {
                       _tous: 'Toutes annonces (${annonces.length})',
@@ -123,7 +124,7 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
                 ],
                 _Filtre(
                   titre: "Type d'annonce",
-                  libelle: _type?.libelle ?? 'Tous les types',
+                  libelle: _type?.libelle ?? 'Type',
                   actif: _type != null,
                   options: {
                     _tous: 'Tous (${annonces.length})',

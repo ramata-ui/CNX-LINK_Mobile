@@ -29,7 +29,7 @@ class EcranParametres extends ConsumerWidget {
           const Entete(titre: 'Notifications & sécurité', avecRetour: true),
           Expanded(
             child: utilisateur == null
-                ? const AffichageChargement()
+                ? const AffichageChargement(forme: FormeSquelette.fiche)
                 : _Securite(utilisateur: utilisateur),
           ),
         ],

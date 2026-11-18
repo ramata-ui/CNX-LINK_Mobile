@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../composants/linky.dart';
 import '../../noyau/format/format_cnx.dart';
+import '../../noyau/navigation/ouverture_liens.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
@@ -67,8 +68,7 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
       _fermerPuisOuvrir(route);
       return;
     }
-    final uri = Uri.tryParse(adresse);
-    if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await ouvrirPageWeb(adresse);
   }
 
   void _fermer() => context.canPop() ? context.pop() : context.go(Routes.tableauDeBord);

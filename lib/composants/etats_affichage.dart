@@ -4,16 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../noyau/theme/couleurs.dart';
 import 'boutons.dart';
 import 'linky.dart';
+import 'squelette/squelette.dart';
+
+export 'squelette/squelette.dart' show FormeSquelette, Squelette;
 
 // Affichages communs pendant le chargement, en cas d'erreur ou de liste vide.
 
+// Chargement : un squelette à la forme du contenu attendu (liste par défaut).
 class AffichageChargement extends StatelessWidget {
-  const AffichageChargement({super.key});
+  const AffichageChargement({super.key, this.forme = FormeSquelette.liste});
+
+  final FormeSquelette forme;
 
   @override
-  Widget build(BuildContext context) {
-    return const Center(child: CircularProgressIndicator(color: CouleursCnx.primaire));
-  }
+  Widget build(BuildContext context) => Squelette(forme: forme);
 }
 
 class AffichageErreur extends StatelessWidget {
@@ -78,17 +82,19 @@ class AffichageAsynchrone<T> extends StatelessWidget {
     required this.valeur,
     required this.contenu,
     this.surReessai,
+    this.formeChargement = FormeSquelette.liste,
   });
 
   final AsyncValue<T> valeur;
   final Widget Function(T donnee) contenu;
   final VoidCallback? surReessai;
+  final FormeSquelette formeChargement;
 
   @override
   Widget build(BuildContext context) {
     return valeur.when(
       data: contenu,
-      loading: () => const AffichageChargement(),
+      loading: () => AffichageChargement(forme: formeChargement),
       error: (erreur, _) => AffichageErreur(message: '$erreur', surReessai: surReessai),
     );
   }

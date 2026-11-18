@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
+import '../../noyau/navigation/ouverture_liens.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
@@ -132,19 +132,8 @@ class _EcranNotificationsState extends ConsumerState<EcranNotifications> {
     final lien = formatee.lien;
     await _marquerLue(notification);
     if (!mounted || lien == null) return;
-    if (lien.startsWith('http')) {
-      await launchUrl(Uri.parse(lien), mode: LaunchMode.externalApplication);
-      return;
-    }
-    // Les onglets de la barre du bas s'ouvrent avec go, les autres pages par-dessus.
-    const onglets = {
-      Routes.pipeline,
-      Routes.documents,
-      Routes.rendezVous,
-      Routes.profil,
-      Routes.tableauDeBord,
-    };
-    onglets.contains(Uri.parse(lien).path) ? context.go(lien) : context.push(lien);
+    // Écran de l'application, ou navigateur intégré pour un autre site.
+    await ouvrirLien(GoRouter.of(context), lien, repli: Routes.notifications);
   }
 
   Future<void> _toutMarquerLu() async {
