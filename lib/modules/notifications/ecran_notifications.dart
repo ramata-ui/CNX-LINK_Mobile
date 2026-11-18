@@ -15,10 +15,13 @@ import 'depot_notifications.dart';
 import 'modeles_notifications.dart';
 import 'type_notification.dart';
 
-// Notifications, dans le style du modèle choisi par l'utilisatrice et avec les
-// fonctions de la cloche du site web : sélecteur Tout / Non lu, catégories, liste
-// par pages de 12 avec « Charger plus ». Un appui ouvre l'élément concerné et
-// marque la notification lue ; glisser vers la droite la marque lue sans l'ouvrir.
+// Notifications, dans le style du modèle choisi par l'utilisatrice (liste par
+// jour, avatar rond, heure sous le texte, menu ⋮ en feuille du bas) et avec les
+// fonctions de la cloche du site web : Tout / Non lues, catégories, pages de 12
+// avec « Charger plus », tout marquer comme lu. Un appui ouvre l'élément
+// concerné et marque la notification lue ; glisser vers la droite la marque
+// lue sans l'ouvrir. Le site ne permet pas de supprimer une notification :
+// l'application non plus.
 class EcranNotifications extends ConsumerStatefulWidget {
   const EcranNotifications({super.key});
 
@@ -48,7 +51,7 @@ class _EcranNotificationsState extends ConsumerState<EcranNotifications> {
 
   // Repart de la page 1. Un chargement encore en cours est abandonné : sa réponse
   // sera ignorée (numéro de série) et ne bloque plus le nouveau.
-  // Vers « Non lu », les non lues déjà chargées restent affichées pendant la demande.
+  // Vers « Non lues », les non lues déjà chargées restent affichées pendant la demande.
   Future<void> _recharger() async {
     _serie++;
     setState(() {
@@ -152,38 +155,58 @@ class _EcranNotificationsState extends ConsumerState<EcranNotifications> {
     }
   }
 
+  // Menu ⋮ du modèle : feuille du bas avec les actions, puis « Annuler » à part.
+  Future<void> _ouvrirMenu() async {
+    final choix = await showModalBottomSheet<_ChoixMenu>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _FeuilleMenu(nonLuesSeulement: _nonLuesSeulement, nonLues: _nonLues),
+    );
+    if (!mounted) return;
+    switch (choix) {
+      case _ChoixMenu.toutMarquerLu:
+        await _toutMarquerLu();
+      case _ChoixMenu.basculerNonLues:
+        _changerFiltre(nonLues: !_nonLuesSeulement);
+      case null:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // La catégorie n'est pas encore filtrée par le serveur : on refiltre ce qui est chargé.
     final categorie = _categorie;
-    final visibles = trierNotifications([
+    final groupes = grouperParPeriode([
       for (final n in _notifications)
         if (categorie == null || n.categorie == categorie) n,
     ]);
+    final filtreActif = _nonLuesSeulement || categorie != null;
 
     return Scaffold(
       backgroundColor: CouleursCnx.surface,
       body: Column(
         children: [
-          _Entete(toutEnCours: _toutEnCours, surToutMarquerLu: _nonLues > 0 ? _toutMarquerLu : null),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-            child: _Segments(nonLuesSeulement: _nonLuesSeulement, nonLues: _nonLues, surChoix: (v) => _changerFiltre(nonLues: v)),
-          ),
+          _Entete(toutEnCours: _toutEnCours, surMenu: _ouvrirMenu),
           SizedBox(
             height: 34,
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
-                _Categorie(libelle: 'Toutes', choisie: categorie == null, surAppui: () => _changerFiltre(toutesCategories: true)),
+                _Pastille(
+                  libelle: _nonLues > 0 ? 'Non lues · $_nonLues' : 'Non lues',
+                  choisie: _nonLuesSeulement,
+                  surAppui: () => _changerFiltre(nonLues: !_nonLuesSeulement),
+                ),
+                Container(width: 1, margin: const EdgeInsets.fromLTRB(4, 8, 10, 8), color: const Color(0xFFE2E5E9)),
+                _Pastille(libelle: 'Toutes', choisie: categorie == null, surAppui: () => _changerFiltre(toutesCategories: true)),
                 for (final c in CategorieNotification.values)
-                  _Categorie(libelle: c.libelle, choisie: categorie == c, surAppui: () => _changerFiltre(categorie: c)),
+                  _Pastille(libelle: c.libelle, choisie: categorie == c, surAppui: () => _changerFiltre(categorie: c)),
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFEEF0F2)),
+          const SizedBox(height: 10),
           Expanded(
             child: RefreshIndicator(
               color: CouleursCnx.primaire,
@@ -199,23 +222,16 @@ class _EcranNotificationsState extends ConsumerState<EcranNotifications> {
                       padding: const EdgeInsets.only(top: 40),
                       child: AffichageErreur(message: _erreur!, surReessai: _recharger),
                     )
-                  else if (visibles.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 60),
-                      child: AffichageVide(
-                        icone: Icons.notifications_none_rounded,
-                        titre: 'Aucune notification',
-                        texte: _nonLuesSeulement ? 'Vous avez tout lu.' : null,
-                      ),
-                    )
+                  else if (groupes.isEmpty)
+                    _AucuneNotification(filtreActif: filtreActif, nonLuesSeulement: _nonLuesSeulement)
                   else ...[
-                    for (final notification in visibles) ...[
-                      _Ligne(notification: notification, surAppui: _ouvrir, surLue: _marquerLue),
-                      const Divider(height: 1, thickness: 1, color: Color(0xFFF1F2F4)),
+                    for (final (periode, liste) in groupes) ...[
+                      _Intertitre(periode.libelle),
+                      for (final notification in liste) _Ligne(notification: notification, surAppui: _ouvrir, surLue: _marquerLue),
                     ],
-                    if (visibles.any((n) => !n.estLue))
+                    if (groupes.any((g) => g.$2.any((n) => !n.estLue)))
                       const Padding(
-                        padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+                        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
                         child: Text(
                           'Glissez une notification vers la droite pour la marquer comme lue.',
                           textAlign: TextAlign.center,
@@ -250,12 +266,12 @@ class _EcranNotificationsState extends ConsumerState<EcranNotifications> {
   }
 }
 
-// En-tête du modèle : retour à gauche, titre centré, coche double « Tout marquer comme lu » à droite.
+// En-tête du modèle : chevron retour, titre à gauche, menu ⋮ à droite.
 class _Entete extends StatelessWidget {
-  const _Entete({required this.toutEnCours, required this.surToutMarquerLu});
+  const _Entete({required this.toutEnCours, required this.surMenu});
 
   final bool toutEnCours;
-  final VoidCallback? surToutMarquerLu;
+  final VoidCallback surMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -268,24 +284,18 @@ class _Entete extends StatelessWidget {
             IconButton(
               tooltip: 'Retour',
               onPressed: () => context.canPop() ? context.pop() : context.go(Routes.tableauDeBord),
-              icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF6B7280)),
+              icon: const Icon(Icons.chevron_left_rounded, size: 28, color: CouleursCnx.texte),
             ),
             const Expanded(
-              child: Text(
-                'Notifications',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
+              child: Text('Notifications', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: CouleursCnx.texte)),
             ),
             if (toutEnCours)
               const SizedBox(width: 48, child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))))
             else
               IconButton(
-                tooltip: 'Tout marquer comme lu',
-                onPressed: surToutMarquerLu,
-                color: CouleursCnx.primaire,
-                disabledColor: const Color(0xFFC4CAD3),
-                icon: const Icon(Icons.done_all_rounded),
+                tooltip: 'Options',
+                onPressed: surMenu,
+                icon: const Icon(Icons.more_vert_rounded, color: CouleursCnx.texte),
               ),
           ],
         ),
@@ -294,54 +304,70 @@ class _Entete extends StatelessWidget {
   }
 }
 
-// Sélecteur segmenté « Tout / Non lu », le nombre de non lues dans le second.
-class _Segments extends StatelessWidget {
-  const _Segments({required this.nonLuesSeulement, required this.nonLues, required this.surChoix});
+enum _ChoixMenu { toutMarquerLu, basculerNonLues }
+
+// Feuille du bas du modèle : un bloc d'actions, puis « Annuler » séparé.
+class _FeuilleMenu extends StatelessWidget {
+  const _FeuilleMenu({required this.nonLuesSeulement, required this.nonLues});
 
   final bool nonLuesSeulement;
   final int nonLues;
-  final ValueChanged<bool> surChoix;
 
   @override
   Widget build(BuildContext context) {
-    Widget segment(String libelle, bool valeur) {
-      final choisi = nonLuesSeulement == valeur;
-      return Expanded(
-        child: GestureDetector(
-          onTap: choisi ? null : () => surChoix(valeur),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: choisi ? CouleursCnx.surface : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: choisi ? const [BoxShadow(color: Color(0x14000000), blurRadius: 4, offset: Offset(0, 1))] : null,
-            ),
-            child: Text(
-              libelle,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: choisi ? FontWeight.w700 : FontWeight.w500,
-                color: choisi ? CouleursCnx.texte : const Color(0xFF6B7280),
-              ),
+    Widget action(String libelle, {_ChoixMenu? choix, Color couleur = CouleursCnx.texte, bool gras = false}) => InkWell(
+          onTap: () => Navigator.of(context).pop(choix),
+          child: SizedBox(
+            height: 54,
+            child: Center(
+              child: Text(libelle, style: TextStyle(fontSize: gras ? 16 : 15, fontWeight: gras ? FontWeight.w600 : FontWeight.w500, color: couleur)),
             ),
           ),
-        ),
-      );
-    }
+        );
 
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: const Color(0xFFF1F3F5), borderRadius: BorderRadius.circular(11)),
-      child: Row(children: [segment('Tout', false), segment(nonLues > 0 ? 'Non lu · $nonLues' : 'Non lu', true)]),
+    final bloc = BoxDecoration(color: CouleursCnx.surface, borderRadius: BorderRadius.circular(16));
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: bloc,
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
+                  children: [
+                    if (nonLues > 0) ...[
+                      action('Tout marquer comme lu', choix: _ChoixMenu.toutMarquerLu, couleur: CouleursCnx.primaire),
+                      const Divider(height: 1, thickness: 1, color: Color(0xFFEEF0F2)),
+                    ],
+                    action(
+                      nonLuesSeulement ? 'Afficher toutes les notifications' : 'Afficher les non lues seulement',
+                      choix: _ChoixMenu.basculerNonLues,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: bloc,
+              child: Material(color: Colors.transparent, child: action('Annuler', gras: true)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-// Catégories du site web, en petites pastilles sous le sélecteur.
-class _Categorie extends StatelessWidget {
-  const _Categorie({required this.libelle, required this.choisie, required this.surAppui});
+// Filtre en petite pastille sous l'en-tête.
+class _Pastille extends StatelessWidget {
+  const _Pastille({required this.libelle, required this.choisie, required this.surAppui});
 
   final String libelle;
   final bool choisie;
@@ -356,12 +382,10 @@ class _Categorie extends StatelessWidget {
         shape: StadiumBorder(side: BorderSide(color: choisie ? CouleursCnx.primaireVif : const Color(0xFFE2E5E9))),
         child: InkWell(
           customBorder: const StadiumBorder(),
-          onTap: choisie
-              ? null
-              : () {
-                  revelerElement(context);
-                  surAppui();
-                },
+          onTap: () {
+            revelerElement(context);
+            surAppui();
+          },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
@@ -376,8 +400,37 @@ class _Categorie extends StatelessWidget {
   }
 }
 
-// Une notification : petite icône du type, type en gris, texte, heure à droite.
-// Non lue : fond teinté ; glisser vers la droite la marque comme lue.
+// Intertitre de période (« Aujourd'hui », « Hier »…) sur une bande gris clair.
+class _Intertitre extends StatelessWidget {
+  const _Intertitre(this.texte);
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: const Color(0xFFF6F7F9),
+      padding: const EdgeInsets.fromLTRB(16, 7, 16, 7),
+      child: Text(texte, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF8D97A5))),
+    );
+  }
+}
+
+// Heure sous le texte : relative aujourd'hui, l'heure hier, le jour cette
+// semaine, la date complète au-delà.
+String _moment(DateTime? creeLe) {
+  if (creeLe == null) return '';
+  return switch (periodeNotification(creeLe)) {
+    PeriodeNotification.aujourdhui => FormatCnx.depuis(creeLe),
+    PeriodeNotification.hier => FormatCnx.heure(creeLe),
+    PeriodeNotification.semaine => '${FormatCnx.jourSansAnnee(creeLe).split(' ').first} à ${FormatCnx.heure(creeLe)}',
+    PeriodeNotification.plusAncien => '${FormatCnx.dateLongue(creeLe)} à ${FormatCnx.heure(creeLe)}',
+  };
+}
+
+// Une notification : avatar rond (photo de l'expéditeur, sinon icône du type),
+// titre en gras puis message, heure dessous. Non lue : fond vert pâle et point vert.
 class _Ligne extends StatelessWidget {
   const _Ligne({required this.notification, required this.surAppui, required this.surLue});
 
@@ -391,61 +444,60 @@ class _Ligne extends StatelessWidget {
     final type = typeNotification(notification);
     final lue = notification.estLue;
     final photo = formatee.photo;
+    final icone = Icon(type.icone, size: 20, color: CouleursCnx.primaire);
 
     final ligne = Material(
-      color: lue ? CouleursCnx.surface : const Color(0xFFEAF6F0),
+      color: lue ? CouleursCnx.surface : const Color(0xFFF1F6F3),
       child: InkWell(
         onTap: () => surAppui(notification, formatee),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF1F2F4)))),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 42,
+                height: 42,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
+                  shape: BoxShape.circle,
                   color: lue ? const Color(0xFFF1F3F5) : CouleursCnx.surface,
-                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
                 ),
-                child: photo != null
-                    ? Image.network(photo, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(type.icone, size: 18, color: const Color(0xFF6B7280)))
-                    : Icon(type.icone, size: 18, color: lue ? const Color(0xFF6B7280) : CouleursCnx.primaire),
+                child: photo != null ? Image.network(photo, fit: BoxFit.cover, errorBuilder: (_, _, _) => icone) : icone,
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(type.libelle, style: const TextStyle(fontSize: 12.5, color: Color(0xFF8D97A5))),
-                        ),
-                        if (notification.creeLe != null)
-                          Text(FormatCnx.depuis(notification.creeLe!), style: const TextStyle(fontSize: 12, color: Color(0xFF8D97A5))),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      formatee.titre,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14, height: 1.35, fontWeight: lue ? FontWeight.w500 : FontWeight.w700),
-                    ),
-                    if (formatee.message.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        formatee.message,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF4B5563)),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: formatee.titre, style: const TextStyle(fontWeight: FontWeight.w700, color: CouleursCnx.texte)),
+                          if (formatee.message.isNotEmpty) TextSpan(text: '  ${formatee.message}'),
+                        ],
                       ),
-                    ],
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFF4B5563)),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      [type.libelle, _moment(notification.creeLe)].where((t) => t.isNotEmpty).join(' · '),
+                      style: const TextStyle(fontSize: 12, color: Color(0xFF8D97A5)),
+                    ),
                   ],
                 ),
               ),
+              if (!lue)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.only(left: 10, top: 6),
+                  decoration: const BoxDecoration(color: CouleursCnx.primaireVif, shape: BoxShape.circle),
+                ),
             ],
           ),
         ),
@@ -476,6 +528,79 @@ class _Ligne extends StatelessWidget {
         ),
       ),
       child: ligne,
+    );
+  }
+}
+
+// État vide du modèle : cloche dans un halo, pastille « 0 », texte et bouton.
+class _AucuneNotification extends StatelessWidget {
+  const _AucuneNotification({required this.filtreActif, required this.nonLuesSeulement});
+
+  final bool filtreActif;
+  final bool nonLuesSeulement;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 70, 32, 20),
+      child: Column(
+        children: [
+          SizedBox(
+            width: 130,
+            height: 120,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 110,
+                  height: 110,
+                  decoration: const BoxDecoration(color: Color(0xFFF1F6F3), shape: BoxShape.circle),
+                ),
+                const Icon(Icons.notifications_rounded, size: 62, color: Color(0xFFA9D8C1)),
+                Positioned(
+                  top: 14,
+                  right: 18,
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: CouleursCnx.pastille,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: const Text('0', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            nonLuesSeulement ? 'Vous avez tout lu' : 'Aucune notification à afficher',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: CouleursCnx.primaire),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            filtreActif
+                ? 'Aucune notification ne correspond à ce filtre.'
+                : "Vous n'avez aucune notification pour le moment. Nous vous préviendrons dès qu'il se passe quelque chose !",
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13.5, height: 1.5, color: CouleursCnx.texteSecondaire),
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: () => context.go(Routes.tableauDeBord),
+            style: FilledButton.styleFrom(
+              backgroundColor: CouleursCnx.primaire,
+              minimumSize: const Size(150, 44),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: const Text('Explorer', style: TextStyle(fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
     );
   }
 }

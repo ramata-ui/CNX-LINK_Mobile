@@ -65,5 +65,23 @@ void main() {
       ]);
       expect(triees.map((n) => n.classe), ['C', 'B', 'A']);
     });
+    test('périodes : aujourd hui, hier, cette semaine, plus ancien, du plus récent au plus ancien', () {
+      final maintenant = DateTime(2026, 11, 18, 9);
+      final groupes = grouperParPeriode([
+        _notification('Ancienne', {'n': 1}, cree: '2026-11-02T10:00:00'),
+        _notification('Hier', {'n': 2}, cree: '2026-11-17T22:00:00'),
+        _notification('Matin', {'n': 3}, cree: '2026-11-18T08:00:00'),
+        _notification('Semaine', {'n': 4}, cree: '2026-11-14T10:00:00'),
+        _notification('Aube', {'n': 5}, cree: '2026-11-18T06:00:00'),
+      ], maintenant: maintenant);
+      expect(groupes.map((g) => g.$1), [
+        PeriodeNotification.aujourdhui,
+        PeriodeNotification.hier,
+        PeriodeNotification.semaine,
+        PeriodeNotification.plusAncien,
+      ]);
+      expect(groupes.first.$2.map((n) => n.classe), ['Matin', 'Aube']);
+      expect(periodeNotification(null), PeriodeNotification.plusAncien);
+    });
   });
 }

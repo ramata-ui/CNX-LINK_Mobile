@@ -190,6 +190,41 @@ NotificationFormatee formaterNotification(NotificationRecue notification) {
   return avec(null);
 }
 
+// Période d'une notification, pour les intertitres de la liste.
+enum PeriodeNotification {
+  aujourdhui("Aujourd'hui"),
+  hier('Hier'),
+  semaine('Cette semaine'),
+  plusAncien('Plus ancien');
+
+  const PeriodeNotification(this.libelle);
+
+  final String libelle;
+}
+
+DateTime _jour(DateTime moment) => DateTime(moment.year, moment.month, moment.day);
+
+PeriodeNotification periodeNotification(DateTime? creeLe, {DateTime? maintenant}) {
+  if (creeLe == null) return PeriodeNotification.plusAncien;
+  final ecart = _jour(maintenant ?? DateTime.now()).difference(_jour(creeLe)).inDays;
+  if (ecart <= 0) return PeriodeNotification.aujourdhui;
+  if (ecart == 1) return PeriodeNotification.hier;
+  if (ecart < 7) return PeriodeNotification.semaine;
+  return PeriodeNotification.plusAncien;
+}
+
+// Notifications des plus récentes aux plus anciennes, rangées par période ;
+// les périodes vides sont omises.
+List<(PeriodeNotification, List<NotificationRecue>)> grouperParPeriode(List<NotificationRecue> liste, {DateTime? maintenant}) {
+  final triees = [...liste]..sort((a, b) => (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+  return [
+    for (final periode in PeriodeNotification.values)
+      if (triees.where((n) => periodeNotification(n.creeLe, maintenant: maintenant) == periode).toList() case final groupe
+          when groupe.isNotEmpty)
+        (periode, groupe),
+  ];
+}
+
 // Non lues d'abord, puis des plus récentes aux plus anciennes.
 List<NotificationRecue> trierNotifications(List<NotificationRecue> liste) => [...liste]..sort((a, b) {
     if (!a.estLue && b.estLue) return -1;
