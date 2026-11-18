@@ -260,24 +260,11 @@ class _EcranCnxBrandState extends ConsumerState<EcranCnxBrand> {
       ];
     }
     return [
-      // Deux cartes par ligne, de même hauteur.
-      for (var i = 0; i < _documents.length; i += 2)
+      // Une carte par ligne, en pleine largeur.
+      for (final document in _documents)
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: _CarteDocument(document: _documents[i], surAppui: () => _apercu(_documents[i]))),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: i + 1 < _documents.length
-                      ? _CarteDocument(document: _documents[i + 1], surAppui: () => _apercu(_documents[i + 1]))
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
+          padding: const EdgeInsets.only(bottom: 14),
+          child: _CarteDocument(document: document, surAppui: () => _apercu(document)),
         ),
       if (_page < _derniere)
         Center(
@@ -492,9 +479,9 @@ class _CarteDocument extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AspectRatio(aspectRatio: 1, child: _Vignette(document: document)),
+            AspectRatio(aspectRatio: 16 / 9, child: _Vignette(document: document)),
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 9, 10, 11),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -502,7 +489,7 @@ class _CarteDocument extends StatelessWidget {
                     document.nom,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: CouleursCnx.texte, fontSize: 13, fontWeight: FontWeight.w700, height: 1.25),
+                    style: const TextStyle(color: CouleursCnx.texte, fontSize: 15, fontWeight: FontWeight.w700, height: 1.3),
                   ),
                   if (document.categorie != null) ...[
                     const SizedBox(height: 3),
@@ -510,7 +497,7 @@ class _CarteDocument extends StatelessWidget {
                       document.categorie!.nom,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: CouleursCnx.primaire, fontSize: 11.5, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: CouleursCnx.primaire, fontSize: 12.5, fontWeight: FontWeight.w600),
                     ),
                   ],
                   const SizedBox(height: 3),
@@ -518,7 +505,7 @@ class _CarteDocument extends StatelessWidget {
                     [tailleBrand(document.taille), ?document.auteur].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFF8D97A5), fontSize: 11),
+                    style: const TextStyle(color: Color(0xFF8D97A5), fontSize: 12),
                   ),
                 ],
               ),
