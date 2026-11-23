@@ -12,6 +12,9 @@ DateTime? _date(Object? valeur) => valeur is String ? DateTime.tryParse(valeur)?
 String? _texte(Object? valeur) =>
     valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
 
+bool _estVrai(Object? valeur) =>
+    valeur == true || valeur == 1 || valeur?.toString().toLowerCase() == 'true' || valeur == '1';
+
 // Préfixe technique ajouté au nom d'un fichier déposé (« 1730000000_contrat.pdf »).
 final _prefixeTechnique = RegExp(r'^\d{10,13}[_-](?=.)');
 
@@ -140,7 +143,19 @@ class Annonce {
   final String? anciennete;
   final List<PieceJointeAnnonce> piecesJointes;
 
-  bool get estVideo => (typeMedia ?? '').toLowerCase().contains('video');
+  bool get estVideo {
+    if ((typeMedia ?? '').toLowerCase().contains('video')) return true;
+    final chemin = cheminMedia?.split('?').first ?? '';
+    final point = chemin.lastIndexOf('.');
+    return point >= 0 &&
+        const {
+          'mp4',
+          'm4v',
+          'mov',
+          'webm',
+          'avi',
+        }.contains(chemin.substring(point + 1).toLowerCase());
+  }
 
   // Un avatar généré ou l'image par défaut ne comptent pas comme média.
   String? get urlMedia {
@@ -173,7 +188,7 @@ class Annonce {
     cheminMedia: _texte(json['media_path']) ?? _texte(json['media_url']) ?? _texte(json['image']),
     typeMedia: _texte(json['media_type']),
     cheminVignette: _texte(json['thumbnail_path']),
-    miseEnAvant: json['is_featured'] == true || json['is_featured'] == 1,
+    miseEnAvant: _estVrai(json['is_featured'] ?? json['featured']),
     anciennete: _texte(json['anciennete']),
     piecesJointes: PieceJointeAnnonce.lire(json['documents']),
   );

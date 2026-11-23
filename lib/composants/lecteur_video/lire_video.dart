@@ -7,13 +7,14 @@ import 'ecran_lecteur_video.dart';
 // page s'ouvre dans le navigateur intégré.
 const _hebergeurs = ['youtube.com', 'youtu.be', 'vimeo.com', 'dailymotion.com'];
 
-bool _estHebergee(Uri adresse) => _hebergeurs.any((h) => adresse.host.toLowerCase().endsWith(h));
+bool estVideoHebergee(Uri adresse) =>
+    _hebergeurs.any((h) => adresse.host.toLowerCase().endsWith(h));
 
 // Lit une vidéo sans quitter l'application.
 Future<void> lireVideo(BuildContext context, {required String url, String? titre}) async {
   final adresse = Uri.tryParse(url.trim());
   if (adresse == null) return;
-  if (_estHebergee(adresse)) {
+  if (estVideoHebergee(adresse)) {
     await ouvrirPageWeb(url);
     return;
   }

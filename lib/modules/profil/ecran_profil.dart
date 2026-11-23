@@ -15,6 +15,7 @@ import '../pipeline/depot_pipeline.dart';
 import '../pipeline/regles_pipeline.dart';
 import '../support/depot_support.dart';
 import '../support/regles_support.dart';
+import '../visite_guidee/cible_visite.dart';
 import 'modeles_profil.dart';
 
 // Onglet Profil, dans le style du modèle choisi par l'utilisatrice : photo ronde
@@ -51,7 +52,10 @@ class EcranProfil extends ConsumerWidget {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
                     children: [
-                      _Identite(utilisateur: u),
+                      CibleVisite(
+                        nom: 'profil-identite',
+                        child: _Identite(utilisateur: u),
+                      ),
                       const SizedBox(height: 22),
                       _Chiffres(utilisateur: u),
                       if (u.completionProfil != null) ...[
@@ -59,20 +63,23 @@ class EcranProfil extends ConsumerWidget {
                         _Completion(utilisateur: u),
                       ],
                       const SizedBox(height: 22),
-                      _Menu(
-                        entrees: const [
-                          (
-                            libelle: 'Mes informations',
-                            icone: Icons.person_rounded,
-                            chemin: Routes.mesInformations,
-                          ),
-                          (
-                            libelle: 'Notifications & sécurité',
-                            icone: Icons.notifications_rounded,
-                            chemin: Routes.securite,
-                          ),
-                        ],
-                        surDeconnexion: () => ref.read(sessionProvider.notifier).deconnecter(),
+                      CibleVisite(
+                        nom: 'profil-actions',
+                        child: _Menu(
+                          entrees: const [
+                            (
+                              libelle: 'Mes informations',
+                              icone: Icons.person_rounded,
+                              chemin: Routes.mesInformations,
+                            ),
+                            (
+                              libelle: 'Notifications & sécurité',
+                              icone: Icons.notifications_rounded,
+                              chemin: Routes.securite,
+                            ),
+                          ],
+                          surDeconnexion: () => ref.read(sessionProvider.notifier).deconnecter(),
+                        ),
                       ),
                     ],
                   ),
@@ -95,9 +102,11 @@ class _Identite extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final u = utilisateur;
-    final fonction = ValeursProfil.de(u).fonction;
+    final fonction = ValeursProfil.de(u).fonction.trim();
+    final role = u.libelleRole.trim();
     final sousTitre = [
-      if (fonction.isNotEmpty) fonction,
+      if (role.isNotEmpty) role,
+      if (fonction.isNotEmpty && fonction != role) fonction,
       if (u.organisation.isNotEmpty) u.organisation,
     ].join(' · ');
     final initiales = Center(
@@ -346,9 +355,11 @@ class _Menu extends StatelessWidget {
       required String libelle,
       required IconData icone,
       required VoidCallback surAppui,
+      Key? key,
       Color couleur = CouleursCnx.texte,
       bool fleche = true,
     }) => InkWell(
+      key: key,
       onTap: surAppui,
       child: Container(
         constraints: const BoxConstraints(minHeight: 58),

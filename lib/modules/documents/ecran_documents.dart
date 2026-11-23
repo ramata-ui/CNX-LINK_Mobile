@@ -14,6 +14,7 @@ import '../../noyau/theme/couleurs.dart';
 import '../pipeline/depot_pipeline.dart';
 import '../pipeline/modeles_pipeline.dart';
 import '../pipeline/regles_pipeline.dart';
+import '../visite_guidee/cible_visite.dart';
 import 'depot_documents.dart';
 import 'modeles_documents.dart';
 import 'regles_documents.dart';
@@ -122,17 +123,23 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
         if (niveau == null)
           _BandeauEntreprise(utilisateur: utilisateur)
         else
-          _FilAriane(
-            racine: _nomEntreprise(utilisateur),
-            chemin: [for (final n in _chemin) n.libelle],
-            surEtape: _revenirA,
+          CibleVisite(
+            nom: 'documents-chemin',
+            child: _FilAriane(
+              racine: _nomEntreprise(utilisateur),
+              chemin: [for (final n in _chemin) n.libelle],
+              surEtape: _revenirA,
+            ),
           ),
         Expanded(
           child: switch (niveau) {
-            null => _VueRacine(
-              droits: droits,
-              surZone: (e) => _ouvrirNiveau(_Zone(e)),
-              surAutres: () => _ouvrirNiveau(const _Autres()),
+            null => CibleVisite(
+              nom: 'documents-contenu',
+              child: _VueRacine(
+                droits: droits,
+                surZone: (e) => _ouvrirNiveau(_Zone(e)),
+                surAutres: () => _ouvrirNiveau(const _Autres()),
+              ),
             ),
             _Zone(:final etape) => _VueZone(
               etape: etape,

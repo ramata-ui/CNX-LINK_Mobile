@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:intl/intl.dart';
 
 import '../../noyau/format/format_cnx.dart';
+import '../annonces/modeles_annonces.dart';
 import 'modeles_tableau_de_bord.dart';
 
 // Calculs du tableau de bord, repris des règles du site web
@@ -187,11 +188,24 @@ String? resumeSprints(List<Sprint> sprints) {
 // ----- Annonces -----
 
 // Carte « Annonces publiées » : publiées depuis le début du mois.
-int annoncesDuMois(List<Evenement> evenements, DateTime maintenant) {
+int annoncesDuMois(List<Annonce> annonces, DateTime maintenant) {
   final debutMois = DateTime(maintenant.year, maintenant.month);
-  return evenements
-      .where((e) => e.statut == 'Publié' && e.creeLe != null && e.creeLe!.isAfter(debutMois))
+  return annonces
+      .where(
+        (annonce) =>
+            annonce.estPubliee && annonce.creeLe != null && annonce.creeLe!.isAfter(debutMois),
+      )
       .length;
+}
+
+List<Annonce> annoncesMisesEnAvant(List<Annonce> annonces) {
+  final publiees = annonces.where((annonce) => annonce.estPubliee && annonce.miseEnAvant);
+  final videos = publiees.where((annonce) => annonce.estVideo);
+  return [
+    ...videos.where((annonce) => annonce.titre.toLowerCase().contains('bienvenue')),
+    ...videos.where((annonce) => !annonce.titre.toLowerCase().contains('bienvenue')),
+    ...publiees.where((annonce) => !annonce.estVideo),
+  ];
 }
 
 // ----- Documents -----

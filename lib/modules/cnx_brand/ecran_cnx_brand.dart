@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../composants/champ_recherche.dart';
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
+import '../../composants/lecteur_video/lire_video.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
+import '../visite_guidee/cible_visite.dart';
 import 'depot_cnx_brand.dart';
 import 'modeles_cnx_brand.dart';
 import 'widgets/barre_categories.dart';
@@ -117,6 +119,11 @@ class _EcranCnxBrandState extends ConsumerState<EcranCnxBrand> {
 
   void _apercu(DocumentBrand document) {
     ref.read(documentsBrandVusProvider.notifier).marquerVu(document.id);
+    final adresse = document.adresse;
+    if (document.nature == NatureBrand.video && adresse != null) {
+      unawaited(lireVideo(context, url: adresse, titre: document.nom));
+      return;
+    }
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -173,16 +180,22 @@ class _EcranCnxBrandState extends ConsumerState<EcranCnxBrand> {
           style: TextStyle(color: CouleursCnx.texteSecondaire, fontSize: 13.5),
         ),
         const SizedBox(height: 12),
-        ChampRecherche(
-          controleur: _recherche,
-          indication: 'Rechercher un document',
-          surChangement: _surSaisie,
+        CibleVisite(
+          nom: 'cnx-brand-bibliotheque',
+          child: ChampRecherche(
+            controleur: _recherche,
+            indication: 'Rechercher un document',
+            surChangement: _surSaisie,
+          ),
         ),
         if (enAvant.isNotEmpty) ...[
           const SizedBox(height: 20),
           const TitreSection('Mis en avant'),
           const SizedBox(height: 10),
-          RangeeVitrine(documents: enAvant, vus: vus, surAppui: _apercu),
+          CibleVisite(
+            nom: 'cnx-brand-vitrine',
+            child: RangeeVitrine(documents: enAvant, vus: vus, surAppui: _apercu),
+          ),
         ],
         const SizedBox(height: 22),
         TitreSection(titreBibliotheque),

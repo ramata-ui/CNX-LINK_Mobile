@@ -21,6 +21,7 @@ import '../pipeline/regles_pipeline.dart' as pipeline;
 import '../support/depot_support.dart';
 import '../support/modeles_support.dart';
 import '../support/regles_support.dart' as support;
+import '../visite_guidee/cible_visite.dart';
 import 'depot_mes_demandes.dart';
 import 'modeles_mes_demandes.dart';
 import 'regles_mes_demandes.dart';
@@ -91,43 +92,49 @@ class _EcranMesDemandesState extends ConsumerState<EcranMesDemandes> {
             titre: 'Mes demandes',
             avecRetour: true,
             action: (utilisateur?.peut('client.home.request') ?? false)
-                ? BoutonRond(
-                    icone: Icons.add_rounded,
-                    libelle: 'Nouvelle requête',
-                    surAppui: () => demander(context, ref, const PreRemplissageRequete()),
+                ? CibleVisite(
+                    nom: 'actions-page',
+                    child: BoutonRond(
+                      icone: Icons.add_rounded,
+                      libelle: 'Nouvelle requête',
+                      surAppui: () => demander(context, ref, const PreRemplissageRequete()),
+                    ),
                   )
                 : null,
           ),
           if (onglets.length > 1)
-            Row(
-              children: [
-                for (final o in onglets)
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => setState(() => _onglet = o),
-                      child: Container(
-                        height: 46,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: o == onglet ? _vert : CouleursCnx.bordure,
-                              width: o == onglet ? 2.5 : 1,
+            CibleVisite(
+              nom: 'onglets-accueil',
+              child: Row(
+                children: [
+                  for (final o in onglets)
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => setState(() => _onglet = o),
+                        child: Container(
+                          height: 46,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(
+                                color: o == onglet ? _vert : CouleursCnx.bordure,
+                                width: o == onglet ? 2.5 : 1,
+                              ),
                             ),
                           ),
-                        ),
-                        child: Text(
-                          o == _Onglet.domaines ? 'Capability Domains' : 'CNX Digital Platform',
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: o == onglet ? CouleursCnx.texte : _grisTitre,
+                          child: Text(
+                            o == _Onglet.domaines ? 'Capability Domains' : 'CNX Digital Platform',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: o == onglet ? CouleursCnx.texte : _grisTitre,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           Expanded(
             child: onglet == null || utilisateur == null

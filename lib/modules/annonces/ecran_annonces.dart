@@ -9,6 +9,7 @@ import '../../noyau/format/format_cnx.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
+import '../visite_guidee/cible_visite.dart';
 import 'carte_annonce.dart';
 import 'depot_annonces.dart';
 import 'modeles_annonces.dart';
@@ -103,67 +104,71 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                if (anciennetes.isNotEmpty) ...[
+          CibleVisite(
+            nom: 'filtres-annonces',
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  if (anciennetes.isNotEmpty) ...[
+                    _Filtre(
+                      titre: 'Ancienneté',
+                      libelle: _anciennete == _tous ? 'Ancienneté' : _anciennete,
+                      actif: _anciennete != _tous,
+                      options: {
+                        _tous: 'Toutes annonces (${annonces.length})',
+                        for (final valeur in anciennetes)
+                          valeur:
+                              '$valeur (${annonces.where((a) => a.anciennete == valeur).length})',
+                      },
+                      valeur: _anciennete,
+                      surChoix: (v) => setState(() => _anciennete = v),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   _Filtre(
-                    titre: 'Ancienneté',
-                    libelle: _anciennete == _tous ? 'Ancienneté' : _anciennete,
-                    actif: _anciennete != _tous,
+                    titre: "Type d'annonce",
+                    libelle: _type?.libelle ?? 'Type',
+                    actif: _type != null,
                     options: {
-                      _tous: 'Toutes annonces (${annonces.length})',
-                      for (final valeur in anciennetes)
-                        valeur: '$valeur (${annonces.where((a) => a.anciennete == valeur).length})',
+                      _tous: 'Tous (${annonces.length})',
+                      for (final type in TypeAnnonce.values)
+                        type.name:
+                            '${type.libelle} (${annonces.where((a) => a.type == type).length})',
                     },
-                    valeur: _anciennete,
-                    surChoix: (v) => setState(() => _anciennete = v),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                _Filtre(
-                  titre: "Type d'annonce",
-                  libelle: _type?.libelle ?? 'Type',
-                  actif: _type != null,
-                  options: {
-                    _tous: 'Tous (${annonces.length})',
-                    for (final type in TypeAnnonce.values)
-                      type.name:
-                          '${type.libelle} (${annonces.where((a) => a.type == type).length})',
-                  },
-                  valeur: _type?.name ?? _tous,
-                  surChoix: (v) => setState(
-                    () => _type = TypeAnnonce.values.where((t) => t.name == v).firstOrNull,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _Pilule(
-                  icone: Icons.calendar_month_rounded,
-                  libelle: periode == null
-                      ? 'Période'
-                      : '${FormatCnx.jourMois(periode.start)} – ${FormatCnx.jourMois(periode.end)}',
-                  actif: periode != null,
-                  surAppui: _choisirPeriode,
-                ),
-                if (_filtreActif) ...[
-                  const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: 'Réinitialiser les filtres',
-                    onPressed: _reinitialiser,
-                    style: IconButton.styleFrom(
-                      backgroundColor: CouleursCnx.surface,
-                      side: const BorderSide(color: Color(0xFFE5E7EB)),
-                      fixedSize: const Size(40, 40),
-                    ),
-                    icon: const Icon(
-                      Icons.restart_alt_rounded,
-                      size: 18,
-                      color: CouleursCnx.texteSecondaire,
+                    valeur: _type?.name ?? _tous,
+                    surChoix: (v) => setState(
+                      () => _type = TypeAnnonce.values.where((t) => t.name == v).firstOrNull,
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  _Pilule(
+                    icone: Icons.calendar_month_rounded,
+                    libelle: periode == null
+                        ? 'Période'
+                        : '${FormatCnx.jourMois(periode.start)} – ${FormatCnx.jourMois(periode.end)}',
+                    actif: periode != null,
+                    surAppui: _choisirPeriode,
+                  ),
+                  if (_filtreActif) ...[
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'Réinitialiser les filtres',
+                      onPressed: _reinitialiser,
+                      style: IconButton.styleFrom(
+                        backgroundColor: CouleursCnx.surface,
+                        side: const BorderSide(color: Color(0xFFE5E7EB)),
+                        fixedSize: const Size(40, 40),
+                      ),
+                      icon: const Icon(
+                        Icons.restart_alt_rounded,
+                        size: 18,
+                        color: CouleursCnx.texteSecondaire,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -180,16 +185,20 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
             for (final annonce in visibles)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: CarteAnnonce(
-                  annonce: annonce,
-                  idUtilisateur: idUtilisateur,
-                  droits: droits,
-                  surOuverture: droits.ouvrir
-                      ? () => context.push(Routes.versDetailAnnonce(annonce.id))
-                      : null,
-                  surCommentaires: droits.ouvrir
-                      ? () => context.push(Routes.versDetailAnnonce(annonce.id, commentaires: true))
-                      : null,
+                child: CibleVisite(
+                  nom: 'fil-annonces',
+                  child: CarteAnnonce(
+                    annonce: annonce,
+                    idUtilisateur: idUtilisateur,
+                    droits: droits,
+                    surOuverture: droits.ouvrir
+                        ? () => context.push(Routes.versDetailAnnonce(annonce.id))
+                        : null,
+                    surCommentaires: droits.ouvrir
+                        ? () =>
+                              context.push(Routes.versDetailAnnonce(annonce.id, commentaires: true))
+                        : null,
+                  ),
                 ),
               ),
         ],

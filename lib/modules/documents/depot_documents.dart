@@ -33,6 +33,26 @@ class DepotDocuments {
 
   Future<Resultat<NoeudEspace>> noeud(String? parent) => appelerApi(() => _lireNoeud(parent));
 
+  // Compte les documents réellement affectés aux espaces visibles du compte,
+  // comme les nombres affichés à la racine du module Documents.
+  Future<Resultat<int>> nombreDocumentsAssocies({
+    required Set<String> modules,
+    required bool avecPipeline,
+  }) => appelerApi(() async {
+    var nombre = 0;
+    if (modules.isNotEmpty) {
+      final racine = await _lireNoeud(null);
+      nombre += racine.dossiers
+          .where((dossier) => modules.contains(dossier.cle))
+          .fold(0, (total, dossier) => total + dossier.nombre);
+    }
+    if (avecPipeline) {
+      final pipeline = await _lireNoeud('module:pipeline');
+      nombre += pipeline.dossiers.fold(0, (total, dossier) => total + dossier.nombre);
+    }
+    return nombre;
+  });
+
   // GET /document-categories : catalogue des catégories, dans leur ordre.
   Future<Resultat<List<CategorieDocument>>> categories() => appelerApi(() async {
     final reponse = await _dio.get<dynamic>('/document-categories');

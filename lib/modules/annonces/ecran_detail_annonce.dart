@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
+import '../../composants/lecteur_video/lecteur_video_integre.dart';
 import '../../composants/lecteur_video/lire_video.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
@@ -73,16 +74,6 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
     if (!mounted) return;
     setState(() => _cheminEnCours = null);
     if (resultat case Echec(:final erreur)) afficherMessage(context, erreur.message, erreur: true);
-  }
-
-  // La vidéo se lit dans l'application, sans ouvrir une autre application.
-  Future<void> _lireVideo(Annonce annonce) async {
-    final url = annonce.urlMedia;
-    if (url == null) {
-      afficherMessage(context, "Impossible d'ouvrir la vidéo.", erreur: true);
-      return;
-    }
-    await lireVideo(context, url: url, titre: annonce.titre);
   }
 
   Future<void> _envoyer() async {
@@ -184,6 +175,10 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
 
   Widget _fiche(Annonce annonce, Utilisateur utilisateur, DroitsAnnonces droits) {
     final aMedia = annonce.estVideo || annonce.urlMedia != null;
+    final video = annonce.estVideo && annonce.urlMedia != null
+        ? Uri.tryParse(annonce.urlMedia!)
+        : null;
+    final videoHebergee = video != null && estVideoHebergee(video);
     return RefreshIndicator(
       color: CouleursCnx.primaire,
       onRefresh: () async {
@@ -200,15 +195,22 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: EnteteAnnonce(annonce: annonce, dateLongue: true),
           ),
-          if (aMedia)
+          if (video != null && !videoHebergee)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+              child: LecteurVideoIntegre(adresse: video),
+            )
+          else if (aMedia)
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.sizeOf(context).height * 0.6,
                 minHeight: 200,
               ),
-              child: ColoredBox(
-                color: annonce.estVideo ? Colors.black : const Color(0xFFF2F4F5),
-                child: MediaAnnonce(annonce: annonce, surLecture: () => _lireVideo(annonce)),
+              child: MediaAnnonce(
+                annonce: annonce,
+                surLecture: videoHebergee
+                    ? () => lireVideo(context, url: annonce.urlMedia!, titre: annonce.titre)
+                    : null,
               ),
             ),
           Container(

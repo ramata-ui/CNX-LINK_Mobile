@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../composants/barre_bas.dart';
 import '../../composants/menu_lateral.dart';
 
+// Clé du cadre des onglets : la visite guidée ouvre et ferme le menu ☰ avec elle.
+final cleCoquille = GlobalKey<ScaffoldState>();
+
 // Cadre commun aux cinq onglets : menu ☰ à gauche et barre du bas.
 // La page de l'onglet s'affiche au milieu et place elle-même son en-tête.
 class CoquillePrincipale extends StatelessWidget {
@@ -15,6 +18,7 @@ class CoquillePrincipale extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: cleCoquille,
       drawer: const MenuLateral(),
       drawerScrimColor: const Color(0x99111928),
       body: enfant,

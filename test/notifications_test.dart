@@ -1,5 +1,6 @@
 import 'package:cnx_mobile/modules/notifications/modeles_notifications.dart';
 import 'package:cnx_mobile/modules/notifications/type_notification.dart';
+import 'package:cnx_mobile/noyau/push/service_push.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 NotificationRecue _notification(
@@ -76,6 +77,10 @@ void main() {
       expect(annonce.titre, 'Annonce · Bienvenue');
       expect(annonce.lien, '/annonces/4');
       expect(formaterNotification(_notification('Inconnue', {})).lien, isNull);
+    });
+
+    test('une affectation à un projet ouvre le projet depuis la notification push', () {
+      expect(lienDuMessage({'type': 'ProjectAssigned', 'project_id': 42}), '/pipeline/42');
     });
 
     test('type affiché au-dessus du texte', () {

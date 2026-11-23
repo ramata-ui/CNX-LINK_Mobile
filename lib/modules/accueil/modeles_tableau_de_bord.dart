@@ -96,34 +96,6 @@ class Requete {
   }
 }
 
-// Annonce (GET /events).
-class Evenement {
-  const Evenement({
-    required this.id,
-    required this.titre,
-    this.statut,
-    this.creeLe,
-    this.nomCreateur,
-  });
-
-  final int id;
-  final String titre;
-  final String? statut;
-  final DateTime? creeLe;
-  final String? nomCreateur;
-
-  factory Evenement.depuisJson(Map<String, dynamic> json) {
-    final createur = json['creator'];
-    return Evenement(
-      id: _entier(json['id']) ?? 0,
-      titre: json['title'] as String? ?? '',
-      statut: json['status'] as String?,
-      creeLe: _date(json['created_at']),
-      nomCreateur: createur is Map ? createur['full_name'] as String? : null,
-    );
-  }
-}
-
 // Document du module Documents (GET /documents) ou hérité des autres modules (GET /user-media).
 class DocumentResume {
   const DocumentResume({

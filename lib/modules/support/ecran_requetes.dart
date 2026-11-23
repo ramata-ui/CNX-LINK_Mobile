@@ -10,6 +10,7 @@ import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
+import '../visite_guidee/cible_visite.dart';
 import 'carte_requete.dart';
 import 'depot_support.dart';
 import 'liste_conversations.dart';
@@ -68,13 +69,16 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
         _onglet == OngletRequetes.cnxone) {
       return null;
     }
-    return FloatingActionButton(
-      onPressed: () => context.push(Routes.nouvelleRequete),
-      tooltip: 'Nouvelle requête',
-      backgroundColor: CouleursCnx.primaire,
-      foregroundColor: Colors.white,
-      shape: const CircleBorder(),
-      child: const Icon(Icons.add_rounded, size: 28),
+    return CibleVisite(
+      nom: 'nouvelle-requete',
+      child: FloatingActionButton(
+        onPressed: () => context.push(Routes.nouvelleRequete),
+        tooltip: 'Nouvelle requête',
+        backgroundColor: CouleursCnx.primaire,
+        foregroundColor: Colors.white,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.add_rounded, size: 28),
+      ),
     );
   }
 
@@ -101,14 +105,17 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
     return Column(
       children: [
         if (classees.length > 1)
-          _BarreOnglets(
-            onglets: classees.keys.toList(),
-            actuel: onglet,
-            comptes: {for (final entree in classees.entries) entree.key: entree.value.length},
-            surChoix: (choisi) => setState(() {
-              _onglet = choisi;
-              _statut = null;
-            }),
+          CibleVisite(
+            nom: 'onglets-requetes',
+            child: _BarreOnglets(
+              onglets: classees.keys.toList(),
+              actuel: onglet,
+              comptes: {for (final entree in classees.entries) entree.key: entree.value.length},
+              surChoix: (choisi) => setState(() {
+                _onglet = choisi;
+                _statut = null;
+              }),
+            ),
           ),
         Expanded(
           child: RefreshIndicator(

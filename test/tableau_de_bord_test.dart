@@ -1,5 +1,6 @@
 import 'package:cnx_mobile/modules/accueil/calculs_tableau_de_bord.dart';
 import 'package:cnx_mobile/modules/accueil/modeles_tableau_de_bord.dart';
+import 'package:cnx_mobile/modules/annonces/modeles_annonces.dart';
 import 'package:cnx_mobile/noyau/session/privileges.dart';
 import 'package:cnx_mobile/noyau/session/utilisateur.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,12 +158,53 @@ void main() {
     final maintenant = DateTime(2026, 11, 3);
     expect(
       annoncesDuMois([
-        Evenement(id: 1, titre: 'A', statut: 'Publié', creeLe: DateTime(2026, 11, 2)),
-        Evenement(id: 2, titre: 'B', statut: 'Brouillon', creeLe: DateTime(2026, 11, 2)),
-        Evenement(id: 3, titre: 'C', statut: 'Publié', creeLe: DateTime(2026, 10, 30)),
+        Annonce(id: 1, titre: 'A', contenu: '', statut: 'Publié', creeLe: DateTime(2026, 11, 2)),
+        Annonce(id: 2, titre: 'B', contenu: '', statut: 'Brouillon', creeLe: DateTime(2026, 11, 2)),
+        Annonce(id: 3, titre: 'C', contenu: '', statut: 'Publié', creeLe: DateTime(2026, 10, 30)),
       ], maintenant),
       1,
     );
+  });
+
+  test('annonces en avant : les annonces vidéo publiées passent en premier', () {
+    final liste = annoncesMisesEnAvant([
+      const Annonce(
+        id: 1,
+        titre: 'Image mise en avant',
+        contenu: '',
+        statut: 'Publié',
+        miseEnAvant: true,
+        cheminMedia: 'annonces/image.jpg',
+      ),
+      const Annonce(
+        id: 2,
+        titre: 'Autre vidéo mise en avant',
+        contenu: '',
+        statut: 'Publié',
+        miseEnAvant: true,
+        cheminMedia: 'annonces/video.mp4',
+        typeMedia: 'video/mp4',
+      ),
+      const Annonce(
+        id: 4,
+        titre: 'Bienvenue',
+        contenu: '',
+        statut: 'Publié',
+        miseEnAvant: true,
+        cheminMedia: 'annonces/bienvenue.mp4',
+        typeMedia: 'video/mp4',
+      ),
+      const Annonce(
+        id: 3,
+        titre: 'Vidéo brouillon',
+        contenu: '',
+        statut: 'Brouillon',
+        miseEnAvant: true,
+        typeMedia: 'video/mp4',
+      ),
+    ]);
+
+    expect(liste.map((annonce) => annonce.id), [4, 2, 1]);
   });
 
   test('documents hérités visibles selon le niveau des documents de projet', () {

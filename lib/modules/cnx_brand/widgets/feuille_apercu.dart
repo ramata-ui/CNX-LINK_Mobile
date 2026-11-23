@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../composants/lecteur_video/lecteur_video_integre.dart';
 import '../../../composants/lecteur_video/lire_video.dart';
 import '../../../composants/messages.dart';
 import '../../../noyau/api/resultat.dart';
@@ -48,6 +49,11 @@ class _FeuilleApercuState extends ConsumerState<FeuilleApercu> {
   @override
   Widget build(BuildContext context) {
     final document = widget.document;
+    final adresseVideo = document.nature == NatureBrand.video && document.adresse != null
+        ? Uri.tryParse(document.adresse!)
+        : null;
+    final videoHebergee = adresseVideo != null && estVideoHebergee(adresseVideo);
+    final lectureIntegree = adresseVideo != null && !videoHebergee;
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.78,
@@ -71,7 +77,9 @@ class _FeuilleApercuState extends ConsumerState<FeuilleApercu> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: AspectRatio(aspectRatio: 1.4, child: Vignette(document: document)),
+                  child: lectureIntegree
+                      ? LecteurVideoIntegre(adresse: adresseVideo)
+                      : AspectRatio(aspectRatio: 1.4, child: Vignette(document: document)),
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -120,36 +128,37 @@ class _FeuilleApercuState extends ConsumerState<FeuilleApercu> {
               ],
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: CouleursCnx.primaire,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  onPressed: _ouverture ? null : _ouvrir,
-                  icon: _ouverture
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
-                      : Icon(
-                          document.nature == NatureBrand.video
-                              ? Icons.play_circle_outline_rounded
-                              : Icons.open_in_new_rounded,
-                        ),
-                  label: Text(
-                    document.nature == NatureBrand.video ? 'Lire la vidéo' : 'Ouvrir le document',
+          if (!lectureIntegree)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: CouleursCnx.primaire,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: _ouverture ? null : _ouvrir,
+                    icon: _ouverture
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : Icon(
+                            document.nature == NatureBrand.video
+                                ? Icons.play_circle_outline_rounded
+                                : Icons.open_in_new_rounded,
+                          ),
+                    label: Text(
+                      document.nature == NatureBrand.video ? 'Lire la vidéo' : 'Ouvrir le document',
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -1,8 +1,46 @@
 import 'package:cnx_mobile/modules/cnx_brand/depot_cnx_brand.dart';
 import 'package:cnx_mobile/modules/cnx_brand/modeles_cnx_brand.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('documents mis en avant : charge aussi les pages suivantes', () async {
+    final pagesDemandees = <int>[];
+    final dio = Dio(BaseOptions(baseUrl: 'https://exemple.test/api/v1'));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final page = options.queryParameters['page'] as int;
+          expect(options.queryParameters['featured'], 1);
+          pagesDemandees.add(page);
+          handler.resolve(
+            Response<dynamic>(
+              requestOptions: options,
+              data: {
+                'data': [
+                  {
+                    'id': page,
+                    'name': page == 1 ? 'Image en avant' : 'Vidéo en avant',
+                    'mime_type': page == 1 ? 'image/png' : 'video/mp4',
+                    'is_featured': true,
+                  },
+                ],
+                'last_page': 2,
+                'total': 2,
+              },
+            ),
+          );
+        },
+      ),
+    );
+
+    final documents = await DepotCnxBrand(dio).documentsMisEnAvant();
+
+    expect(pagesDemandees, [1, 2]);
+    expect(documents.map((document) => document.nature), [NatureBrand.image, NatureBrand.video]);
+    dio.close();
+  });
+
   test('document : catégorie, auteur, mise en avant et nom du fichier complété', () {
     final d = DocumentBrand.depuisJson({
       'id': 3,
@@ -82,5 +120,20 @@ void main() {
     });
     expect(enveloppe.documents.single.id, 5);
     expect(pageDepuisJson(null).documents, isEmpty);
+  });
+
+  test('page : assets et métadonnées paginées', () {
+    final page = pageDepuisJson({
+      'data': {
+        'assets': [
+          {'id': 8, 'name': 'Vidéo CNX', 'mime_type': 'video/mp4'},
+        ],
+        'meta': {'last_page': 2, 'total': 13},
+      },
+    });
+
+    expect(page.documents.single.nom, 'Vidéo CNX');
+    expect(page.derniere, 2);
+    expect(page.total, 13);
   });
 }

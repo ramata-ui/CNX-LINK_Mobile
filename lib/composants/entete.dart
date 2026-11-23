@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../modules/notifications/depot_notifications.dart';
+import '../modules/visite_guidee/cible_visite.dart';
 import '../noyau/navigation/routes.dart';
 import '../noyau/theme/couleurs.dart';
 
@@ -134,10 +135,13 @@ extension on Entete {
                 _BoutonNotifications(nonLuesForcees: notificationsNonLues),
                 const SizedBox(width: 8),
               ],
-              BoutonRond(
-                icone: Icons.menu_rounded,
-                libelle: 'Ouvrir le menu',
-                surAppui: () => Scaffold.of(context).openDrawer(),
+              CibleVisite(
+                nom: 'bouton-menu',
+                child: BoutonRond(
+                  icone: Icons.menu_rounded,
+                  libelle: 'Ouvrir le menu',
+                  surAppui: () => Scaffold.of(context).openDrawer(),
+                ),
               ),
             ],
           ),

@@ -210,7 +210,12 @@ class MediaAnnonce extends StatelessWidget {
             if (vignette != null)
               image(vignette, BoxFit.cover)
             else
-              const ColoredBox(color: Colors.black),
+              const ColoredBox(
+                color: Color(0xFFEEF2F1),
+                child: Center(
+                  child: Icon(Icons.videocam_outlined, size: 40, color: Color(0xFF9CA3AF)),
+                ),
+              ),
             Center(
               child: Container(
                 width: 52,

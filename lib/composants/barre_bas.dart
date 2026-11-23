@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../modules/visite_guidee/cible_visite.dart';
 
 import '../noyau/navigation/routes.dart';
 import '../noyau/theme/couleurs.dart';
@@ -48,32 +49,47 @@ class BarreBas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: CouleursCnx.surface,
-        border: Border(top: BorderSide(color: Color(0xFFE4E6EB))),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 56,
-          child: Row(
-            children: [
-              for (final onglet in _onglets)
-                Expanded(
-                  child: _Onglet(
-                    libelle: onglet.libelle,
-                    icone: _estActif(onglet.chemin) ? onglet.iconeActive : onglet.icone,
-                    actif: _estActif(onglet.chemin),
-                    chemin: onglet.chemin,
+    return CibleVisite(
+      nom: 'barre-bas',
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: CouleursCnx.surface,
+          border: Border(top: BorderSide(color: Color(0xFFE4E6EB))),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 56,
+            child: Row(
+              children: [
+                for (final onglet in _onglets)
+                  Expanded(
+                    child: CibleVisite(
+                      nom: 'onglet-${_idVisite[onglet.chemin]}',
+                      child: _Onglet(
+                        libelle: onglet.libelle,
+                        icone: _estActif(onglet.chemin) ? onglet.iconeActive : onglet.icone,
+                        actif: _estActif(onglet.chemin),
+                        chemin: onglet.chemin,
+                      ),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  // Nom de la cible de chaque onglet pour la visite guidée.
+  static const _idVisite = {
+    Routes.tableauDeBord: 'accueil',
+    Routes.pipeline: 'pipeline',
+    Routes.rendezVous: 'rendez-vous',
+    Routes.documents: 'documents',
+    Routes.profil: 'profil',
+  };
 
   bool _estActif(String chemin) => cheminActuel == chemin || cheminActuel.startsWith('$chemin/');
 }

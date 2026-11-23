@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../modules/cnx_brand/depot_cnx_brand.dart';
 import '../modules/support/depot_support.dart';
+import '../modules/visite_guidee/cible_visite.dart';
+import '../modules/visite_guidee/controleur_visites.dart';
 import '../noyau/format/format_cnx.dart';
 import '../noyau/navigation/routes.dart';
 import '../noyau/session/privileges.dart';
@@ -48,35 +50,59 @@ class MenuLateral extends ConsumerWidget {
               const Divider(height: 1, color: _CouleursMenu.trait),
               const SizedBox(height: 12),
               if (utilisateur?.peut('client.home') ?? false)
-                const _EntreeMenu(
-                  icone: Icons.assignment_outlined,
-                  libelle: 'Mes demandes',
-                  chemin: Routes.mesDemandes,
+                const CibleVisite(
+                  nom: 'menu-mes-demandes',
+                  child: _EntreeMenu(
+                    icone: Icons.assignment_outlined,
+                    libelle: 'Mes demandes',
+                    chemin: Routes.mesDemandes,
+                  ),
                 ),
               if (voitSupport)
-                _EntreeMenu(
-                  icone: Icons.support_agent_rounded,
-                  libelle: 'Requêtes',
-                  chemin: Routes.requetes,
-                  pastille: nonLus > 0 ? (nonLus > 99 ? '99+' : '$nonLus') : null,
+                CibleVisite(
+                  nom: 'menu-requetes',
+                  child: _EntreeMenu(
+                    icone: Icons.support_agent_rounded,
+                    libelle: 'Requêtes',
+                    chemin: Routes.requetes,
+                    pastille: nonLus > 0 ? (nonLus > 99 ? '99+' : '$nonLus') : null,
+                  ),
                 ),
-              const _EntreeMenu(
-                icone: Icons.campaign_outlined,
-                libelle: 'Annonces',
-                chemin: Routes.annonces,
+              const CibleVisite(
+                nom: 'menu-annonces',
+                child: _EntreeMenu(
+                  icone: Icons.campaign_outlined,
+                  libelle: 'Annonces',
+                  chemin: Routes.annonces,
+                ),
               ),
               if (voitBrand)
-                _EntreeMenu(
-                  icone: Icons.palette_outlined,
-                  libelle: 'CNX Brand',
-                  chemin: Routes.cnxBrand,
-                  point: ref.watch(nouveauteBrandProvider),
+                CibleVisite(
+                  nom: 'menu-cnx-brand',
+                  child: _EntreeMenu(
+                    icone: Icons.palette_outlined,
+                    libelle: 'CNX Brand',
+                    chemin: Routes.cnxBrand,
+                    point: ref.watch(nouveauteBrandProvider),
+                  ),
                 ),
-              const _EntreeMenu(
-                icone: Icons.settings_outlined,
-                libelle: 'Paramètres',
-                chemin: Routes.securite,
+              const CibleVisite(
+                nom: 'menu-parametres',
+                child: _EntreeMenu(
+                  icone: Icons.settings_outlined,
+                  libelle: 'Paramètres',
+                  chemin: Routes.securite,
+                ),
               ),
+              if (utilisateur != null)
+                CibleVisite(
+                  nom: 'menu-visites-guidees',
+                  child: _EntreeMenu(
+                    icone: Icons.explore_outlined,
+                    libelle: 'Visites guidées',
+                    surAppui: ref.read(controleurVisitesProvider.notifier).ouvrirListe,
+                  ),
+                ),
               const _EntreeMenu(
                 icone: Icons.menu_book_outlined,
                 libelle: 'Documentation',
@@ -122,7 +148,7 @@ abstract final class _CouleursMenu {
   static const textePastille = Colors.white;
 }
 
-// En-tête : photo (ou initiales), « Bonjour, » puis le nom, croix pour fermer.
+// En-tête : photo (ou initiales), « Bonjour, », nom et rôle, croix pour fermer.
 class _EnteteUtilisateur extends StatelessWidget {
   const _EnteteUtilisateur(this.utilisateur);
 
@@ -170,6 +196,19 @@ class _EnteteUtilisateur extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: _CouleursMenu.texteDiscret, fontSize: 13),
                 ),
+                if (utilisateur.libelleRole.trim().isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    utilisateur.libelleRole,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFCBD5E1),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -189,14 +228,16 @@ class _EntreeMenu extends StatelessWidget {
   const _EntreeMenu({
     required this.icone,
     required this.libelle,
-    required this.chemin,
+    this.chemin,
+    this.surAppui,
     this.pastille,
     this.point = false,
-  });
+  }) : assert(chemin != null || surAppui != null);
 
   final IconData icone;
   final String libelle;
-  final String chemin;
+  final String? chemin;
+  final VoidCallback? surAppui;
   final String? pastille;
 
   // Simple point vert de nouveauté, sans nombre.
@@ -208,7 +249,12 @@ class _EntreeMenu extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       onTap: () {
         Navigator.of(context).pop();
-        context.push(chemin);
+        final action = surAppui;
+        if (action == null) {
+          context.push(chemin!);
+        } else {
+          action();
+        }
       },
       child: SizedBox(
         height: 52,

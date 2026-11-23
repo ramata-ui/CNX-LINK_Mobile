@@ -1,8 +1,46 @@
+import 'package:cnx_mobile/modules/documents/depot_documents.dart';
 import 'package:cnx_mobile/modules/documents/modeles_documents.dart';
 import 'package:cnx_mobile/modules/documents/regles_documents.dart';
+import 'package:cnx_mobile/noyau/api/resultat.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('le tableau de bord compte uniquement les espaces documentaires autorisés', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://exemple.test/api/v1'));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final parent = options.queryParameters['parent'];
+          final dossiers = parent == 'module:pipeline'
+              ? [
+                  {'key': 'project:42', 'label': 'Projet', 'count': 0},
+                ]
+              : [
+                  {'key': 'module:support', 'label': 'Requêtes', 'count': 0},
+                  {'key': 'module:announcements', 'label': 'Annonces', 'count': 13},
+                ];
+          handler.resolve(
+            Response<dynamic>(
+              requestOptions: options,
+              data: {
+                'data': {'folders': dossiers},
+              },
+            ),
+          );
+        },
+      ),
+    );
+
+    final resultat = await DepotDocuments(
+      dio,
+    ).nombreDocumentsAssocies(modules: {'module:support'}, avecPipeline: true);
+
+    expect(resultat, isA<Succes<int>>());
+    expect((resultat as Succes<int>).donnee, 0);
+    dio.close();
+  });
+
   group('Documents', () {
     test('le préfixe technique est retiré du nom', () {
       expect(nettoyerNomDocument('1730000000_contrat.pdf'), 'contrat.pdf');

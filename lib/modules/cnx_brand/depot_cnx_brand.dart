@@ -40,6 +40,19 @@ class DepotCnxBrand {
     return pageDepuisJson(reponse.data);
   });
 
+  Future<List<DocumentBrand>> documentsMisEnAvant() async {
+    final tousDocuments = <DocumentBrand>[];
+    var page = 1;
+    var derniere = 1;
+    do {
+      final resultat = (await documents(enAvantSeulement: true, page: page)).deballer();
+      tousDocuments.addAll(resultat.documents);
+      derniere = resultat.derniere;
+      page++;
+    } while (page <= derniere);
+    return tousDocuments;
+  }
+
   // Accepte une liste directe ou { data: [...] }.
   static List<Map<String, dynamic>> _liste(Object? corps) {
     final valeur = corps is Map ? corps['data'] : corps;
@@ -49,7 +62,7 @@ class DepotCnxBrand {
   }
 }
 
-// Le serveur renvoie le paginateur brut ({data, last_page, total}), parfois enveloppé dans data.
+// Accepte les formes paginées Laravel ou l'enveloppe utilisée par CNX Brand.
 PageBrand pageDepuisJson(Object? corps) {
   final paginateur = corps is Map && corps['data'] is Map ? corps['data'] as Map : corps;
   if (paginateur is List) {
@@ -60,17 +73,21 @@ PageBrand pageDepuisJson(Object? corps) {
     return PageBrand(documents: documents, derniere: 1, total: documents.length);
   }
   if (paginateur is! Map) return const PageBrand(documents: [], derniere: 1, total: 0);
-  final brut = paginateur['data'];
+  final brut =
+      paginateur['data'] ?? paginateur['assets'] ?? paginateur['documents'] ?? paginateur['items'];
   final documents = brut is List
       ? brut
             .whereType<Map>()
             .map((d) => DocumentBrand.depuisJson(Map<String, dynamic>.from(d)))
             .toList()
       : <DocumentBrand>[];
+  final meta = paginateur['meta'];
+  final derniere = paginateur['last_page'] ?? (meta is Map ? meta['last_page'] : null);
+  final total = paginateur['total'] ?? (meta is Map ? meta['total'] : null);
   return PageBrand(
     documents: documents,
-    derniere: (paginateur['last_page'] as num?)?.toInt() ?? 1,
-    total: (paginateur['total'] as num?)?.toInt() ?? documents.length,
+    derniere: (derniere as num?)?.toInt() ?? 1,
+    total: (total as num?)?.toInt() ?? documents.length,
   );
 }
 
@@ -82,12 +99,9 @@ final categoriesBrandProvider = FutureProvider.autoDispose<List<CategorieBrand>>
   return (await ref.read(depotCnxBrandProvider).categories()).deballer();
 });
 
-// Documents mis en avant, dans leur ordre de mise en avant (première page, comme le site web).
 // Relus à chaque ouverture du menu ou de la page.
 final misEnAvantBrandProvider = FutureProvider.autoDispose<List<DocumentBrand>>((ref) async {
-  return (await ref.read(depotCnxBrandProvider).documents(enAvantSeulement: true))
-      .deballer()
-      .documents;
+  return ref.read(depotCnxBrandProvider).documentsMisEnAvant();
 });
 
 // Documents mis en avant déjà ouverts par l'utilisateur, gardés sur le téléphone.

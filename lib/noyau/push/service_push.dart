@@ -39,7 +39,21 @@ const _canal = AndroidNotificationChannel(
 // Message reçu application fermée : Android l'affiche déjà, rien à faire ici,
 // mais Firebase exige un point d'entrée de premier niveau.
 @pragma('vm:entry-point')
-Future<void> recevoirEnArrierePlan(RemoteMessage message) async {}
+Future<void> recevoirEnArrierePlan(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  if (message.notification != null) return;
+
+  final notificationsLocales = FlutterLocalNotificationsPlugin();
+  await notificationsLocales.initialize(
+    settings: const InitializationSettings(
+      android: AndroidInitializationSettings('ic_notification'),
+    ),
+  );
+  await notificationsLocales
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(_canal);
+  await _afficherNotificationLocale(notificationsLocales, message);
+}
 
 // À appeler une fois dans main(), avant runApp.
 Future<void> initialiserFirebase() async {
@@ -75,6 +89,40 @@ Map<String, dynamic>? _json(String texte) {
   } on FormatException {
     return null;
   }
+}
+
+Future<void> _afficherNotificationLocale(
+  FlutterLocalNotificationsPlugin plugin,
+  RemoteMessage message,
+) async {
+  final donnees = message.data;
+  final type = '${donnees['type'] ?? donnees['notification_type'] ?? ''}';
+  final formatee = formaterNotification(
+    NotificationRecue(
+      id: '${donnees['notification_id'] ?? ''}',
+      classe: type.split(r'\').last,
+      donnees: donnees,
+      creeLe: null,
+    ),
+  );
+  await plugin.show(
+    id: message.messageId.hashCode,
+    title: message.notification?.title ?? '${donnees['title'] ?? formatee.titre}',
+    body:
+        message.notification?.body ??
+        '${donnees['body'] ?? donnees['message'] ?? formatee.message}',
+    payload: lienDuMessage(donnees),
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        _canal.id,
+        _canal.name,
+        channelDescription: _canal.description,
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: 'ic_notification',
+      ),
+    ),
+  );
 }
 
 class ServicePush {
@@ -136,8 +184,9 @@ class ServicePush {
     if (id == null) return;
     try {
       await _dio.post<dynamic>('/users/$id/fcm-token', data: {'token': jeton});
-    } on DioException {
+    } on DioException catch (erreur) {
       // Réessayé à la prochaine ouverture ou au prochain changement d'identifiant.
+      debugPrint('Échec de l’enregistrement du jeton push : ${erreur.message}');
     }
   }
 
@@ -184,26 +233,7 @@ class ServicePush {
   // Application ouverte : Android n'affiche rien de lui-même, on montre la notification.
   Future<void> _afficher(RemoteMessage message) async {
     _ref.invalidate(nombreNotificationsNonLuesProvider);
-    final notification = message.notification;
-    final titre = notification?.title ?? '${message.data['title'] ?? 'CNX Link'}';
-    final corps = notification?.body ?? '${message.data['body'] ?? message.data['message'] ?? ''}';
-    await _notificationsLocales.show(
-      id: message.messageId.hashCode,
-      title: titre,
-      body: corps,
-      payload: lienDuMessage(message.data),
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          _canal.id,
-          _canal.name,
-          channelDescription: _canal.description,
-          importance: Importance.high,
-          priority: Priority.high,
-          // Disque blanc, sans teinte verte.
-          icon: 'ic_notification',
-        ),
-      ),
-    );
+    await _afficherNotificationLocale(_notificationsLocales, message);
   }
 
   // Ouvre l'écran d'une notification ; sans lien, la liste des notifications.

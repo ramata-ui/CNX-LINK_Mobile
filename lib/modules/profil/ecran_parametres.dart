@@ -11,6 +11,7 @@ import '../../noyau/push/service_push.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
+import '../visite_guidee/cible_visite.dart';
 import 'depot_profil.dart';
 import 'feuilles_securite.dart';
 
@@ -99,50 +100,53 @@ class _Securite extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
         children: [
-          const _Notifications(),
+          const CibleVisite(nom: 'parametres-notifications', child: _Notifications()),
           const SizedBox(height: 12),
-          _Carte(
-            enfants: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Mot de passe', style: _styleTitre),
-                        Text(
-                          u.motDePasseModifieLe == null
-                              ? 'Jamais modifié'
-                              : 'Modifié le ${FormatCnx.dateLongue(u.motDePasseModifieLe!)}',
-                          style: _styleTexte,
-                        ),
-                      ],
+          CibleVisite(
+            nom: 'parametres-securite',
+            child: _Carte(
+              enfants: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Mot de passe', style: _styleTitre),
+                          Text(
+                            u.motDePasseModifieLe == null
+                                ? 'Jamais modifié'
+                                : 'Modifié le ${FormatCnx.dateLongue(u.motDePasseModifieLe!)}',
+                            style: _styleTexte,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  _BoutonChanger(surAppui: () => ouvrirChangementMotDePasse(context)),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Adresse email', style: _styleTitre),
-                        Text(
-                          u.email,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _styleTexte,
-                        ),
-                      ],
+                    _BoutonChanger(surAppui: () => ouvrirChangementMotDePasse(context)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Adresse email', style: _styleTitre),
+                          Text(
+                            u.email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _styleTexte,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  _BoutonChanger(surAppui: () => ouvrirChangementEmail(context, u.email)),
-                ],
-              ),
-            ],
+                    _BoutonChanger(surAppui: () => ouvrirChangementEmail(context, u.email)),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           const _DoubleAuthentification(),

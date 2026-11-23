@@ -36,11 +36,6 @@ class DepotTableauDeBord {
     return toutes;
   });
 
-  Future<Resultat<List<Evenement>>> evenements() => appelerApi(() async {
-    final reponse = await _dio.get<Map<String, dynamic>>('/events');
-    return _liste(reponse.data?['data']).map(Evenement.depuisJson).toList();
-  });
-
   // Documents du module Documents (pagination Laravel).
   Future<Resultat<List<DocumentResume>>> documentsGeres() => appelerApi(() async {
     final documents = <DocumentResume>[];

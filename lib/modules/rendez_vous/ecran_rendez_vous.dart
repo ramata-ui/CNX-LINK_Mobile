@@ -9,6 +9,7 @@ import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
+import '../visite_guidee/cible_visite.dart';
 import 'calendrier_rendez_vous.dart';
 import 'carte_rendez_vous.dart';
 import 'depot_rendez_vous.dart';
@@ -76,14 +77,17 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
           Positioned(
             right: 16,
             bottom: 16,
-            child: FloatingActionButton(
-              heroTag: 'prendre-rendez-vous',
-              onPressed: () => context.push(Routes.prendreRendezVous),
-              tooltip: 'Prendre un rendez-vous',
-              backgroundColor: CouleursCnx.primaire,
-              foregroundColor: Colors.white,
-              shape: const CircleBorder(),
-              child: const Icon(Icons.add_rounded, size: 28),
+            child: CibleVisite(
+              nom: 'actions-page',
+              child: FloatingActionButton(
+                heroTag: 'prendre-rendez-vous',
+                onPressed: () => context.push(Routes.prendreRendezVous),
+                tooltip: 'Prendre un rendez-vous',
+                backgroundColor: CouleursCnx.primaire,
+                foregroundColor: Colors.white,
+                shape: const CircleBorder(),
+                child: const Icon(Icons.add_rounded, size: 28),
+              ),
             ),
           ),
       ],
@@ -122,52 +126,55 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
             const SizedBox(height: 12),
           ],
           // Deux filtres nommés, comme les menus « Période » et « Statut » du site web sur mobile.
-          Row(
-            children: [
-              Expanded(
-                child: _Filtre<PeriodeRendezVous>(
-                  titre: 'Période',
-                  valeur: _periode,
-                  sansChoix: _periode == PeriodeRendezVous.tout,
-                  options: {for (final p in PeriodeRendezVous.values) p: p.libelle},
-                  surChoix: (p) => setState(() => _periode = p),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _Filtre<String>(
-                  titre: 'Statut',
-                  valeur: _statut ?? _tousStatuts,
-                  actif: _statut != null,
-                  sansChoix: _statut == null,
-                  options: {
-                    _tousStatuts: 'Tous les statuts',
-                    for (final s in const ['pending', 'confirmed', 'cancelled', 'completed'])
-                      s: libelleStatutRendezVous(s),
-                  },
-                  surChoix: (s) => setState(() => _statut = s == _tousStatuts ? null : s),
-                ),
-              ),
-              const SizedBox(width: 8),
-              // Remet la période « À venir », tous les statuts et le calendrier sur aujourd'hui.
-              IconButton(
-                tooltip: 'Réinitialiser les filtres',
-                onPressed: _estModifie ? _reinitialiser : null,
-                style: IconButton.styleFrom(
-                  backgroundColor: _estModifie ? CouleursCnx.primaireClair : CouleursCnx.surface,
-                  foregroundColor: CouleursCnx.primaire,
-                  disabledForegroundColor: const Color(0xFFB4BCC8),
-                  fixedSize: const Size(48, 52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(
-                      color: _estModifie ? CouleursCnx.primaireVif : const Color(0xFFE2E5E9),
-                    ),
+          CibleVisite(
+            nom: 'filtres-rendez-vous',
+            child: Row(
+              children: [
+                Expanded(
+                  child: _Filtre<PeriodeRendezVous>(
+                    titre: 'Période',
+                    valeur: _periode,
+                    sansChoix: _periode == PeriodeRendezVous.tout,
+                    options: {for (final p in PeriodeRendezVous.values) p: p.libelle},
+                    surChoix: (p) => setState(() => _periode = p),
                   ),
                 ),
-                icon: const Icon(Icons.restart_alt_rounded, size: 22),
-              ),
-            ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _Filtre<String>(
+                    titre: 'Statut',
+                    valeur: _statut ?? _tousStatuts,
+                    actif: _statut != null,
+                    sansChoix: _statut == null,
+                    options: {
+                      _tousStatuts: 'Tous les statuts',
+                      for (final s in const ['pending', 'confirmed', 'cancelled', 'completed'])
+                        s: libelleStatutRendezVous(s),
+                    },
+                    surChoix: (s) => setState(() => _statut = s == _tousStatuts ? null : s),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // Remet la période « À venir », tous les statuts et le calendrier sur aujourd'hui.
+                IconButton(
+                  tooltip: 'Réinitialiser les filtres',
+                  onPressed: _estModifie ? _reinitialiser : null,
+                  style: IconButton.styleFrom(
+                    backgroundColor: _estModifie ? CouleursCnx.primaireClair : CouleursCnx.surface,
+                    foregroundColor: CouleursCnx.primaire,
+                    disabledForegroundColor: const Color(0xFFB4BCC8),
+                    fixedSize: const Size(48, 52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                        color: _estModifie ? CouleursCnx.primaireVif : const Color(0xFFE2E5E9),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.restart_alt_rounded, size: 22),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           CalendrierRendezVous(

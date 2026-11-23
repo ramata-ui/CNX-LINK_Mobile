@@ -7,6 +7,7 @@ import '../../composants/etats_affichage.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
+import '../visite_guidee/cible_visite.dart';
 import 'carte_affaire.dart';
 import 'depot_pipeline.dart';
 import 'modeles_pipeline.dart';
@@ -72,14 +73,17 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
               return Column(
                 children: [
                   if (etapes.length > 1)
-                    _BarreEtapes(
-                      etapes: etapes,
-                      actuelle: etape,
-                      comptes: {for (final e in etapes) e: parEtape[e]!.length},
-                      surChoix: (e) => setState(() {
-                        _etape = e;
-                        _phase = null;
-                      }),
+                    CibleVisite(
+                      nom: 'etapes-pipeline',
+                      child: _BarreEtapes(
+                        etapes: etapes,
+                        actuelle: etape,
+                        comptes: {for (final e in etapes) e: parEtape[e]!.length},
+                        surChoix: (e) => setState(() {
+                          _etape = e;
+                          _phase = null;
+                        }),
+                      ),
                     )
                   else
                     _TitreEtapeUnique(etape: etape, nombre: affairesEtape.length),
@@ -92,10 +96,13 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                         children: [
                           if (etape == EtapePipeline.projet)
-                            _FiltrePhases(
-                              affaires: affairesEtape,
-                              phase: _phase,
-                              surChoix: (phase) => setState(() => _phase = phase),
+                            CibleVisite(
+                              nom: 'filtres-pipeline',
+                              child: _FiltrePhases(
+                                affaires: affairesEtape,
+                                phase: _phase,
+                                surChoix: (phase) => setState(() => _phase = phase),
+                              ),
                             ),
                           const SizedBox(height: 10),
                           Text.rich(

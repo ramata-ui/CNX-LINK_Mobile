@@ -14,16 +14,45 @@ class DepotAnnonces {
   final Dio _dio;
 
   static List<Map<String, dynamic>> _liste(Object? corps) {
-    final brute = corps is Map ? (corps['data'] ?? corps['comments']) : corps;
+    var brute = corps is Map ? (corps['data'] ?? corps['comments']) : corps;
+    if (brute is Map) brute = brute['data'] ?? brute['events'] ?? brute['comments'];
     return brute is List
         ? brute.whereType<Map>().map(Map<String, dynamic>.from).toList()
         : const [];
   }
 
-  // GET /events : annonces visibles par le compte, le serveur filtre selon ses droits.
+  static int? _dernierePage(Object? corps) {
+    var paginateur = corps;
+    if (paginateur is Map && paginateur['data'] is Map) {
+      paginateur = paginateur['data'];
+    }
+    final derniere = paginateur is Map ? paginateur['last_page'] : null;
+    return derniere is num ? derniere.toInt() : int.tryParse('$derniere');
+  }
+
+  // GET /events : annonces visibles par le compte, y compris les mises en avant plus anciennes.
   Future<Resultat<List<Annonce>>> annonces() => appelerApi(() async {
-    final reponse = await _dio.get<dynamic>('/events');
-    return _liste(reponse.data).map(Annonce.depuisJson).toList();
+    const pagesMax = 50;
+    const parPage = 100;
+    final annonces = <Annonce>[];
+    final idsDejaVus = <int>{};
+    for (var page = 1; page <= pagesMax; page++) {
+      final reponse = await _dio.get<dynamic>(
+        '/events',
+        queryParameters: {'page': page, 'per_page': parPage},
+      );
+      final lot = _liste(reponse.data);
+      if (lot.isEmpty) break;
+      final nombreAvant = annonces.length;
+      for (final json in lot) {
+        final annonce = Annonce.depuisJson(json);
+        if (idsDejaVus.add(annonce.id)) annonces.add(annonce);
+      }
+      final dernierePage = _dernierePage(reponse.data);
+      if (dernierePage != null && page >= dernierePage) break;
+      if (annonces.length == nombreAvant) break;
+    }
+    return annonces;
   });
 
   Future<Resultat<List<Reaction>>> reactions(int idAnnonce) => appelerApi(() async {
