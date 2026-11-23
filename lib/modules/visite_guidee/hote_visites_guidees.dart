@@ -37,11 +37,13 @@ class _HoteVisitesGuideesState extends ConsumerState<HoteVisitesGuidees> {
     super.dispose();
   }
 
+  // L'écran est lu une fois la nouvelle page affichée : lu plus tôt, il peut
+  // encore être celui d'avant, et l'invitation viserait le mauvais écran.
   void _surNavigation() {
-    final chemin = _routeur.state.uri.path;
-    // Après la fin de la construction de la nouvelle page.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(controleurVisitesProvider.notifier).surEcran(chemin);
+      if (!mounted) return;
+      final chemin = _routeur.routerDelegate.currentConfiguration.uri.path;
+      ref.read(controleurVisitesProvider.notifier).surEcran(chemin);
     });
   }
 

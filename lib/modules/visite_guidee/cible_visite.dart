@@ -47,14 +47,33 @@ abstract final class RegistreCibles {
 
   static void _retirer(String nom, _CibleVisiteState cible) => _cibles[nom]?.remove(cible);
 
-  // Contexte de la première cible de ce nom visible dans l'écran.
+  // Contexte de la cible de ce nom réellement affichée : page au premier plan,
+  // onglet actif, et la plus visible si plusieurs restent candidates.
   static BuildContext? contexte(String nom, Size ecran) {
+    BuildContext? meilleur;
+    var meilleureSurface = 0.0;
     for (final cible in _cibles[nom] ?? const <_CibleVisiteState>{}) {
-      if (!cible.mounted) continue;
+      if (!cible.mounted || !_estAuPremierPlan(cible.context)) continue;
       final cadre = _cadreDe(cible.context);
-      if (cadre != null && _estVisible(cadre, ecran)) return cible.context;
+      if (cadre == null || !_estVisible(cadre, ecran)) continue;
+      final surface = _surfaceVisible(cadre, ecran);
+      if (surface > meilleureSurface) {
+        meilleur = cible.context;
+        meilleureSurface = surface;
+      }
     }
-    return null;
+    return meilleur;
+  }
+
+  // Un onglet caché (TickerMode coupé par le routeur) ou une page recouverte ne compte pas.
+  static bool _estAuPremierPlan(BuildContext contexte) {
+    if (!TickerMode.valuesOf(contexte).enabled) return false;
+    return ModalRoute.of(contexte)?.isCurrent ?? true;
+  }
+
+  static double _surfaceVisible(Rect cadre, Size ecran) {
+    final visible = cadre.intersect(Offset.zero & ecran);
+    return visible.width * visible.height / (cadre.width * cadre.height);
   }
 
   // Position de la cible à l'écran, ou null si elle n'y est pas.

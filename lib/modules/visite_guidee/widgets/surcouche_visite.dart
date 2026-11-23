@@ -82,11 +82,7 @@ class _SurcoucheVisiteState extends ConsumerState<SurcoucheVisite> {
   }
 
   Future<void> _montrer(String nom, BuildContext contexte) async {
-    await Scrollable.ensureVisible(
-      contexte,
-      alignment: 0.3,
-      duration: const Duration(milliseconds: 250),
-    );
+    await _defilerVerticalement(contexte);
     if (!mounted) return;
     setState(() {
       _cible = RegistreCibles.cadre(nom, MediaQuery.sizeOf(context));
@@ -98,6 +94,28 @@ class _SurcoucheVisiteState extends ConsumerState<SurcoucheVisite> {
       final cadre = RegistreCibles.cadre(nom, MediaQuery.sizeOf(context));
       if (cadre != null && cadre != _cible) setState(() => _cible = cadre);
     });
+  }
+
+  // Amène la cible à l'écran en ne faisant défiler que les listes verticales :
+  // les onglets glissent sur le côté et ne doivent pas bouger pendant la visite.
+  Future<void> _defilerVerticalement(BuildContext contexte) async {
+    final rendu = contexte.findRenderObject();
+    if (rendu == null) return;
+    final defilements = <Future<void>>[];
+    var liste = Scrollable.maybeOf(contexte);
+    while (liste != null) {
+      if (axisDirectionToAxis(liste.axisDirection) == Axis.vertical) {
+        defilements.add(
+          liste.position.ensureVisible(
+            rendu,
+            alignment: 0.3,
+            duration: const Duration(milliseconds: 250),
+          ),
+        );
+      }
+      liste = Scrollable.maybeOf(liste.context);
+    }
+    await Future.wait(defilements);
   }
 
   void _siAbsente(EtapeVisite etape) {

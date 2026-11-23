@@ -132,15 +132,26 @@ class ControleurVisites extends Notifier<EtatVisites> {
       invitation: () => null,
       listeOuverte: false,
     );
-    _allerSurLEcran(visite.chemin ?? Routes.tableauDeBord);
+    _allerSurLEcran(visite.chemin);
     unawaited(_enregistrer(visite, StatutVisite.enCours, index));
   }
 
-  void _allerSurLEcran(String chemin) {
+  // Guide d'un écran : on va sur cet écran. Visite générale : elle se déroule
+  // là où l'on est (comme sur le site), sauf sur une page sans barre du bas.
+  void _allerSurLEcran(String? chemin) {
     final routeur = ref.read(routeurProvider);
-    if (routeur.state.uri.path == chemin) return;
-    allerVersEcran(routeur, chemin);
+    final actuel = routeur.routerDelegate.currentConfiguration.uri.path;
+    final cible = chemin ?? (_onglets.contains(actuel) ? actuel : Routes.tableauDeBord);
+    if (actuel != cible) allerVersEcran(routeur, cible);
   }
+
+  static const _onglets = {
+    Routes.tableauDeBord,
+    Routes.pipeline,
+    Routes.rendezVous,
+    Routes.documents,
+    Routes.profil,
+  };
 
   void allerA(int index) {
     final visite = state.active;
