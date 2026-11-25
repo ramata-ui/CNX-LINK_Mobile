@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../fournisseurs_noyau.dart';
 
 // Temps minimal d'affichage de l'écran de démarrage au lancement : le temps de
-// lire les mots de la sphère.
-const dureeMinimaleDemarrage = Duration(seconds: 4);
+// voir le logo et « from CNX 4.0 », comme sur WhatsApp.
+const dureeMinimaleDemarrage = Duration(milliseconds: 2500);
 
 // Pendant une déconnexion, l'écran de démarrage reste seulement le temps qu'on le voie.
 const dureeMinimaleDeconnexion = Duration(milliseconds: 1200);
