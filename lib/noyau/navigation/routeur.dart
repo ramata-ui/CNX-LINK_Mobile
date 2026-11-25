@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../composants/page_en_construction.dart';
 import '../../modules/accueil/ecran_tableau_de_bord.dart';
 import '../../modules/annonces/ecran_annonces.dart';
 import '../../modules/annonces/ecran_detail_annonce.dart';
@@ -10,17 +9,22 @@ import '../../modules/authentification/ecran_connexion.dart';
 import '../../modules/authentification/ecran_demande_acces.dart';
 import '../../modules/authentification/ecran_double_authentification.dart';
 import '../../modules/authentification/ecran_mot_de_passe_oublie.dart';
+import '../../modules/cnx_brand/ecran_cnx_brand.dart';
 import '../../modules/demarrage/ecran_demarrage.dart';
-import '../../modules/documents/ecran_documents.dart';
 import '../../modules/demarrage/ecran_presentation.dart';
-import '../../modules/pages_legales/ecran_page_legale.dart';
+import '../../modules/documentation/ecran_documentation.dart';
+import '../../modules/documentation/ecran_module_documentation.dart';
+import '../../modules/documents/ecran_documents.dart';
+import '../../modules/linky/ecran_linky.dart';
+import '../../modules/mes_demandes/ecran_mes_demandes.dart';
 import '../../modules/notifications/ecran_notifications.dart';
+import '../../modules/pages_legales/ecran_page_legale.dart';
 import '../../modules/pipeline/ecran_fiche_projet.dart';
+import '../../modules/pipeline/ecran_pipeline.dart';
+import '../../modules/pipeline/regles_pipeline.dart';
 import '../../modules/profil/ecran_mes_informations.dart';
 import '../../modules/profil/ecran_parametres.dart';
 import '../../modules/profil/ecran_profil.dart';
-import '../../modules/pipeline/ecran_pipeline.dart';
-import '../../modules/pipeline/regles_pipeline.dart';
 import '../../modules/rendez_vous/ecran_detail_rendez_vous.dart';
 import '../../modules/rendez_vous/ecran_prendre_rendez_vous.dart';
 import '../../modules/rendez_vous/ecran_rendez_vous.dart';
@@ -29,6 +33,7 @@ import '../../modules/support/ecran_conversation_requete.dart';
 import '../../modules/support/ecran_nouvelle_requete.dart';
 import '../../modules/support/ecran_requete.dart';
 import '../../modules/support/ecran_requetes.dart';
+import '../../modules/support/modeles_support.dart';
 import '../../modules/support/regles_support.dart';
 import '../session/session.dart';
 import 'coquille_principale.dart';
@@ -37,7 +42,6 @@ import 'routes.dart';
 // Routeur de l'application. Les redirections suivent l'état de la session :
 // sans session, seules les pages publiques sont accessibles ; avec une session,
 // les pages publiques renvoient au tableau de bord.
-// Les PageEnConstruction seront remplacées par les vrais écrans, module par module.
 final routeurProvider = Provider<GoRouter>((ref) {
   // GoRouter attend un Listenable pour réévaluer ses redirections.
   final changementSession = ValueNotifier(ref.read(sessionProvider));
@@ -55,10 +59,14 @@ final routeurProvider = Provider<GoRouter>((ref) {
       // Ouvert depuis la connexion avec le jeton temporaire ; sans lui, retour à la connexion.
       GoRoute(
         path: Routes.doubleAuthentification,
-        redirect: (_, etat) => etat.extra is ({String jetonTemporaire, bool resterConnecte}) ? null : Routes.connexion,
+        redirect: (_, etat) =>
+            etat.extra is ({String jetonTemporaire, bool resterConnecte}) ? null : Routes.connexion,
         builder: (_, etat) {
           final donnees = etat.extra! as ({String jetonTemporaire, bool resterConnecte});
-          return EcranDoubleAuthentification(jetonTemporaire: donnees.jetonTemporaire, resterConnecte: donnees.resterConnecte);
+          return EcranDoubleAuthentification(
+            jetonTemporaire: donnees.jetonTemporaire,
+            resterConnecte: donnees.resterConnecte,
+          );
         },
       ),
       GoRoute(path: Routes.motDePasseOublie, builder: (_, _) => const EcranMotDePasseOublie()),
@@ -68,27 +76,53 @@ final routeurProvider = Provider<GoRouter>((ref) {
         builder: (_, etat) => EcranPageLegale(slug: etat.pathParameters['slug'] ?? ''),
       ),
 
-      ShellRoute(
-        builder: (context, etat, enfant) => CoquillePrincipale(cheminActuel: etat.matchedLocation, enfant: enfant),
-        routes: [
-          GoRoute(
-            path: Routes.tableauDeBord,
-            pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()),
-          ),
+      // Les cinq onglets du bas, une branche chacun, dans l'ordre de la barre :
+      // posés côte à côte, ils défilent sous le doigt (voir coquille_principale.dart)
+      // et chacun garde son état quand on passe à un autre.
+      StatefulShellRoute(
+        builder: (context, etat, coquille) =>
+            CoquillePrincipale(cheminActuel: etat.matchedLocation, enfant: coquille),
+        navigatorContainerBuilder: (context, coquille, onglets) =>
+            PagesOnglets(coquille: coquille, onglets: onglets),
+        branches: [
           // ?etape= : étape ouverte d'office ; la clé recrée l'écran quand elle change.
-          GoRoute(
-            path: Routes.pipeline,
-            pageBuilder: (_, etat) {
-              final etape = EtapePipeline.values.where((e) => e.name == etat.uri.queryParameters['etape']).firstOrNull;
-              return NoTransitionPage(child: EcranPipeline(key: ValueKey(etape), etapeInitiale: etape));
-            },
+          _onglet(
+            GoRoute(
+              path: Routes.pipeline,
+              pageBuilder: (_, etat) {
+                final etape = EtapePipeline.values
+                    .where((e) => e.name == etat.uri.queryParameters['etape'])
+                    .firstOrNull;
+                return NoTransitionPage(
+                  child: EcranPipeline(key: ValueKey(etape), etapeInitiale: etape),
+                );
+              },
+            ),
           ),
-          GoRoute(
-            path: Routes.rendezVous,
-            pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous()),
+          _onglet(
+            GoRoute(
+              path: Routes.rendezVous,
+              pageBuilder: (_, _) => const NoTransitionPage(child: EcranRendezVous()),
+            ),
           ),
-          GoRoute(path: Routes.documents, pageBuilder: (_, _) => const NoTransitionPage(child: EcranDocuments())),
-          GoRoute(path: Routes.profil, pageBuilder: (_, _) => const NoTransitionPage(child: EcranProfil())),
+          _onglet(
+            GoRoute(
+              path: Routes.tableauDeBord,
+              pageBuilder: (_, _) => const NoTransitionPage(child: EcranTableauDeBord()),
+            ),
+          ),
+          _onglet(
+            GoRoute(
+              path: Routes.documents,
+              pageBuilder: (_, _) => const NoTransitionPage(child: EcranDocuments()),
+            ),
+          ),
+          _onglet(
+            GoRoute(
+              path: Routes.profil,
+              pageBuilder: (_, _) => const NoTransitionPage(child: EcranProfil()),
+            ),
+          ),
         ],
       ),
 
@@ -103,40 +137,54 @@ final routeurProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.salleVisio,
-        builder: (_, etat) => EcranSalleVisio(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranSalleVisio(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       GoRoute(
         path: Routes.detailRendezVous,
-        builder: (_, etat) => EcranDetailRendezVous(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranDetailRendezVous(idRendezVous: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       GoRoute(
         path: Routes.ficheProjet,
-        builder: (_, etat) => EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       // ?onglet= : onglet ouvert d'office (attente, soumises, recues, cnxone).
       GoRoute(
         path: Routes.requetes,
         builder: (_, etat) => EcranRequetes(
-          ongletInitial: OngletRequetes.values.where((o) => o.name == etat.uri.queryParameters['onglet']).firstOrNull,
+          ongletInitial: OngletRequetes.values
+              .where((o) => o.name == etat.uri.queryParameters['onglet'])
+              .firstOrNull,
         ),
       ),
       // ?projet= : ouverte depuis une fiche projet, le projet est présélectionné.
       GoRoute(
         path: Routes.nouvelleRequete,
-        builder: (_, etat) => EcranNouvelleRequete(idProjetInitial: int.tryParse(etat.uri.queryParameters['projet'] ?? '')),
+        // extra : demande pré-remplie depuis Mes demandes.
+        builder: (_, etat) => EcranNouvelleRequete(
+          idProjetInitial: int.tryParse(etat.uri.queryParameters['projet'] ?? ''),
+          preRemplissage: etat.extra is PreRemplissageRequete
+              ? etat.extra! as PreRemplissageRequete
+              : null,
+        ),
       ),
       GoRoute(
         path: Routes.messagerieRequete,
-        builder: (_, etat) => EcranConversationRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranConversationRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       GoRoute(
         path: Routes.conversation,
-        builder: (_, etat) => EcranRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+        builder: (_, etat) =>
+            EcranRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
-      _page(Routes.mesDemandes, 'Mes demandes'),
+      GoRoute(path: Routes.mesDemandes, builder: (_, _) => const EcranMesDemandes()),
       GoRoute(
         path: Routes.annonces,
-        builder: (_, etat) => EcranAnnonces(moisEnCoursSeulement: etat.uri.queryParameters['periode'] == 'mois'),
+        builder: (_, etat) =>
+            EcranAnnonces(moisEnCoursSeulement: etat.uri.queryParameters['periode'] == 'mois'),
       ),
       GoRoute(
         path: Routes.detailAnnonce,
@@ -146,10 +194,20 @@ final routeurProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: Routes.notifications, builder: (_, _) => const EcranNotifications()),
-      _page(Routes.cnxBrand, 'CNX Brand'),
-      _page(Routes.documentation, 'Documentation'),
+      GoRoute(path: Routes.cnxBrand, builder: (_, _) => const EcranCnxBrand()),
+      GoRoute(path: Routes.documentation, builder: (_, _) => const EcranDocumentation()),
+      GoRoute(
+        path: Routes.moduleDocumentation,
+        builder: (_, etat) => EcranModuleDocumentation(idModule: etat.pathParameters['id'] ?? ''),
+      ),
       GoRoute(path: Routes.mesInformations, builder: (_, _) => const EcranMesInformations()),
       GoRoute(path: Routes.securite, builder: (_, _) => const EcranParametres()),
+      // Conversation avec Linky en plein écran, ouverte comme une discussion.
+      GoRoute(
+        path: Routes.linky,
+        builder: (_, etat) =>
+            EcranLinky(chemin: etat.uri.queryParameters['depuis'] ?? Routes.tableauDeBord),
+      ),
     ],
   );
 });
@@ -171,7 +229,5 @@ String? _rediriger(EtatSession session, String chemin) {
   }
 }
 
-GoRoute _page(String chemin, String titre) => GoRoute(
-  path: chemin,
-  builder: (_, _) => PageEnConstruction(titre: titre, avecRetour: true),
-);
+// Onglet chargé dès l'ouverture : l'onglet voisin est déjà prêt quand on glisse vers lui.
+StatefulShellBranch _onglet(GoRoute route) => StatefulShellBranch(preload: true, routes: [route]);

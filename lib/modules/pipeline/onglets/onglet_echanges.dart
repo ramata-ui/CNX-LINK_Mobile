@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../composants/etats_affichage.dart';
 import '../../../composants/messages.dart';
 import '../../../noyau/api/resultat.dart';
+import '../../../noyau/fichiers/drive.dart';
 import '../../../noyau/fichiers/gestion_fichiers.dart';
 import '../../../noyau/format/format_cnx.dart';
 import '../../../noyau/theme/couleurs.dart';
@@ -33,7 +34,12 @@ class DroitsEchanges {
 // Mes messages à droite en vert. Selon les droits : écrire, joindre des fichiers,
 // télécharger les pièces jointes, modifier ou supprimer ses messages (appui long).
 class OngletEchanges extends ConsumerStatefulWidget {
-  const OngletEchanges({super.key, required this.idDiscussion, required this.idUtilisateur, required this.droits});
+  const OngletEchanges({
+    super.key,
+    required this.idDiscussion,
+    required this.idUtilisateur,
+    required this.droits,
+  });
 
   final int idDiscussion;
   final int idUtilisateur;
@@ -46,6 +52,9 @@ class OngletEchanges extends ConsumerStatefulWidget {
 class _OngletEchangesState extends ConsumerState<OngletEchanges> {
   final _saisie = TextEditingController();
   final List<File> _fichiers = [];
+
+  // Documents du Drive rattachés par leur id, jamais copiés.
+  final List<({int id, String nom})> _documentsDrive = [];
   MessageProjet? _enModification;
   bool _envoiEnCours = false;
 
@@ -62,24 +71,40 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
   }
 
   Future<void> _joindre() async {
-    final choisis = await ref.read(gestionFichiersProvider).choisir();
-    if (choisis.isNotEmpty) setState(() => _fichiers.addAll(choisis));
+    // Téléphone ou Drive CNX LINK, comme « Joindre un fichier » du site web.
+    final choisis = await choisirPiecesJointes(context, ref);
+    if (choisis == null || !mounted) return;
+    final noms = {
+      for (final d in await ref.read(documentsDriveProvider.future)) ?d.idDocument: d.nom,
+    };
+    setState(() {
+      _fichiers.addAll(choisis.fichiers);
+      _documentsDrive.addAll([
+        for (final id in choisis.idsDrive) (id: id, nom: noms[id] ?? 'Document'),
+      ]);
+    });
   }
 
   Future<void> _envoyer() async {
     final texte = _saisie.text.trim();
-    if (_envoiEnCours || (texte.isEmpty && _fichiers.isEmpty)) return;
+    if (_envoiEnCours || (texte.isEmpty && _fichiers.isEmpty && _documentsDrive.isEmpty)) return;
     setState(() => _envoiEnCours = true);
     final depot = ref.read(depotPipelineProvider);
     final resultat = _enModification != null
         ? await depot.modifierMessage(_enModification!.id, texte)
-        : await depot.envoyerMessage(widget.idDiscussion, texte, fichiers: List.of(_fichiers));
+        : await depot.envoyerMessage(
+            widget.idDiscussion,
+            texte,
+            fichiers: List.of(_fichiers),
+            documentsDrive: List.of(_documentsDrive),
+          );
     if (!mounted) return;
     setState(() => _envoiEnCours = false);
     if (resultat is Succes) {
       _saisie.clear();
       setState(() {
         _fichiers.clear();
+        _documentsDrive.clear();
         _enModification = null;
       });
       _recharger();
@@ -88,7 +113,9 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
   }
 
   Future<void> _ouvrirPiece(PieceJointe piece) async {
-    final resultat = await ref.read(gestionFichiersProvider).ouvrir(adresses: piece.adresses, nom: piece.nom);
+    final resultat = await ref
+        .read(gestionFichiersProvider)
+        .ouvrir(adresses: piece.adresses, nom: piece.nom);
     if (mounted) _signalerSiEchec(resultat);
   }
 
@@ -109,7 +136,10 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
             if (widget.droits.supprimerSiens)
               ListTile(
                 leading: const Icon(Icons.delete_outline_rounded, color: CouleursCnx.erreur),
-                title: const Text('Supprimer le message', style: TextStyle(color: CouleursCnx.erreur)),
+                title: const Text(
+                  'Supprimer le message',
+                  style: TextStyle(color: CouleursCnx.erreur),
+                ),
                 onTap: () => Navigator.pop(context, 'supprimer'),
               ),
           ],
@@ -121,6 +151,7 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
       setState(() {
         _enModification = message;
         _fichiers.clear();
+        _documentsDrive.clear();
       });
       _saisie.text = message.contenu;
     } else if (action == 'supprimer' && await _confirmerSuppression()) {
@@ -159,6 +190,7 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
       children: [
         Expanded(
           child: AffichageAsynchrone(
+            formeChargement: FormeSquelette.conversation,
             valeur: messages,
             surReessai: _recharger,
             contenu: (messages) => RefreshIndicator(
@@ -189,7 +221,9 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
                           message: message,
                           estMoi: estMoi,
                           surPiece: widget.droits.telecharger ? _ouvrirPiece : null,
-                          surAppuiLong: estMoi && peutAgirSurSiens && !message.supprime ? () => _actionsMessage(message) : null,
+                          surAppuiLong: estMoi && peutAgirSurSiens && !message.supprime
+                              ? () => _actionsMessage(message)
+                              : null,
                         );
                       },
                     ),
@@ -219,7 +253,12 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
                 children: [
                   const Icon(Icons.edit_outlined, size: 16, color: CouleursCnx.primaire),
                   const SizedBox(width: 6),
-                  const Expanded(child: Text('Modification du message', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+                  const Expanded(
+                    child: Text(
+                      'Modification du message',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                  ),
                   TextButton(
                     onPressed: () => setState(() {
                       _enModification = null;
@@ -229,7 +268,7 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
                   ),
                 ],
               ),
-            if (_fichiers.isNotEmpty)
+            if (_fichiers.isNotEmpty || _documentsDrive.isNotEmpty)
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
@@ -239,6 +278,12 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
                       label: Text(fichier.uri.pathSegments.last, overflow: TextOverflow.ellipsis),
                       avatar: const Icon(Icons.attach_file_rounded, size: 16),
                       onDeleted: () => setState(() => _fichiers.remove(fichier)),
+                    ),
+                  for (final document in _documentsDrive)
+                    InputChip(
+                      label: Text(document.nom, overflow: TextOverflow.ellipsis),
+                      avatar: const Icon(Icons.folder_shared_outlined, size: 16),
+                      onDeleted: () => setState(() => _documentsDrive.remove(document)),
                     ),
                 ],
               ),
@@ -266,8 +311,15 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
                   onPressed: _envoiEnCours ? null : _envoyer,
                   style: IconButton.styleFrom(backgroundColor: CouleursCnx.primaire),
                   icon: _envoiEnCours
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Icon(_enModification != null ? Icons.check_rounded : Icons.send_rounded, color: Colors.white),
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : Icon(
+                          _enModification != null ? Icons.check_rounded : Icons.send_rounded,
+                          color: Colors.white,
+                        ),
                 ),
               ],
             ),
@@ -313,7 +365,14 @@ class _Bulle extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (!estMoi)
-                Text(message.nomAuteur, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: CouleursCnx.primaire)),
+                Text(
+                  message.nomAuteur,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: CouleursCnx.primaire,
+                  ),
+                ),
               if (contenu.isNotEmpty)
                 Text(
                   contenu,
@@ -347,7 +406,11 @@ class _Bulle extends StatelessWidget {
                                 piece.nom,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: couleurTexte),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: couleurTexte,
+                                ),
                               ),
                             ),
                             if (surPiece != null) ...[
@@ -362,7 +425,10 @@ class _Bulle extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 '${FormatCnx.date(message.date)} ${FormatCnx.heure(message.date)}${message.modifie ? ' · modifié' : ''}',
-                style: TextStyle(fontSize: 11, color: estMoi ? const Color(0xFFD1FADF) : CouleursCnx.texteSecondaire),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: estMoi ? const Color(0xFFD1FADF) : CouleursCnx.texteSecondaire,
+                ),
               ),
             ],
           ),

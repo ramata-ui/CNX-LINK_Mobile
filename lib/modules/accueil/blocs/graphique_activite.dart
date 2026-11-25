@@ -22,7 +22,11 @@ class _GraphiqueActiviteState extends State<GraphiqueActivite> {
 
   @override
   Widget build(BuildContext context) {
-    final points = courbeActivite(widget.dates, jours: _surSemaine ? 7 : 30, maintenant: DateTime.now());
+    final points = courbeActivite(
+      widget.dates,
+      jours: _surSemaine ? 7 : 30,
+      maintenant: DateTime.now(),
+    );
     final total = points.fold<int>(0, (somme, point) => somme + point.valeur);
     final choisi = points[(_pointChoisi ?? points.length - 1).clamp(0, points.length - 1)];
     final indexChoisi = points.indexOf(choisi);
@@ -46,9 +50,18 @@ class _GraphiqueActiviteState extends State<GraphiqueActivite> {
                   children: [
                     const TitreSection('Activité du réseau'),
                     const SizedBox(height: 4),
-                    Text('$total', style: const TextStyle(fontSize: 34, height: 1.1, fontWeight: FontWeight.w800)),
                     Text(
-                      _surSemaine ? 'éléments créés ces 7 derniers jours' : 'éléments créés ces 30 derniers jours',
+                      '$total',
+                      style: const TextStyle(
+                        fontSize: 34,
+                        height: 1.1,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      _surSemaine
+                          ? 'éléments créés ces 7 derniers jours'
+                          : 'éléments créés ces 30 derniers jours',
                       style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
                     ),
                   ],
@@ -75,11 +88,16 @@ class _GraphiqueActiviteState extends State<GraphiqueActivite> {
             child: LayoutBuilder(
               builder: (context, contraintes) => GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTapDown: (details) => _choisir(details.localPosition.dx, contraintes.maxWidth, points.length),
-                onHorizontalDragUpdate: (details) => _choisir(details.localPosition.dx, contraintes.maxWidth, points.length),
+                onTapDown: (details) =>
+                    _choisir(details.localPosition.dx, contraintes.maxWidth, points.length),
+                onHorizontalDragUpdate: (details) =>
+                    _choisir(details.localPosition.dx, contraintes.maxWidth, points.length),
                 child: CustomPaint(
                   size: Size(contraintes.maxWidth, 130),
-                  painter: _PeintreCourbe(valeurs: [for (final p in points) p.valeur], indexChoisi: indexChoisi),
+                  painter: _PeintreCourbe(
+                    valeurs: [for (final p in points) p.valeur],
+                    indexChoisi: indexChoisi,
+                  ),
                 ),
               ),
             ),
@@ -90,7 +108,10 @@ class _GraphiqueActiviteState extends State<GraphiqueActivite> {
             children: [
               for (var i = 0; i < points.length; i++)
                 if (_surSemaine || i % 6 == 0 || i == points.length - 1)
-                  Text(points[i].libelle, style: const TextStyle(fontSize: 11, color: CouleursCnx.texteSecondaire)),
+                  Text(
+                    points[i].libelle,
+                    style: const TextStyle(fontSize: 11, color: CouleursCnx.texteSecondaire),
+                  ),
             ],
           ),
         ],
@@ -113,37 +134,46 @@ class _Bascule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget bouton(String libelle, bool actif, bool valeur) => Semantics(
-          button: true,
-          selected: actif,
-          child: GestureDetector(
-            onTap: () => surChoix(valeur),
-            child: Container(
-              height: 36,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: actif ? CouleursCnx.surface : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: actif ? const [BoxShadow(color: Color(0x14111928), blurRadius: 4, offset: Offset(0, 1))] : null,
-              ),
-              child: Text(
-                libelle,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: actif ? CouleursCnx.texte : CouleursCnx.texteSecondaire,
-                ),
-              ),
+      button: true,
+      selected: actif,
+      child: GestureDetector(
+        onTap: () => surChoix(valeur),
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: actif ? CouleursCnx.surface : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: actif
+                ? const [BoxShadow(color: Color(0x14111928), blurRadius: 4, offset: Offset(0, 1))]
+                : null,
+          ),
+          child: Text(
+            libelle,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: actif ? CouleursCnx.texte : CouleursCnx.texteSecondaire,
             ),
           ),
-        );
+        ),
+      ),
+    );
 
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: const Color(0xFFF4F6F5), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4F6F5),
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [bouton('Semaine', surSemaine, true), const SizedBox(width: 4), bouton('Mois', !surSemaine, false)],
+        children: [
+          bouton('Semaine', surSemaine, true),
+          const SizedBox(width: 4),
+          bouton('Mois', !surSemaine, false),
+        ],
       ),
     );
   }
@@ -166,10 +196,15 @@ class _PeintreCourbe extends CustomPainter {
     final echelle = maximum == 0 ? 1 : maximum;
     final pas = valeurs.length > 1 ? taille.width / (valeurs.length - 1) : 0.0;
     final points = [
-      for (var i = 0; i < valeurs.length; i++) Offset(i * pas, _bas - (valeurs[i] / echelle) * (_bas - _haut)),
+      for (var i = 0; i < valeurs.length; i++)
+        Offset(i * pas, _bas - (valeurs[i] / echelle) * (_bas - _haut)),
     ];
 
-    canvas.drawLine(const Offset(0, _bas), Offset(taille.width, _bas), Paint()..color = const Color(0xFFEEF0F2));
+    canvas.drawLine(
+      const Offset(0, _bas),
+      Offset(taille.width, _bas),
+      Paint()..color = const Color(0xFFEEF0F2),
+    );
 
     final courbe = Path()..moveTo(points.first.dx, points.first.dy);
     for (var i = 0; i < points.length - 1; i++) {
@@ -213,5 +248,6 @@ class _PeintreCourbe extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PeintreCourbe ancien) => ancien.valeurs != valeurs || ancien.indexChoisi != indexChoisi;
+  bool shouldRepaint(_PeintreCourbe ancien) =>
+      ancien.valeurs != valeurs || ancien.indexChoisi != indexChoisi;
 }

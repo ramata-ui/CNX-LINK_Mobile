@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../composants/defilement.dart';
 import '../../../composants/etats_affichage.dart';
 import '../../../noyau/navigation/routes.dart';
 import '../../../noyau/theme/couleurs.dart';
@@ -15,7 +16,12 @@ import 'bloc_fiche.dart';
 // ses rendez-vous (visibles de tout membre du projet, même non invité), filtrés par
 // période, et la prise de rendez-vous sur les créneaux du référent en priorité.
 class OngletRendezVous extends ConsumerStatefulWidget {
-  const OngletRendezVous({super.key, required this.affaire, required this.peutReserver, required this.peutOuvrir});
+  const OngletRendezVous({
+    super.key,
+    required this.affaire,
+    required this.peutReserver,
+    required this.peutOuvrir,
+  });
 
   final AffairePipeline affaire;
   final bool peutReserver;
@@ -45,7 +51,10 @@ class _OngletRendezVousState extends ConsumerState<OngletRendezVous> {
             if (widget.peutReserver)
               FilledButton.icon(
                 onPressed: () => context.push(
-                  Routes.versPrendreRendezVous(idProjet: widget.affaire.id, idReferent: widget.affaire.idReferent),
+                  Routes.versPrendreRendezVous(
+                    idProjet: widget.affaire.id,
+                    idReferent: widget.affaire.idReferent,
+                  ),
                 ),
                 icon: const Icon(Icons.event_available_rounded),
                 label: const Text('Prendre un rendez-vous'),
@@ -60,22 +69,29 @@ class _OngletRendezVousState extends ConsumerState<OngletRendezVous> {
               child: Row(
                 children: [
                   for (final periode in PeriodeRendezVous.values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(periode.libelle),
-                        selected: periode == _periode,
-                        showCheckmark: false,
-                        onSelected: (_) => setState(() => _periode = periode),
-                        labelStyle: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: periode == _periode ? Colors.white : CouleursCnx.texte,
+                    ElementDefilant(
+                      constructeur: (reveler) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(periode.libelle),
+                          selected: periode == _periode,
+                          showCheckmark: false,
+                          onSelected: (_) {
+                            reveler();
+                            setState(() => _periode = periode);
+                          },
+                          labelStyle: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: periode == _periode ? Colors.white : CouleursCnx.texte,
+                          ),
+                          selectedColor: CouleursCnx.texte,
+                          backgroundColor: CouleursCnx.surface,
+                          side: BorderSide(
+                            color: periode == _periode ? CouleursCnx.texte : CouleursCnx.bordure,
+                          ),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
-                        selectedColor: CouleursCnx.texte,
-                        backgroundColor: CouleursCnx.surface,
-                        side: BorderSide(color: periode == _periode ? CouleursCnx.texte : CouleursCnx.bordure),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                       ),
                     ),
                 ],
@@ -93,7 +109,9 @@ class _OngletRendezVousState extends ConsumerState<OngletRendezVous> {
               for (final r in affiches)
                 CarteRendezVous(
                   rendezVous: r,
-                  surAppui: widget.peutOuvrir ? () => context.push(Routes.versDetailRendezVous(r.id)) : null,
+                  surAppui: widget.peutOuvrir
+                      ? () => context.push(Routes.versDetailRendezVous(r.id))
+                      : null,
                 ),
           ],
         );

@@ -17,5 +17,36 @@ class PreferencesLocales {
   // Case « Rester connecté » de l'écran de connexion.
   Future<bool> resterConnecte() async => await _preferences.getBool(_cleResterConnecte) ?? true;
 
-  Future<void> enregistrerResterConnecte(bool valeur) => _preferences.setBool(_cleResterConnecte, valeur);
+  Future<void> enregistrerResterConnecte(bool valeur) =>
+      _preferences.setBool(_cleResterConnecte, valeur);
+
+  // Documents CNX Brand mis en avant déjà ouverts, par utilisateur : le badge
+  // « Nouveau » disparaît dès l'ouverture, comme sur le site web.
+  Future<Set<int>> documentsBrandVus(int idUtilisateur) async {
+    final ids = await _preferences.getStringList('cnx_brand_vus_$idUtilisateur') ?? const [];
+    return {for (final id in ids) ?int.tryParse(id)};
+  }
+
+  Future<void> enregistrerDocumentsBrandVus(int idUtilisateur, Set<int> ids) =>
+      _preferences.setStringList('cnx_brand_vus_$idUtilisateur', [for (final id in ids) '$id']);
+
+  String _cleVideoAnnonceVue(int idUtilisateur, int idAnnonce) =>
+      'annonce_video_vue_${idUtilisateur}_$idAnnonce';
+
+  Future<bool> videoAnnonceVue(int idUtilisateur, int idAnnonce) async =>
+      await _preferences.getBool(_cleVideoAnnonceVue(idUtilisateur, idAnnonce)) ?? false;
+
+  String _cleVideoAnnonceIgnoree(int idUtilisateur, int idAnnonce) =>
+      'annonce_video_ignoree_${idUtilisateur}_$idAnnonce';
+
+  Future<void> marquerVideoAnnonceVue(int idUtilisateur, int idAnnonce) async {
+    await _preferences.setBool(_cleVideoAnnonceVue(idUtilisateur, idAnnonce), true);
+    await _preferences.remove(_cleVideoAnnonceIgnoree(idUtilisateur, idAnnonce));
+  }
+
+  Future<bool> videoAnnonceIgnoree(int idUtilisateur, int idAnnonce) async =>
+      await _preferences.getBool(_cleVideoAnnonceIgnoree(idUtilisateur, idAnnonce)) ?? false;
+
+  Future<void> marquerVideoAnnonceIgnoree(int idUtilisateur, int idAnnonce) =>
+      _preferences.setBool(_cleVideoAnnonceIgnoree(idUtilisateur, idAnnonce), true);
 }

@@ -15,7 +15,15 @@ enum ExpressionLinky {
   // Buste qui réfléchit : recherche sans résultat.
   reflechit('buste-reflechit.gif'),
   // Linky en pied qui saute de joie : profil complété à 100 %.
-  celebre('celebre.gif');
+  celebre('celebre.gif'),
+  // Tête fixe, à côté de ses réponses dans le chat.
+  tete('tete.gif'),
+  // Tête qui cligne des yeux : bouton du chat dans l'en-tête.
+  clignement('tete-clignement.gif'),
+  // Buste qui tape sur sa tablette pendant qu'il prépare sa réponse.
+  ecrit('buste-ecrit.gif'),
+  // Buste qui fait coucou, à l'ouverture d'une conversation vide.
+  coucou('buste-coucou.gif');
 
   const ExpressionLinky(this.fichier);
 
@@ -100,7 +108,9 @@ class _ImageLinkyState extends State<ImageLinky> {
     setState(() => _image = trame.image);
     ancienne?.dispose();
     if (codec.frameCount > 1) {
-      final duree = trame.duration == Duration.zero ? const Duration(milliseconds: 100) : trame.duration;
+      final duree = trame.duration == Duration.zero
+          ? const Duration(milliseconds: 100)
+          : trame.duration;
       _minuterie = Timer(duree, () => _suivante(serie));
     }
   }
@@ -122,7 +132,14 @@ class _ImageLinkyState extends State<ImageLinky> {
 
   @override
   Widget build(BuildContext context) {
-    final image = RawImage(image: _image, width: widget.taille, height: widget.taille, fit: BoxFit.contain);
-    return widget.description == null ? ExcludeSemantics(child: image) : Semantics(label: widget.description, image: true, child: image);
+    final image = RawImage(
+      image: _image,
+      width: widget.taille,
+      height: widget.taille,
+      fit: BoxFit.contain,
+    );
+    return widget.description == null
+        ? ExcludeSemantics(child: image)
+        : Semantics(label: widget.description, image: true, child: image);
   }
 }

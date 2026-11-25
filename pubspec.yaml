@@ -51,6 +51,10 @@ dependencies:
   url_launcher: ^6.3.3
   livekit_client: ^2.13.2
   flutter_widget_from_html_core: ^0.17.4
+  firebase_core: ^5.1.0
+  firebase_messaging: ^17.0.1
+  flutter_local_notifications: 22.3.3
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -82,6 +86,12 @@ flutter:
     - assets/images/linky/
     - assets/images/linky/novembre-bleu/
     - assets/images/linky/noel/
+
+  # Police de la landing CNX 4.0 (brand book), variable de 100 à 900.
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/polices/Outfit.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -31,6 +31,16 @@ const _anciennesPermissions = {
   'client.pipeline.offer-validation': 'client.projects.write',
   'client.pipeline.documents.upload': 'client.projects.write',
   'client.pipeline.exchanges.send': 'client.projects.write',
+  // Mes demandes (accueil client du site web).
+  'client.home.request': 'client.requests.create',
+  'client.home.domains': 'capability-domains.view',
+  'client.home.domains.detail': 'capability-domains.view',
+  'client.home.domains.engage': 'capability-domains.engage',
+  'client.home.domains.request-offer': 'client.requests.create',
+  'client.home.domains.validate-offer': 'client.projects.write',
+  'client.home.platforms': 'platforms.view',
+  'client.home.platforms.detail': 'platforms.view',
+  'client.home.platforms.request-access': 'client.requests.create',
 };
 
 // Privilèges réservés, dans l'ancien modèle, à une permission globale (ou au super-admin).
@@ -45,7 +55,8 @@ extension PrivilegesUtilisateur on Utilisateur {
   bool get estMembreEntreprise =>
       (roleEntreprise != null && idEntreprise != null) || roles.any(_rolesEntreprise.contains);
 
-  bool get _aDesDroitsDetailles => roleEntrepriseFourni || permissions.any((p) => p.startsWith('client.') && !_estAncienne(p));
+  bool get _aDesDroitsDetailles =>
+      roleEntrepriseFourni || permissions.any((p) => p.startsWith('client.') && !_estAncienne(p));
 
   bool peut(String privilege) {
     if (estMembreEntreprise && _aDesDroitsDetailles) {

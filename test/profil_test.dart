@@ -46,9 +46,23 @@ void main() {
     });
 
     test('sécurité : lecture des réponses', () {
-      expect(StatutDoubleAuthentification.depuisJson({'enabled': false, 'pending_confirmation': true}).enAttenteConfirmation, isTrue);
-      expect(ConfigurationDoubleAuthentification.depuisJson({'secret_key': 'ABCD1234'}).cleSecrete, 'ABCD1234');
-      expect(lireCodesRecuperation({'recovery_codes': ['a-1', 'b-2']}), ['a-1', 'b-2']);
+      expect(
+        StatutDoubleAuthentification.depuisJson({
+          'enabled': false,
+          'pending_confirmation': true,
+        }).enAttenteConfirmation,
+        isTrue,
+      );
+      expect(
+        ConfigurationDoubleAuthentification.depuisJson({'secret_key': 'ABCD1234'}).cleSecrete,
+        'ABCD1234',
+      );
+      expect(
+        lireCodesRecuperation({
+          'recovery_codes': ['a-1', 'b-2'],
+        }),
+        ['a-1', 'b-2'],
+      );
     });
   });
 }

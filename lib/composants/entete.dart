@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../modules/notifications/depot_notifications.dart';
+import '../modules/visite_guidee/cible_visite.dart';
 import '../noyau/navigation/routes.dart';
 import '../noyau/theme/couleurs.dart';
 
 // En-tête des pages (maquette « Composant · En-tête ») :
-// bouton menu ou retour, titre, recherche facultative et cloche des notifications.
+// retour éventuel, titre, recherche facultative, cloche des notifications et,
+// sur les onglets, le menu ☰ à droite.
 class Entete extends StatelessWidget {
   const Entete({
     super.key,
@@ -17,9 +19,14 @@ class Entete extends StatelessWidget {
     this.surRecherche,
     this.action,
     this.afficherNotifications = true,
+    this.avecMarque = false,
   });
 
   final String titre;
+
+  // Accueil, comme Facebook : le logo et le nom « CNX Link » à gauche à la place
+  // du titre, la cloche puis le menu ☰ à droite.
+  final bool avecMarque;
 
   // Vrai pour une page ouverte par-dessus un onglet : flèche retour au lieu du menu.
   final bool avecRetour;
@@ -32,6 +39,7 @@ class Entete extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (avecMarque) return _enTeteMarque(context);
     return Material(
       color: CouleursCnx.surface,
       child: SafeArea(
@@ -40,19 +48,18 @@ class Entete extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
           child: Row(
             children: [
-              if (avecRetour)
+              // Page ouverte par-dessus un onglet : retour à gauche. Un onglet n'a
+              // que son titre à gauche ; le menu ☰ est à droite, comme sur l'Accueil.
+              if (avecRetour) ...[
                 BoutonRond(
                   icone: Icons.chevron_left_rounded,
                   libelle: 'Retour',
-                  surAppui: () => context.canPop() ? context.pop() : context.go(Routes.tableauDeBord),
-                )
-              else
-                BoutonRond(
-                  icone: Icons.menu_rounded,
-                  libelle: 'Ouvrir le menu',
-                  surAppui: () => Scaffold.of(context).openDrawer(),
+                  surAppui: () =>
+                      context.canPop() ? context.pop() : context.go(Routes.tableauDeBord),
                 ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ] else
+                const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   titre,
@@ -63,13 +70,79 @@ class Entete extends StatelessWidget {
               ),
               if (surRecherche != null) ...[
                 const SizedBox(width: 8),
-                BoutonRond(icone: Icons.search_rounded, libelle: 'Rechercher', surAppui: surRecherche!),
+                BoutonRond(
+                  icone: Icons.search_rounded,
+                  libelle: 'Rechercher',
+                  surAppui: surRecherche!,
+                ),
               ],
               if (action != null) ...[const SizedBox(width: 8), action!],
               if (afficherNotifications) ...[
                 const SizedBox(width: 8),
                 _BoutonNotifications(nonLuesForcees: notificationsNonLues),
               ],
+              if (!avecRetour) ...[
+                const SizedBox(width: 8),
+                BoutonRond(
+                  icone: Icons.menu_rounded,
+                  libelle: 'Ouvrir le menu',
+                  surAppui: () => Scaffold.of(context).openDrawer(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+extension on Entete {
+  Widget _enTeteMarque(BuildContext context) {
+    return Material(
+      color: CouleursCnx.surface,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Semantics(
+                    label: 'CNX Link',
+                    image: true,
+                    // Logo officiel du site (v3) : « CNX » vert, « Link » argent.
+                    child: Image.asset(
+                      'assets/images/logo_cnx_link_v3.png',
+                      height: 30,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+              if (surRecherche != null) ...[
+                BoutonRond(
+                  icone: Icons.search_rounded,
+                  libelle: 'Rechercher',
+                  surAppui: surRecherche!,
+                ),
+                const SizedBox(width: 8),
+              ],
+              if (action != null) ...[action!, const SizedBox(width: 8)],
+              if (afficherNotifications) ...[
+                _BoutonNotifications(nonLuesForcees: notificationsNonLues),
+                const SizedBox(width: 8),
+              ],
+              CibleVisite(
+                nom: 'bouton-menu',
+                child: BoutonRond(
+                  icone: Icons.menu_rounded,
+                  libelle: 'Ouvrir le menu',
+                  surAppui: () => Scaffold.of(context).openDrawer(),
+                ),
+              ),
             ],
           ),
         ),
@@ -116,7 +189,9 @@ class _BoutonNotifications extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nonLues = nonLuesForcees > 0 ? nonLuesForcees : ref.watch(nombreNotificationsNonLuesProvider).value ?? 0;
+    final nonLues = nonLuesForcees > 0
+        ? nonLuesForcees
+        : ref.watch(nombreNotificationsNonLuesProvider).value ?? 0;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -133,11 +208,18 @@ class _BoutonNotifications extends ConsumerWidget {
               constraints: const BoxConstraints(minWidth: 18),
               height: 18,
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(color: CouleursCnx.pastille, borderRadius: BorderRadius.circular(9)),
+              decoration: BoxDecoration(
+                color: CouleursCnx.pastille,
+                borderRadius: BorderRadius.circular(9),
+              ),
               alignment: Alignment.center,
               child: Text(
                 nonLues > 99 ? '99+' : '$nonLues',
-                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),

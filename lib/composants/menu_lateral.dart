@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../modules/cnx_brand/depot_cnx_brand.dart';
 import '../modules/support/depot_support.dart';
+import '../modules/visite_guidee/cible_visite.dart';
+import '../modules/visite_guidee/controleur_visites.dart';
 import '../noyau/format/format_cnx.dart';
 import '../noyau/navigation/routes.dart';
 import '../noyau/session/privileges.dart';
@@ -22,8 +25,13 @@ class MenuLateral extends ConsumerWidget {
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
     final voitSupport = utilisateur?.peut('client.support') ?? false;
     final nonLus = voitSupport
-        ? (ref.watch(requetesProvider).value ?? const []).fold<int>(0, (total, requete) => total + requete.nonLus)
+        ? (ref.watch(requetesProvider).value ?? const []).fold<int>(
+            0,
+            (total, requete) => total + requete.nonLus,
+          )
         : 0;
+    // Point vert tant qu'un document mis en avant n'a pas été ouvert, comme sur le site.
+    final voitBrand = utilisateur?.peut('client.brand') ?? false;
 
     return Drawer(
       width: 280,
@@ -41,18 +49,65 @@ class MenuLateral extends ConsumerWidget {
               const SizedBox(height: 18),
               const Divider(height: 1, color: _CouleursMenu.trait),
               const SizedBox(height: 12),
-              const _EntreeMenu(icone: Icons.assignment_outlined, libelle: 'Mes demandes', chemin: Routes.mesDemandes),
-              if (voitSupport)
-                _EntreeMenu(
-                  icone: Icons.support_agent_rounded,
-                  libelle: 'Requêtes',
-                  chemin: Routes.requetes,
-                  pastille: nonLus > 0 ? (nonLus > 99 ? '99+' : '$nonLus') : null,
+              if (utilisateur?.peut('client.home') ?? false)
+                const CibleVisite(
+                  nom: 'menu-mes-demandes',
+                  child: _EntreeMenu(
+                    icone: Icons.assignment_outlined,
+                    libelle: 'Mes demandes',
+                    chemin: Routes.mesDemandes,
+                  ),
                 ),
-              const _EntreeMenu(icone: Icons.campaign_outlined, libelle: 'Annonces', chemin: Routes.annonces),
-              const _EntreeMenu(icone: Icons.palette_outlined, libelle: 'CNX Brand', chemin: Routes.cnxBrand),
-              const _EntreeMenu(icone: Icons.settings_outlined, libelle: 'Paramètres', chemin: Routes.securite),
-              const _EntreeMenu(icone: Icons.menu_book_outlined, libelle: 'Documentation', chemin: Routes.documentation),
+              if (voitSupport)
+                CibleVisite(
+                  nom: 'menu-requetes',
+                  child: _EntreeMenu(
+                    icone: Icons.support_agent_rounded,
+                    libelle: 'Requêtes',
+                    chemin: Routes.requetes,
+                    pastille: nonLus > 0 ? (nonLus > 99 ? '99+' : '$nonLus') : null,
+                  ),
+                ),
+              const CibleVisite(
+                nom: 'menu-annonces',
+                child: _EntreeMenu(
+                  icone: Icons.campaign_outlined,
+                  libelle: 'Annonces',
+                  chemin: Routes.annonces,
+                ),
+              ),
+              if (voitBrand)
+                CibleVisite(
+                  nom: 'menu-cnx-brand',
+                  child: _EntreeMenu(
+                    icone: Icons.palette_outlined,
+                    libelle: 'CNX Brand',
+                    chemin: Routes.cnxBrand,
+                    point: ref.watch(nouveauteBrandProvider),
+                  ),
+                ),
+              const CibleVisite(
+                nom: 'menu-parametres',
+                child: _EntreeMenu(
+                  icone: Icons.settings_outlined,
+                  libelle: 'Paramètres',
+                  chemin: Routes.securite,
+                ),
+              ),
+              if (utilisateur != null)
+                CibleVisite(
+                  nom: 'menu-visites-guidees',
+                  child: _EntreeMenu(
+                    icone: Icons.explore_outlined,
+                    libelle: 'Visites guidées',
+                    surAppui: ref.read(controleurVisitesProvider.notifier).ouvrirListe,
+                  ),
+                ),
+              const _EntreeMenu(
+                icone: Icons.menu_book_outlined,
+                libelle: 'Documentation',
+                chemin: Routes.documentation,
+              ),
               const Spacer(),
               const Text(
                 'Support au +241 76 40 28 86',
@@ -93,7 +148,7 @@ abstract final class _CouleursMenu {
   static const textePastille = Colors.white;
 }
 
-// En-tête : photo (ou initiales), « Bonjour, » puis le nom, croix pour fermer.
+// En-tête : photo (ou initiales), « Bonjour, », nom et rôle, croix pour fermer.
 class _EnteteUtilisateur extends StatelessWidget {
   const _EnteteUtilisateur(this.utilisateur);
 
@@ -111,7 +166,11 @@ class _EnteteUtilisateur extends StatelessWidget {
           foregroundImage: photo != null && photo.isNotEmpty ? NetworkImage(photo) : null,
           child: Text(
             FormatCnx.initiales(utilisateur.nomComplet),
-            style: const TextStyle(color: CouleursCnx.texteAvatar, fontSize: 18, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              color: CouleursCnx.texteAvatar,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -123,7 +182,12 @@ class _EnteteUtilisateur extends StatelessWidget {
               children: [
                 const Text(
                   'Bonjour,',
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w500, height: 1.1),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w500,
+                    height: 1.1,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -132,6 +196,19 @@ class _EnteteUtilisateur extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: _CouleursMenu.texteDiscret, fontSize: 13),
                 ),
+                if (utilisateur.libelleRole.trim().isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    utilisateur.libelleRole,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFCBD5E1),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -148,12 +225,23 @@ class _EnteteUtilisateur extends StatelessWidget {
 }
 
 class _EntreeMenu extends StatelessWidget {
-  const _EntreeMenu({required this.icone, required this.libelle, required this.chemin, this.pastille});
+  const _EntreeMenu({
+    required this.icone,
+    required this.libelle,
+    this.chemin,
+    this.surAppui,
+    this.pastille,
+    this.point = false,
+  }) : assert(chemin != null || surAppui != null);
 
   final IconData icone;
   final String libelle;
-  final String chemin;
+  final String? chemin;
+  final VoidCallback? surAppui;
   final String? pastille;
+
+  // Simple point vert de nouveauté, sans nombre.
+  final bool point;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +249,12 @@ class _EntreeMenu extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       onTap: () {
         Navigator.of(context).pop();
-        context.push(chemin);
+        final action = surAppui;
+        if (action == null) {
+          context.push(chemin!);
+        } else {
+          action();
+        }
       },
       child: SizedBox(
         height: 52,
@@ -172,16 +265,37 @@ class _EntreeMenu extends StatelessWidget {
             Expanded(
               child: Text(
                 libelle,
-                style: const TextStyle(color: CouleursCnx.texteMenu, fontSize: 15, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  color: CouleursCnx.texteMenu,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             if (pastille != null)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(color: _CouleursMenu.pastille, borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(
+                  color: _CouleursMenu.pastille,
+                  borderRadius: BorderRadius.circular(20),
+                ),
                 child: Text(
                   pastille!,
-                  style: const TextStyle(color: _CouleursMenu.textePastille, fontSize: 12, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    color: _CouleursMenu.textePastille,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            if (point && pastille == null)
+              Container(
+                width: 10,
+                height: 10,
+                margin: const EdgeInsets.only(right: 6),
+                decoration: const BoxDecoration(
+                  color: _CouleursMenu.pastille,
+                  shape: BoxShape.circle,
                 ),
               ),
           ],

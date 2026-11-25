@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../composants/defilement.dart';
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
+import '../visite_guidee/cible_visite.dart';
 import 'carte_affaire.dart';
 import 'depot_pipeline.dart';
 import 'modeles_pipeline.dart';
@@ -31,7 +33,10 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
   @override
   Widget build(BuildContext context) {
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
-    final etapes = [for (final etape in EtapePipeline.values) if (utilisateur?.peut(etape.privilege) ?? false) etape];
+    final etapes = [
+      for (final etape in EtapePipeline.values)
+        if (utilisateur?.peut(etape.privilege) ?? false) etape,
+    ];
     final voitBudget = utilisateur?.peut('client.pipeline.general.budget') ?? false;
     final affaires = ref.watch(affairesProvider);
 
@@ -40,16 +45,26 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
         const Entete(titre: "Pipeline d'affaires"),
         Expanded(
           child: AffichageAsynchrone(
+            formeChargement: FormeSquelette.cartes,
             valeur: affaires,
             surReessai: () => ref.invalidate(affairesProvider),
             contenu: (liste) {
               if (etapes.isEmpty) {
-                return const AffichageVide(titre: 'Pipeline indisponible', texte: "Votre compte n'a accès à aucune étape du pipeline.");
+                return const AffichageVide(
+                  titre: 'Pipeline indisponible',
+                  texte: "Votre compte n'a accès à aucune étape du pipeline.",
+                );
               }
-              final parEtape = {for (final etape in etapes) etape: liste.where((a) => etapeDe(a) == etape).toList()};
+              final parEtape = {
+                for (final etape in etapes) etape: liste.where((a) => etapeDe(a) == etape).toList(),
+              };
               // Par défaut, la première étape qui contient des affaires, en partant des projets.
-              final etape = _etape ??
-                  etapes.reversed.firstWhere((e) => parEtape[e]!.isNotEmpty, orElse: () => etapes.last);
+              final etape =
+                  _etape ??
+                  etapes.reversed.firstWhere(
+                    (e) => parEtape[e]!.isNotEmpty,
+                    orElse: () => etapes.last,
+                  );
               final affairesEtape = parEtape[etape]!;
               final filtrees = etape == EtapePipeline.projet && _phase != null
                   ? affairesEtape.where((a) => a.statut == _phase).toList()
@@ -58,14 +73,17 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
               return Column(
                 children: [
                   if (etapes.length > 1)
-                    _BarreEtapes(
-                      etapes: etapes,
-                      actuelle: etape,
-                      comptes: {for (final e in etapes) e: parEtape[e]!.length},
-                      surChoix: (e) => setState(() {
-                        _etape = e;
-                        _phase = null;
-                      }),
+                    CibleVisite(
+                      nom: 'etapes-pipeline',
+                      child: _BarreEtapes(
+                        etapes: etapes,
+                        actuelle: etape,
+                        comptes: {for (final e in etapes) e: parEtape[e]!.length},
+                        surChoix: (e) => setState(() {
+                          _etape = e;
+                          _phase = null;
+                        }),
+                      ),
                     )
                   else
                     _TitreEtapeUnique(etape: etape, nombre: affairesEtape.length),
@@ -78,10 +96,13 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                         children: [
                           if (etape == EtapePipeline.projet)
-                            _FiltrePhases(
-                              affaires: affairesEtape,
-                              phase: _phase,
-                              surChoix: (phase) => setState(() => _phase = phase),
+                            CibleVisite(
+                              nom: 'filtres-pipeline',
+                              child: _FiltrePhases(
+                                affaires: affairesEtape,
+                                phase: _phase,
+                                surChoix: (phase) => setState(() => _phase = phase),
+                              ),
                             ),
                           const SizedBox(height: 10),
                           Text.rich(
@@ -93,7 +114,10 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
                                   text: _phase == null
                                       ? 'aucun filtre actif'
                                       : filtresPhase.firstWhere((f) => f.cle == _phase).libelle,
-                                  style: const TextStyle(fontWeight: FontWeight.w400, color: CouleursCnx.texteSecondaire),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w400,
+                                    color: CouleursCnx.texteSecondaire,
+                                  ),
                                 ),
                               ],
                             ),
@@ -105,7 +129,7 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
                               padding: EdgeInsets.only(top: 40),
                               child: AffichageVide(
                                 titre: 'Aucun élément disponible',
-                                texte: "Aucun élément ne vous est actuellement assigné.",
+                                texte: 'Aucun élément ne vous est actuellement assigné.',
                               ),
                             )
                           else
@@ -128,7 +152,12 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
 }
 
 class _BarreEtapes extends StatelessWidget {
-  const _BarreEtapes({required this.etapes, required this.actuelle, required this.comptes, required this.surChoix});
+  const _BarreEtapes({
+    required this.etapes,
+    required this.actuelle,
+    required this.comptes,
+    required this.surChoix,
+  });
 
   final List<EtapePipeline> etapes;
   final EtapePipeline actuelle;
@@ -150,7 +179,10 @@ class _BarreEtapes extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(color: etape == actuelle ? CouleursCnx.primaireVif : CouleursCnx.bordure, width: etape == actuelle ? 2.5 : 1),
+                      bottom: BorderSide(
+                        color: etape == actuelle ? CouleursCnx.primaireVif : CouleursCnx.bordure,
+                        width: etape == actuelle ? 2.5 : 1,
+                      ),
                     ),
                   ),
                   child: Text(
@@ -182,7 +214,10 @@ class _TitreEtapeUnique extends StatelessWidget {
       width: double.infinity,
       color: CouleursCnx.surface,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      child: Text('${etape.libelle} $nombre', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+      child: Text(
+        '${etape.libelle} $nombre',
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+      ),
     );
   }
 }
@@ -199,18 +234,27 @@ class _FiltrePhases extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget pastille(String libelle, int nombre, String? valeur) {
       final actif = phase == valeur;
-      return Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: ChoiceChip(
-          label: Text('$libelle $nombre'),
-          selected: actif,
-          showCheckmark: false,
-          onSelected: (_) => surChoix(valeur),
-          labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: actif ? Colors.white : CouleursCnx.texte),
-          selectedColor: CouleursCnx.texte,
-          backgroundColor: CouleursCnx.surface,
-          side: BorderSide(color: actif ? CouleursCnx.texte : CouleursCnx.bordure),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      return ElementDefilant(
+        constructeur: (reveler) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ChoiceChip(
+            label: Text('$libelle $nombre'),
+            selected: actif,
+            showCheckmark: false,
+            onSelected: (_) {
+              reveler();
+              surChoix(valeur);
+            },
+            labelStyle: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: actif ? Colors.white : CouleursCnx.texte,
+            ),
+            selectedColor: CouleursCnx.texte,
+            backgroundColor: CouleursCnx.surface,
+            side: BorderSide(color: actif ? CouleursCnx.texte : CouleursCnx.bordure),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          ),
         ),
       );
     }
@@ -221,7 +265,11 @@ class _FiltrePhases extends StatelessWidget {
         children: [
           pastille('Toutes', affaires.length, null),
           for (final filtre in filtresPhase)
-            pastille(filtre.libelle, affaires.where((a) => a.statut == filtre.cle).length, filtre.cle),
+            pastille(
+              filtre.libelle,
+              affaires.where((a) => a.statut == filtre.cle).length,
+              filtre.cle,
+            ),
         ],
       ),
     );

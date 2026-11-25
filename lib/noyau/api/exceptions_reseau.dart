@@ -40,9 +40,9 @@ ExceptionCnx _convertirReponse(Response<dynamic>? reponse) {
     403 => message == null ? const AccesRefuseException() : AccesRefuseException(message),
     404 => message == null ? const IntrouvableException() : IntrouvableException(message),
     422 => ValidationException(
-        message ?? 'Certaines informations sont invalides.',
-        _lireErreursChamps(reponse?.data),
-      ),
+      message ?? 'Certaines informations sont invalides.',
+      _lireErreursChamps(reponse?.data),
+    ),
     _ => message == null ? const ServeurException() : ServeurException(message),
   };
 }

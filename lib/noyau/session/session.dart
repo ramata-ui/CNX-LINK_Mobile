@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../fournisseurs_noyau.dart';
 
-// Temps minimal d'affichage de l'écran de démarrage : deux tours complets du logo (0,6 s chacun).
-const dureeMinimaleDemarrage = Duration(milliseconds: 1200);
+// Temps minimal d'affichage de l'écran de démarrage au lancement : le temps de
+// lire les mots de la sphère.
+const dureeMinimaleDemarrage = Duration(seconds: 4);
+
+// Pendant une déconnexion, l'écran de démarrage reste seulement le temps qu'on le voie.
+const dureeMinimaleDeconnexion = Duration(milliseconds: 1200);
 
 enum EtatSession {
   // Lecture du stockage en cours au lancement, ou déconnexion en cours.
@@ -23,10 +27,13 @@ class SessionNotifier extends Notifier<EtatSession> {
   }
 
   // Une session gardée sans « Rester connecté » coché est effacée au lancement suivant.
-  // L'écran de démarrage reste au moins le temps d'un tour complet du logo.
+  // L'écran de démarrage reste au moins dureeMinimaleDemarrage.
   Future<void> _verifierJetonEnregistre() async {
     final stockage = ref.read(stockageSecuriseProvider);
-    final (jeton, _) = await (stockage.lireJeton(), Future<void>.delayed(dureeMinimaleDemarrage)).wait;
+    final (jeton, _) = await (
+      stockage.lireJeton(),
+      Future<void>.delayed(dureeMinimaleDemarrage),
+    ).wait;
     if (jeton != null && !await ref.read(preferencesLocalesProvider).resterConnecte()) {
       await stockage.effacerSession();
       state = EtatSession.deconnectee;
@@ -40,10 +47,9 @@ class SessionNotifier extends Notifier<EtatSession> {
     required String jetonRenouvellement,
     required bool resterConnecte,
   }) async {
-    await ref.read(stockageSecuriseProvider).enregistrerSession(
-          jeton: jeton,
-          jetonRenouvellement: jetonRenouvellement,
-        );
+    await ref
+        .read(stockageSecuriseProvider)
+        .enregistrerSession(jeton: jeton, jetonRenouvellement: jetonRenouvellement);
     await ref.read(preferencesLocalesProvider).enregistrerResterConnecte(resterConnecte);
     state = EtatSession.connectee;
   }
@@ -54,10 +60,7 @@ class SessionNotifier extends Notifier<EtatSession> {
   // l'écran de démarrage (logo qui tourne), au moins une seconde pour qu'on le voie.
   Future<void> deconnecter() async {
     state = EtatSession.inconnue;
-    await Future.wait([
-      _prevenirServeur(),
-      Future<void>.delayed(dureeMinimaleDemarrage),
-    ]);
+    await Future.wait([_prevenirServeur(), Future<void>.delayed(dureeMinimaleDeconnexion)]);
     await fermer();
   }
 

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../composants/boutons.dart';
 import '../../composants/champ_texte.dart';
 import '../../composants/entete.dart';
+import '../../composants/etats_affichage.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/format/format_cnx.dart';
@@ -73,13 +74,20 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
   Future<void> _envoyer() async {
     setState(() => _touche = true);
     final creneau = _creneau;
-    if (_titre.text.trim().isEmpty || creneau == null || (!_enLigne && _adresse.text.trim().isEmpty) || _envoiEnCours) return;
+    if (_titre.text.trim().isEmpty ||
+        creneau == null ||
+        (!_enLigne && _adresse.text.trim().isEmpty) ||
+        _envoiEnCours) {
+      return;
+    }
 
     setState(() {
       _envoiEnCours = true;
       _erreur = null;
     });
-    final resultat = await ref.read(depotRendezVousProvider).demander(
+    final resultat = await ref
+        .read(depotRendezVousProvider)
+        .demander(
           titre: _titre.text,
           description: _description.text,
           creneau: creneau,
@@ -105,12 +113,20 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
   Widget build(BuildContext context) {
     String? requis(bool manquant, String message) => _touche && manquant ? message : null;
     const espace = SizedBox(height: 16);
-    const styleLibelle = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: CouleursCnx.texteCorps);
+    const styleLibelle = TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: CouleursCnx.texteCorps,
+    );
 
     return Scaffold(
       body: Column(
         children: [
-          const Entete(titre: 'Prendre un rendez-vous', avecRetour: true, afficherNotifications: false),
+          const Entete(
+            titre: 'Prendre un rendez-vous',
+            avecRetour: true,
+            afficherNotifications: false,
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -122,13 +138,20 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
                   erreur: requis(_titre.text.trim().isEmpty, 'Le titre est obligatoire.'),
                 ),
                 espace,
-                ChampTexte(libelle: 'Description (optionnelle)', controleur: _description, lignes: 3),
+                ChampTexte(
+                  libelle: 'Description (optionnelle)',
+                  controleur: _description,
+                  lignes: 3,
+                ),
                 espace,
                 const Text('Lieu', style: styleLibelle),
                 const SizedBox(height: 6),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: _BasculeLieu(enLigne: _enLigne, surChoix: (enLigne) => setState(() => _enLigne = enLigne)),
+                  child: _BasculeLieu(
+                    enLigne: _enLigne,
+                    surChoix: (enLigne) => setState(() => _enLigne = enLigne),
+                  ),
                 ),
                 if (_enLigne)
                   const Padding(
@@ -144,7 +167,10 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
                     libelle: 'Adresse',
                     indication: 'Adresse du rendez-vous',
                     controleur: _adresse,
-                    erreur: requis(_adresse.text.trim().isEmpty, "L'adresse est obligatoire pour un rendez-vous en présentiel."),
+                    erreur: requis(
+                      _adresse.text.trim().isEmpty,
+                      "L'adresse est obligatoire pour un rendez-vous en présentiel.",
+                    ),
                   ),
                 ],
                 espace,
@@ -161,7 +187,10 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
                 if (_touche && _creneau == null)
                   const Padding(
                     padding: EdgeInsets.only(top: 6),
-                    child: Text('Sélectionnez un créneau.', style: TextStyle(fontSize: 12, color: CouleursCnx.erreur)),
+                    child: Text(
+                      'Sélectionnez un créneau.',
+                      style: TextStyle(fontSize: 12, color: CouleursCnx.erreur),
+                    ),
                   ),
                 if (sontRappelsPermis(_creneau?.debut)) ...[
                   espace,
@@ -178,7 +207,9 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
                           selectedColor: CouleursCnx.primaireClair,
                           checkmarkColor: CouleursCnx.primaire,
                           onSelected: (coche) => setState(() {
-                            _rappels = coche ? [..._rappels, minutes] : _rappels.where((m) => m != minutes).toList();
+                            _rappels = coche
+                                ? [..._rappels, minutes]
+                                : _rappels.where((m) => m != minutes).toList();
                           }),
                         ),
                     ],
@@ -228,7 +259,9 @@ class _BasculeLieu extends StatelessWidget {
           decoration: BoxDecoration(
             color: choisie ? CouleursCnx.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(9),
-            boxShadow: choisie ? const [BoxShadow(color: Color(0x14111928), blurRadius: 4, offset: Offset(0, 1))] : null,
+            boxShadow: choisie
+                ? const [BoxShadow(color: Color(0x14111928), blurRadius: 4, offset: Offset(0, 1))]
+                : null,
           ),
           child: Text(
             libelle,
@@ -244,8 +277,14 @@ class _BasculeLieu extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: const Color(0xFFEEF0F2), borderRadius: BorderRadius.circular(12)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [option('En ligne', true), option('Présentiel', false)]),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEF0F2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [option('En ligne', true), option('Présentiel', false)],
+      ),
     );
   }
 }
@@ -278,7 +317,11 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
 
   Future<Resultat<List<InstanceCreneau>>> _charger() => ref
       .read(depotRendezVousProvider)
-      .creneaux(widget.debutFenetre, widget.debutFenetre.add(Duration(days: widget.nombreJours)), idOrganisateur: widget.idOrganisateur);
+      .creneaux(
+        widget.debutFenetre,
+        widget.debutFenetre.add(Duration(days: widget.nombreJours)),
+        idOrganisateur: widget.idOrganisateur,
+      );
 
   @override
   void didUpdateWidget(covariant _SelecteurCreneau ancien) {
@@ -295,7 +338,9 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
     final peutReculer = widget.debutFenetre.isAfter(aujourdhui);
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
     final mesRendezVous = ref.watch(rendezVousProvider).value ?? const <RendezVous>[];
-    final exclus = utilisateur == null ? <DateTime>{} : debutsReserves(mesRendezVous, utilisateur.id);
+    final exclus = utilisateur == null
+        ? <DateTime>{}
+        : debutsReserves(mesRendezVous, utilisateur.id);
     final fin = widget.debutFenetre.add(Duration(days: widget.nombreJours - 1));
 
     return Container(
@@ -312,7 +357,11 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
             children: [
               IconButton(
                 tooltip: 'Deux semaines plus tôt',
-                onPressed: peutReculer ? () => widget.surFenetre(widget.debutFenetre.subtract(Duration(days: widget.nombreJours))) : null,
+                onPressed: peutReculer
+                    ? () => widget.surFenetre(
+                        widget.debutFenetre.subtract(Duration(days: widget.nombreJours)),
+                      )
+                    : null,
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               Expanded(
@@ -324,7 +373,8 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
               ),
               IconButton(
                 tooltip: 'Deux semaines plus tard',
-                onPressed: () => widget.surFenetre(widget.debutFenetre.add(Duration(days: widget.nombreJours))),
+                onPressed: () =>
+                    widget.surFenetre(widget.debutFenetre.add(Duration(days: widget.nombreJours))),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],
@@ -333,10 +383,7 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
             future: _chargement,
             builder: (context, instantane) {
               if (!instantane.hasData) {
-                return const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator(color: CouleursCnx.primaire)),
-                );
+                return const SizedBox(height: 260, child: Squelette());
               }
               // Un échec revient à ne proposer aucun créneau, comme sur le site web.
               final instances = switch (instantane.data!) {
@@ -356,7 +403,8 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
               }
               return Column(
                 children: [
-                  for (final MapEntry(key: jour, value: creneaux) in jours.entries) _jour(jour, creneaux),
+                  for (final MapEntry(key: jour, value: creneaux) in jours.entries)
+                    _jour(jour, creneaux),
                 ],
               );
             },
@@ -367,7 +415,8 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
   }
 
   Widget _jour(DateTime jour, List<InstanceCreneau> creneaux) {
-    bool estChoisi(InstanceCreneau c) => widget.selection?.debut == c.debut && widget.selection?.idCreneau == c.idCreneau;
+    bool estChoisi(InstanceCreneau c) =>
+        widget.selection?.debut == c.debut && widget.selection?.idCreneau == c.idCreneau;
     final ouvert = _jourOuvert == jour;
     final misEnAvant = ouvert || creneaux.any(estChoisi);
 
@@ -403,7 +452,10 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
                       '${creneaux.length} créneau${creneaux.length > 1 ? 'x' : ''}',
                       style: const TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire),
                     ),
-                    Icon(ouvert ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: CouleursCnx.texteSecondaire),
+                    Icon(
+                      ouvert ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                      color: CouleursCnx.texteSecondaire,
+                    ),
                   ],
                 ),
               ),
@@ -426,7 +478,9 @@ class _SelecteurCreneauState extends ConsumerState<_SelecteurCreneau> {
                         fontWeight: FontWeight.w600,
                         color: estChoisi(creneau) ? CouleursCnx.primaire : CouleursCnx.texteCorps,
                       ),
-                      side: BorderSide(color: estChoisi(creneau) ? CouleursCnx.primaireVif : CouleursCnx.bordure),
+                      side: BorderSide(
+                        color: estChoisi(creneau) ? CouleursCnx.primaireVif : CouleursCnx.bordure,
+                      ),
                       onSelected: (_) => widget.surChoix(creneau),
                     ),
                 ],

@@ -4,7 +4,13 @@ import '../../../noyau/theme/couleurs.dart';
 
 // Bloc blanc arrondi du tableau de bord, avec son titre en petites capitales.
 class SectionTableau extends StatelessWidget {
-  const SectionTableau({super.key, required this.titre, required this.enfant, this.action, this.avecMarge = true});
+  const SectionTableau({
+    super.key,
+    required this.titre,
+    required this.enfant,
+    this.action,
+    this.avecMarge = true,
+  });
 
   final String titre;
   final Widget enfant;
@@ -28,7 +34,12 @@ class SectionTableau extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(16, action == null ? 16 : 6, action == null ? 16 : 4, avecMarge ? 12 : 6),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              action == null ? 16 : 6,
+              action == null ? 16 : 4,
+              avecMarge ? 12 : 6,
+            ),
             child: Row(
               children: [
                 Expanded(child: TitreSection(titre)),
@@ -36,7 +47,9 @@ class SectionTableau extends StatelessWidget {
               ],
             ),
           ),
-          avecMarge ? Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: enfant) : enfant,
+          avecMarge
+              ? Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: enfant)
+              : enfant,
         ],
       ),
     );
@@ -52,7 +65,12 @@ class TitreSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       texte.toUpperCase(),
-      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: Color(0xFF4B5563)),
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
+        color: Color(0xFF4B5563),
+      ),
     );
   }
 }
@@ -67,7 +85,11 @@ class TexteVide extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Text(texte, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
+      child: Text(
+        texte,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+      ),
     );
   }
 }

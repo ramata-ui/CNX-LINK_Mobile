@@ -57,7 +57,10 @@ class IntercepteurAuthentification extends Interceptor {
     final options = err.requestOptions;
     // Pas de renouvellement pour une requête déjà rejouée (sinon boucle sans fin),
     // ni pour une route où 401 a un sens métier (« mot de passe actuel incorrect »).
-    if (!nonAutorise || _estPublique(options.path) || options.extra[cleRejouee] == true || options.extra[cle401Metier] == true) {
+    if (!nonAutorise ||
+        _estPublique(options.path) ||
+        options.extra[cleRejouee] == true ||
+        options.extra[cle401Metier] == true) {
       handler.next(err);
       return;
     }
@@ -83,7 +86,9 @@ class IntercepteurAuthentification extends Interceptor {
 
     final completer = Completer<bool>();
     _renouvellementEnCours = completer;
-    _appelerRenouvellement().then(completer.complete).whenComplete(() => _renouvellementEnCours = null);
+    _appelerRenouvellement()
+        .then(completer.complete)
+        .whenComplete(() => _renouvellementEnCours = null);
     return completer.future;
   }
 
@@ -101,7 +106,10 @@ class IntercepteurAuthentification extends Interceptor {
       final nouveauJetonRenouvellement = reponse.data?['refresh_token'] as String?;
       if (jeton == null || nouveauJetonRenouvellement == null) return false;
 
-      await stockage.enregistrerSession(jeton: jeton, jetonRenouvellement: nouveauJetonRenouvellement);
+      await stockage.enregistrerSession(
+        jeton: jeton,
+        jetonRenouvellement: nouveauJetonRenouvellement,
+      );
       return true;
     } on DioException {
       return false;

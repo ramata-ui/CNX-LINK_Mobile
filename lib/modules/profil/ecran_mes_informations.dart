@@ -10,6 +10,7 @@ import '../../composants/champ_texte.dart';
 import '../../composants/etats_affichage.dart';
 import '../../composants/linky.dart';
 import '../../composants/messages.dart';
+import '../../composants/recadrage_photo.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/format/format_cnx.dart';
 import '../../noyau/navigation/routes.dart';
@@ -43,7 +44,12 @@ class EcranMesInformations extends ConsumerWidget {
                 child: Row(
                   children: [
                     const SizedBox(width: 16),
-                    const Expanded(child: Text('Mes informations', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+                    const Expanded(
+                      child: Text(
+                        'Mes informations',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                      ),
+                    ),
                     IconButton(
                       tooltip: 'Fermer',
                       onPressed: () => context.canPop() ? context.pop() : context.go(Routes.profil),
@@ -57,9 +63,12 @@ class EcranMesInformations extends ConsumerWidget {
           ),
           Expanded(
             child: AffichageAsynchrone(
+              formeChargement: FormeSquelette.fiche,
               valeur: utilisateur,
               surReessai: () => ref.invalidate(utilisateurConnecteProvider),
-              contenu: (u) => u == null ? const AffichageChargement() : _Formulaire(utilisateur: u),
+              contenu: (u) => u == null
+                  ? const AffichageChargement(forme: FormeSquelette.fiche)
+                  : _Formulaire(utilisateur: u),
             ),
           ),
         ],
@@ -93,18 +102,26 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
   bool _enCours = false;
   Map<String, String> _erreurs = const {};
 
-  List<TextEditingController> get _champs => [_prenom, _nom, _expertise, _description, _pays, _fonction, _telephone];
+  List<TextEditingController> get _champs => [
+    _prenom,
+    _nom,
+    _expertise,
+    _description,
+    _pays,
+    _fonction,
+    _telephone,
+  ];
 
   ValeursProfil get _saisie => ValeursProfil(
-        prenom: _prenom.text.trim(),
-        nom: _nom.text.trim(),
-        organisation: _initiales.organisation,
-        expertise: _expertise.text.trim(),
-        pays: _pays.text.trim(),
-        fonction: _fonction.text.trim(),
-        telephone: _telephone.text.trim(),
-        description: _description.text.trim(),
-      );
+    prenom: _prenom.text.trim(),
+    nom: _nom.text.trim(),
+    organisation: _initiales.organisation,
+    expertise: _expertise.text.trim(),
+    pays: _pays.text.trim(),
+    fonction: _fonction.text.trim(),
+    telephone: _telephone.text.trim(),
+    description: _description.text.trim(),
+  );
 
   bool get _estModifie => _photo != null || _saisie.differeDe(_initiales);
 
@@ -129,7 +146,10 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
   Future<void> _choisirPhoto() async {
     final choisis = await FilePicker.pickFiles(type: FileType.image);
     final chemin = choisis.isEmpty ? null : choisis.first.path;
-    if (chemin != null && mounted) setState(() => _photo = File(chemin));
+    if (chemin == null || !mounted) return;
+    // Recadrée comme sur WhatsApp avant d'être retenue.
+    final recadree = await recadrerPhoto(context, File(chemin));
+    if (recadree != null && mounted) setState(() => _photo = recadree);
   }
 
   Future<void> _enregistrer() async {
@@ -140,12 +160,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       _enCours = true;
       _erreurs = const {};
     });
-    final resultat = await ref.read(depotProfilProvider).modifierProfil(
-          u.id,
-          _saisie,
-          photo: _photo,
-          aUneEntreprise: u.entreprise != null,
-        );
+    final resultat = await ref
+        .read(depotProfilProvider)
+        .modifierProfil(u.id, _saisie, photo: _photo, aUneEntreprise: u.entreprise != null);
     if (!mounted) return;
     switch (resultat) {
       case Succes():
@@ -165,7 +182,11 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
           _enCours = false;
           _erreurs = erreursChamps;
         });
-        afficherMessage(context, erreursChamps.isEmpty ? message : 'Veuillez corriger les champs signalés.', erreur: true);
+        afficherMessage(
+          context,
+          erreursChamps.isEmpty ? message : 'Veuillez corriger les champs signalés.',
+          erreur: true,
+        );
       case Echec(:final erreur):
         setState(() => _enCours = false);
         afficherMessage(context, erreur.message, erreur: true);
@@ -185,7 +206,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: [
-                Center(child: _Photo(utilisateur: u, photo: _photo, surChoix: _choisirPhoto)),
+                Center(
+                  child: _Photo(utilisateur: u, photo: _photo, surChoix: _choisirPhoto),
+                ),
                 const SizedBox(height: 18),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -200,22 +223,54 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: ChampTexte(libelle: 'Prénom *', controleur: _prenom, erreur: _erreurs['first_name'], validation: _requis)),
+                          Expanded(
+                            child: ChampTexte(
+                              libelle: 'Prénom *',
+                              controleur: _prenom,
+                              erreur: _erreurs['first_name'],
+                              validation: _requis,
+                            ),
+                          ),
                           const SizedBox(width: 12),
-                          Expanded(child: ChampTexte(libelle: 'Nom *', controleur: _nom, erreur: _erreurs['last_name'], validation: _requis)),
+                          Expanded(
+                            child: ChampTexte(
+                              libelle: 'Nom *',
+                              controleur: _nom,
+                              erreur: _erreurs['last_name'],
+                              validation: _requis,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 14),
                       // Toujours grisée : un changement d'entreprise reste réservé à l'équipe CNX.
-                      ChampTexte(libelle: 'Organisation', controleur: _organisation, lectureSeule: true),
+                      ChampTexte(
+                        libelle: 'Organisation',
+                        controleur: _organisation,
+                        lectureSeule: true,
+                      ),
                       const SizedBox(height: 14),
-                      ChampTexte(libelle: "Domaine d'expertise", controleur: _expertise, erreur: _erreurs['business_domain']),
+                      ChampTexte(
+                        libelle: "Domaine d'expertise",
+                        controleur: _expertise,
+                        erreur: _erreurs['business_domain'],
+                      ),
                       const SizedBox(height: 14),
-                      ChampTexte(libelle: 'Description', controleur: _description, lignes: 3, erreur: _erreurs['description']),
+                      ChampTexte(
+                        libelle: 'Description',
+                        controleur: _description,
+                        lignes: 3,
+                        erreur: _erreurs['description'],
+                      ),
                       const SizedBox(height: 14),
                       ChampTexte(libelle: 'Pays', controleur: _pays, erreur: _erreurs['country']),
                       const SizedBox(height: 14),
-                      ChampTexte(libelle: 'Modérateur/Fonction *', controleur: _fonction, erreur: _erreurs['moderator'], validation: _requis),
+                      ChampTexte(
+                        libelle: 'Modérateur/Fonction *',
+                        controleur: _fonction,
+                        erreur: _erreurs['moderator'],
+                        validation: _requis,
+                      ),
                       const SizedBox(height: 14),
                       ChampTexte(
                         libelle: 'Numéro de téléphone',
@@ -276,13 +331,21 @@ class _Photo extends StatelessWidget {
   Widget build(BuildContext context) {
     final initiales = Text(
       FormatCnx.initiales(utilisateur.nomComplet),
-      style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w500, color: CouleursCnx.texteAvatar),
+      style: const TextStyle(
+        fontSize: 30,
+        fontWeight: FontWeight.w500,
+        color: CouleursCnx.texteAvatar,
+      ),
     );
     final Widget image = photo != null
         ? Image.file(photo!, fit: BoxFit.cover)
         : utilisateur.photoUrl != null
-            ? Image.network(utilisateur.photoUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => Center(child: initiales))
-            : Center(child: initiales);
+        ? Image.network(
+            utilisateur.photoUrl!,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => Center(child: initiales),
+          )
+        : Center(child: initiales);
     return GestureDetector(
       onTap: surChoix,
       child: Stack(
@@ -292,7 +355,10 @@ class _Photo extends StatelessWidget {
             width: 96,
             height: 96,
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(color: CouleursCnx.fondAvatar, borderRadius: BorderRadius.circular(24)),
+            decoration: BoxDecoration(
+              color: CouleursCnx.fondAvatar,
+              borderRadius: BorderRadius.circular(24),
+            ),
             child: image,
           ),
           Positioned(
@@ -317,36 +383,40 @@ class _Photo extends StatelessWidget {
 
 // Félicitations quand le profil atteint 100 % : Linky saute de joie.
 Future<void> afficherProfilComplet(BuildContext context) => showDialog<void>(
-      context: context,
-      builder: (contexte) => Dialog(
-        backgroundColor: Colors.white,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 380),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const ImageLinky(ExpressionLinky.celebre, taille: 180, description: 'Linky saute de joie'),
-                const SizedBox(height: 6),
-                const Text(
-                  'Bravo, votre profil est complet !',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF111928)),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Vos informations sont à jour : vos interlocuteurs CNX LINK savent désormais qui vous êtes.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF6B7280)),
-                ),
-                const SizedBox(height: 18),
-                BoutonPrincipal(libelle: 'Continuer', surAppui: () => Navigator.of(contexte).pop()),
-              ],
+  context: context,
+  builder: (contexte) => Dialog(
+    backgroundColor: Colors.white,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 380),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ImageLinky(
+              ExpressionLinky.celebre,
+              taille: 180,
+              description: 'Linky saute de joie',
             ),
-          ),
+            const SizedBox(height: 6),
+            const Text(
+              'Bravo, votre profil est complet !',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF111928)),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Vos informations sont à jour : vos interlocuteurs CNX LINK savent désormais qui vous êtes.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF6B7280)),
+            ),
+            const SizedBox(height: 18),
+            BoutonPrincipal(libelle: 'Continuer', surAppui: () => Navigator.of(contexte).pop()),
+          ],
         ),
       ),
-    );
+    ),
+  ),
+);

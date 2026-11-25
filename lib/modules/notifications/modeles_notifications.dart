@@ -1,4 +1,6 @@
 import '../../noyau/configuration/environnement.dart';
+import '../../noyau/format/format_cnx.dart';
+import '../../noyau/navigation/liens_web.dart';
 import '../../noyau/navigation/routes.dart';
 
 // Notifications du compte (GET /notifications/user/{id}/paginated), lues et
@@ -6,7 +8,8 @@ import '../../noyau/navigation/routes.dart';
 
 int? _entier(Object? valeur) => valeur is int ? valeur : int.tryParse('${valeur ?? ''}');
 
-String? _texte(Object? valeur) => valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
+String? _texte(Object? valeur) =>
+    valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
 
 // Catégorie calculée par le serveur.
 enum CategorieNotification {
@@ -41,8 +44,14 @@ class NotificationRecue {
 
   bool get estLue => lueLe != null;
 
-  NotificationRecue marqueeLue(DateTime quand) =>
-      NotificationRecue(id: id, classe: classe, donnees: donnees, creeLe: creeLe, lueLe: lueLe ?? quand, categorie: categorie);
+  NotificationRecue marqueeLue(DateTime quand) => NotificationRecue(
+    id: id,
+    classe: classe,
+    donnees: donnees,
+    creeLe: creeLe,
+    lueLe: lueLe ?? quand,
+    categorie: categorie,
+  );
 
   factory NotificationRecue.depuisJson(Map<String, dynamic> json) {
     final type = json['type'] as String? ?? '';
@@ -72,7 +81,10 @@ class PageNotifications {
     final liste = donnees['notifications'];
     return PageNotifications(
       notifications: liste is List
-          ? liste.whereType<Map>().map((n) => NotificationRecue.depuisJson(Map<String, dynamic>.from(n))).toList()
+          ? liste
+                .whereType<Map>()
+                .map((n) => NotificationRecue.depuisJson(Map<String, dynamic>.from(n)))
+                .toList()
           : const [],
       nonLues: _entier(donnees['unread_count']) ?? 0,
     );
@@ -116,32 +128,6 @@ String _titreDeduit(String classe, Map<String, dynamic> d) {
   return 'Notification';
 }
 
-// Adresse du site web ramenée à l'écran correspondant de l'application.
-String? _lienDepuisAdresseWeb(String brut) {
-  var chemin = brut.trim();
-  if (RegExp(r'^https?://', caseSensitive: false).hasMatch(chemin)) {
-    final adresse = Uri.tryParse(chemin);
-    if (adresse == null) return chemin;
-    // Un autre site reste une adresse externe.
-    if (!RegExp(r'^/(dashboard|user)(/|$)').hasMatch(adresse.path)) return chemin;
-    chemin = adresse.path;
-  }
-  final morceaux = chemin.split('?').first.split('/').where((m) => m.isNotEmpty).toList();
-  if (morceaux.isEmpty || (morceaux.first != 'user' && morceaux.first != 'dashboard')) return null;
-  final module = morceaux.length > 1 ? morceaux[1] : '';
-  final id = morceaux.length > 2 ? int.tryParse(morceaux[2]) : null;
-  return switch (module) {
-    'projets' => id == null ? Routes.pipeline : Routes.versFicheProjet(id),
-    'announcements' || 'spots' => id == null ? Routes.annonces : Routes.versDetailAnnonce(id),
-    'requests' || 'requetes' => id == null ? Routes.requetes : Routes.versConversation(id),
-    'rdv' => id == null ? Routes.rendezVous : Routes.versDetailRendezVous(id),
-    'mediatech' => Routes.documents,
-    'cnx-brand' => Routes.cnxBrand,
-    '' => Routes.tableauDeBord,
-    _ => null,
-  };
-}
-
 // Même ordre que le site web : message de discussion, rendez-vous, requête,
 // adresse explicite du serveur, identifiant connu, puis nom de la classe.
 NotificationFormatee formaterNotification(NotificationRecue notification) {
@@ -174,7 +160,10 @@ NotificationFormatee formaterNotification(NotificationRecue notification) {
   final explicite = _texte(d['url']) ?? _texte(d['action_url']) ?? _texte(d['link']);
   if (explicite != null) {
     final tache = RegExp(r'task_?assigned', caseSensitive: false).hasMatch(classe);
-    return avec(_lienDepuisAdresseWeb(explicite), autreTitre: titreServeur ?? (tache ? 'Tâche assignée' : null));
+    return avec(
+      routeDepuisAdresseWeb(explicite),
+      autreTitre: titreServeur ?? (tache ? 'Tâche assignée' : null),
+    );
   }
 
   final idAnnonce = _entier(d['event_id']);
@@ -183,16 +172,75 @@ NotificationFormatee formaterNotification(NotificationRecue notification) {
   if (idProjet != null) return avec(Routes.versFicheProjet(idProjet));
   if (d['ticket_number'] != null) return avec(Routes.requetes);
   if (d['document_id'] != null) return avec(Routes.documents);
-  if (RegExp('DocumentShared', caseSensitive: false).hasMatch(classe)) return avec(Routes.documents, autreTitre: titreServeur ?? 'Document partagé');
-  if (RegExp('Request', caseSensitive: false).hasMatch(classe) && !RegExp('AccessRequest', caseSensitive: false).hasMatch(classe)) {
+  if (RegExp('DocumentShared', caseSensitive: false).hasMatch(classe)) {
+    return avec(Routes.documents, autreTitre: titreServeur ?? 'Document partagé');
+  }
+  if (RegExp('Request', caseSensitive: false).hasMatch(classe) &&
+      !RegExp('AccessRequest', caseSensitive: false).hasMatch(classe)) {
     return avec(Routes.requetes);
   }
   return avec(null);
 }
 
+// Période d'une notification, pour les intertitres de la liste.
+enum PeriodeNotification {
+  aujourdhui("Aujourd'hui"),
+  hier('Hier'),
+  semaine('Cette semaine'),
+  plusAncien('Plus ancien');
+
+  const PeriodeNotification(this.libelle);
+
+  final String libelle;
+}
+
+DateTime _jour(DateTime moment) => DateTime(moment.year, moment.month, moment.day);
+
+PeriodeNotification periodeNotification(DateTime? creeLe, {DateTime? maintenant}) {
+  if (creeLe == null) return PeriodeNotification.plusAncien;
+  final ecart = _jour(maintenant ?? DateTime.now()).difference(_jour(creeLe)).inDays;
+  if (ecart <= 0) return PeriodeNotification.aujourdhui;
+  if (ecart == 1) return PeriodeNotification.hier;
+  if (ecart < 7) return PeriodeNotification.semaine;
+  return PeriodeNotification.plusAncien;
+}
+
+// Notifications des plus récentes aux plus anciennes, rangées par période ;
+// les périodes vides sont omises.
+List<(PeriodeNotification, List<NotificationRecue>)> grouperParPeriode(
+  List<NotificationRecue> liste, {
+  DateTime? maintenant,
+}) {
+  final triees = [...liste]
+    ..sort((a, b) => (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+  return [
+    for (final periode in PeriodeNotification.values)
+      if (triees
+              .where((n) => periodeNotification(n.creeLe, maintenant: maintenant) == periode)
+              .toList()
+          case final groupe when groupe.isNotEmpty)
+        (periode, groupe),
+  ];
+}
+
+// Heure sous le texte : relative aujourd'hui, l'heure hier, le jour cette
+// semaine, la date complète au-delà.
+String momentNotification(DateTime? creeLe) {
+  if (creeLe == null) return '';
+  return switch (periodeNotification(creeLe)) {
+    PeriodeNotification.aujourdhui => FormatCnx.depuis(creeLe),
+    PeriodeNotification.hier => FormatCnx.heure(creeLe),
+    PeriodeNotification.semaine =>
+      '${FormatCnx.jourSansAnnee(creeLe).split(' ').first} à ${FormatCnx.heure(creeLe)}',
+    PeriodeNotification.plusAncien =>
+      '${FormatCnx.dateLongue(creeLe)} à ${FormatCnx.heure(creeLe)}',
+  };
+}
+
 // Non lues d'abord, puis des plus récentes aux plus anciennes.
-List<NotificationRecue> trierNotifications(List<NotificationRecue> liste) => [...liste]..sort((a, b) {
-    if (!a.estLue && b.estLue) return -1;
-    if (a.estLue && !b.estLue) return 1;
-    return (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0));
-  });
+List<NotificationRecue> trierNotifications(List<NotificationRecue> liste) =>
+    [...liste]..sort((a, b) {
+      if (!a.estLue && b.estLue) return -1;
+      if (a.estLue && !b.estLue) return 1;
+      return (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0));
+    });

@@ -6,7 +6,11 @@ sealed class ResultatConnexion {
 }
 
 final class ConnexionReussie extends ResultatConnexion {
-  const ConnexionReussie({required this.jeton, required this.jetonRenouvellement, required this.utilisateur});
+  const ConnexionReussie({
+    required this.jeton,
+    required this.jetonRenouvellement,
+    required this.utilisateur,
+  });
 
   final String jeton;
   final String jetonRenouvellement;
@@ -33,10 +37,10 @@ class TypeOrganisation {
   bool get estIndividu => code?.toUpperCase() == 'INDIVIDU';
 
   factory TypeOrganisation.depuisJson(Map<String, dynamic> json) => TypeOrganisation(
-        id: json['id'] as int,
-        titre: json['title'] as String? ?? '',
-        code: json['code'] as String?,
-      );
+    id: json['id'] as int,
+    titre: json['title'] as String? ?? '',
+    code: json['code'] as String?,
+  );
 }
 
 // Champs envoyés à POST /access-requests, mêmes noms que le formulaire du site web.
@@ -64,14 +68,14 @@ class DemandeAcces {
   final String? pays;
 
   Map<String, dynamic> versJson() => {
-        'first_name': prenom,
-        'last_name': nom,
-        'phone': telephone,
-        'email': email,
-        'business_domain': domaineActivite,
-        'organization_name': organisation,
-        'organization_type_id': idTypeOrganisation,
-        'moderator': poste,
-        'country': pays,
-      };
+    'first_name': prenom,
+    'last_name': nom,
+    'phone': telephone,
+    'email': email,
+    'business_domain': domaineActivite,
+    'organization_name': organisation,
+    'organization_type_id': idTypeOrganisation,
+    'moderator': poste,
+    'country': pays,
+  };
 }

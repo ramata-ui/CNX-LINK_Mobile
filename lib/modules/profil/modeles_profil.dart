@@ -36,15 +36,15 @@ class ValeursProfil {
 
   // Fonction vide (ou recopiée du statut) : le statut du compte, comme le site.
   factory ValeursProfil.de(Utilisateur u) => ValeursProfil(
-        prenom: u.prenom,
-        nom: u.nom,
-        organisation: u.organisation,
-        expertise: u.domaineActivite ?? '',
-        pays: u.pays ?? '',
-        fonction: u.poste != null && u.poste != u.statut ? u.poste! : (u.statut ?? ''),
-        telephone: u.telephone ?? '',
-        description: u.description ?? '',
-      );
+    prenom: u.prenom,
+    nom: u.nom,
+    organisation: u.organisation,
+    expertise: u.domaineActivite ?? '',
+    pays: u.pays ?? '',
+    fonction: u.poste != null && u.poste != u.statut ? u.poste! : (u.statut ?? ''),
+    telephone: u.telephone ?? '',
+    description: u.description ?? '',
+  );
 
   bool differeDe(ValeursProfil autre) =>
       prenom != autre.prenom ||
@@ -75,10 +75,10 @@ class DemandeChangementEmail {
   bool get enAttente => statut == 'pending';
 
   factory DemandeChangementEmail.depuisJson(Map<String, dynamic> json) => DemandeChangementEmail(
-        nouvelEmail: json['new_email'] as String? ?? '',
-        statut: json['status'] as String? ?? 'pending',
-        creeLe: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
-      );
+    nouvelEmail: json['new_email'] as String? ?? '',
+    statut: json['status'] as String? ?? 'pending',
+    creeLe: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
+  );
 }
 
 class StatutDoubleAuthentification {

@@ -22,14 +22,19 @@ class ActivitesRecentes extends StatelessWidget {
       titre: 'Activités récentes',
       avecMarge: false,
       enfant: activites.isEmpty
-          ? const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: TexteVide('Aucune activité récente.'))
+          ? const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: TexteVide('Aucune activité récente.'),
+            )
           : Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Column(
                 children: [
                   for (final activite in activites)
                     InkWell(
-                      onTap: activite.chemin == null ? null : () => _ouvrir(context, activite.chemin!),
+                      onTap: activite.chemin == null
+                          ? null
+                          : () => _ouvrir(context, activite.chemin!),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         child: Row(
@@ -39,7 +44,10 @@ class ActivitesRecentes extends StatelessWidget {
                               width: 8,
                               height: 8,
                               margin: const EdgeInsets.only(top: 6),
-                              decoration: BoxDecoration(color: activite.couleur, borderRadius: BorderRadius.circular(2)),
+                              decoration: BoxDecoration(
+                                color: activite.couleur,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -50,16 +58,28 @@ class ActivitesRecentes extends StatelessWidget {
                                     activite.titre,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                  Text(activite.source, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
+                                  Text(
+                                    activite.source,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: CouleursCnx.texteSecondaire,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               momentRelatif(activite.date, maintenant),
-                              style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: CouleursCnx.texteSecondaire,
+                              ),
                             ),
                           ],
                         ),
@@ -94,7 +114,10 @@ class RequetesRecentes extends StatelessWidget {
         child: const Text('Voir tout', style: TextStyle(fontWeight: FontWeight.w600)),
       ),
       enfant: requetes.isEmpty
-          ? const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: TexteVide('Aucune requête pour le moment.'))
+          ? const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: TexteVide('Aucune requête pour le moment.'),
+            )
           : Column(
               children: [
                 for (final requete in requetes)
@@ -103,7 +126,9 @@ class RequetesRecentes extends StatelessWidget {
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFF1F2F4)))),
+                      decoration: const BoxDecoration(
+                        border: Border(top: BorderSide(color: Color(0xFFF1F2F4))),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -112,10 +137,17 @@ class RequetesRecentes extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   requete.numero ?? '—',
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: CouleursCnx.primaire),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: CouleursCnx.primaire,
+                                  ),
                                 ),
                               ),
-                              PastilleStatut.requete(cleStatut(requete.statut), libelleStatutRequete(requete.statut)),
+                              PastilleStatut.requete(
+                                cleStatut(requete.statut),
+                                libelleStatutRequete(requete.statut),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 4),
@@ -127,9 +159,14 @@ class RequetesRecentes extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            [requete.nomCreateur ?? 'Vous', if (requete.creeLe != null) FormatCnx.dateLongue(requete.creeLe!)]
-                                .join(' · '),
-                            style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+                            [
+                              requete.nomCreateur ?? 'Vous',
+                              if (requete.creeLe != null) FormatCnx.dateLongue(requete.creeLe!),
+                            ].join(' · '),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: CouleursCnx.texteSecondaire,
+                            ),
                           ),
                         ],
                       ),

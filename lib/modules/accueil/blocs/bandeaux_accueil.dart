@@ -1,68 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../noyau/navigation/routes.dart';
 import '../../../noyau/theme/couleurs.dart';
-
-// Bandeau « Bienvenue … » : affiché à l'arrivée sur le tableau de bord,
-// il disparaît après 5 secondes, une seule fois par lancement de l'application.
-class BandeauBienvenue extends StatefulWidget {
-  const BandeauBienvenue({super.key, required this.nomComplet});
-
-  final String nomComplet;
-
-  @override
-  State<BandeauBienvenue> createState() => _BandeauBienvenueState();
-}
-
-class _BandeauBienvenueState extends State<BandeauBienvenue> {
-  static bool _dejaVu = false;
-  late bool _visible = !_dejaVu;
-  Timer? _minuteur;
-
-  @override
-  void initState() {
-    super.initState();
-    if (_visible) {
-      _dejaVu = true;
-      _minuteur = Timer(const Duration(seconds: 5), () {
-        if (mounted) setState(() => _visible = false);
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _minuteur?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOut,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 350),
-        opacity: _visible ? 1 : 0,
-        child: !_visible
-            ? const SizedBox(width: double.infinity)
-            : Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(color: CouleursCnx.primaire, borderRadius: BorderRadius.circular(14)),
-                child: Text(
-                  'Bienvenue ${widget.nomComplet.toUpperCase()}, sur votre espace CNX-LINK',
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600, height: 1.4),
-                ),
-              ),
-      ),
-    );
-  }
-}
 
 // Rappel « Profil complété à 33 % », que l'on peut fermer jusqu'au prochain lancement.
 class AlerteProfil extends StatefulWidget {
@@ -96,7 +36,10 @@ class _AlerteProfilState extends State<AlerteProfil> {
           Row(
             children: [
               Expanded(
-                child: Text('Profil complété à $pourcentage %', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                child: Text(
+                  'Profil complété à $pourcentage %',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
               ),
               IconButton(
                 tooltip: "Fermer l'alerte",

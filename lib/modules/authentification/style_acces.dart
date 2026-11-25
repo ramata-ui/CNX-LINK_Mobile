@@ -1,76 +1,164 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../composants/marque_landing.dart';
 import '../../noyau/navigation/routes.dart';
 import '../pages_legales/depot_pages_legales.dart';
 
-// Style des écrans d'accès (connexion, mot de passe oublié, demande d'accès),
-// comme la page de connexion du site web : fond nuit avec sa grille discrète et
-// son halo vert, carte blanche au centre, champs à libellé flottant (le libellé
-// est dans le champ et monte sur la bordure à la saisie), bouton vert.
+// Style des écrans d'accès (connexion, mot de passe oublié, demande d'accès,
+// double authentification), comme la page de connexion de la nouvelle landing
+// vue sur téléphone (LoginScreen, cadre-mot-de-passe) : bandeau vert profond
+// avec le logo CNX 4.0 clair, puis le formulaire sur fond blanc, police Outfit,
+// libellés en petites capitales au-dessus des champs, bouton vert plein.
 
-abstract final class CouleursAcces {
-  static const fond = Color(0xFF111928);
-  static const vert = Color(0xFF099955);
-  static const vertFonce = Color(0xFF077A44);
-  static const vertClair = Color(0xFF34C982);
-  static const texte = Color(0xFF111928);
-  static const libelle = Color(0xFF354155);
-  static const texteGris = Color(0xFF6B7280);
-  static const texteDoux = Color(0xFF8D97A5);
-  static const texteTresDoux = Color(0xFFB4B4B4);
-  static const bordureChamp = Color(0xFFE5E7EB);
-  static const fondChamp = Color(0xFFF7F8FA);
-  static const bordureBouton = Color(0xFFD8DCE1);
-  static const trait = Color(0xFFE8EAED);
-  static const erreur = Color(0xFFB42318);
-}
-
-// Page d'accès : fond nuit, contenu centré et défilant, bouton retour facultatif.
+// Page d'accès : bandeau de marque, contenu centré et défilant, bouton retour facultatif.
 class EcranAcces extends StatelessWidget {
-  const EcranAcces({super.key, required this.carte, this.surRetour, this.sousCarte});
+  const EcranAcces({super.key, required this.carte, this.surRetour, this.sousCarte, this.bandeau});
 
   final Widget carte;
 
-  // Texte clair affiché sous la carte, sur le fond nuit.
+  // Texte affiché sous le formulaire.
   final Widget? sousCarte;
+
+  // Accroche affichée dans le bandeau vert, sous le logo (voir TexteBandeau).
+  final Widget? bandeau;
   final VoidCallback? surRetour;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: CouleursAcces.fond,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const _FondNuit(),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, contraintes) => SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: contraintes.maxHeight - 36),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (surRetour != null) ...[_BoutonRetour(surAppui: surRetour!), const SizedBox(height: 16)],
-                      carte,
-                      if (sousCarte != null) ...[const SizedBox(height: 22), sousCarte!],
-                    ],
-                  ),
+    final theme = Theme.of(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Theme(
+        data: theme.copyWith(
+          textTheme: theme.textTheme.apply(fontFamily: 'Outfit'),
+          colorScheme: theme.colorScheme.copyWith(primary: CouleursMarque.vertCnx),
+          textSelectionTheme: const TextSelectionThemeData(cursorColor: CouleursMarque.vertCnx),
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          body: LayoutBuilder(
+            builder: (context, contraintes) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: contraintes.maxHeight),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Bandeau(surRetour: surRetour, accroche: bandeau),
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            20,
+                            28,
+                            20,
+                            28 + MediaQuery.paddingOf(context).bottom,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              carte,
+                              if (sousCarte != null) ...[const SizedBox(height: 22), sousCarte!],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-// Carte blanche du formulaire, avec l'ombre de la carte de connexion du site web.
+// Bandeau vert du site sous 1024 px : fond de marque et logo CNX 4.0 clair.
+class _Bandeau extends StatelessWidget {
+  const _Bandeau({this.surRetour, this.accroche});
+
+  final VoidCallback? surRetour;
+  final Widget? accroche;
+
+  @override
+  Widget build(BuildContext context) {
+    // Le dégradé se pose sur le vert profond (une BoxDecoration ignore sa couleur quand elle a un dégradé).
+    return ColoredBox(
+      color: CouleursMarque.vertProfond,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(-0.7, -1),
+            radius: 1.4,
+            colors: [Color(0xBF1D7852), Color(0x001D7852)],
+            stops: [0, 0.62],
+          ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  if (surRetour != null) ...[
+                    _BoutonRetour(surAppui: surRetour!),
+                    const SizedBox(width: 14),
+                  ],
+                  Image.asset(
+                    'assets/images/logo_cnx_4_0_clair.png',
+                    height: 36,
+                    semanticLabel: 'CNX 4.0',
+                  ),
+                ],
+              ),
+              if (accroche != null) ...[const SizedBox(height: 22), accroche!],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Accroche du panneau vert de la page de connexion : titre blanc et paragraphe clair.
+class TexteBandeau extends StatelessWidget {
+  const TexteBandeau({super.key, required this.titre, required this.texte});
+
+  final String titre;
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          titre,
+          style: styleOutfit(
+            taille: 26,
+            graisse: 700,
+            couleur: Colors.white,
+            hauteur: 1.1,
+            espacement: -0.4,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          texte,
+          style: styleOutfit(graisse: 300, couleur: const Color(0xCCFFFFFF), hauteur: 1.6),
+        ),
+      ],
+    );
+  }
+}
+
+// Contenu du formulaire, posé directement sur le fond blanc.
 class CarteAcces extends StatelessWidget {
   const CarteAcces({super.key, required this.enfants});
 
@@ -78,92 +166,54 @@ class CarteAcces extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(22, 28, 22, 22),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 60, offset: Offset(0, 24))],
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: enfants),
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: enfants);
   }
 }
 
-// Logo CNX Link, titre et phrase d'explication en haut de la carte.
+// Logo CNX Link, titre et phrase d'explication en haut du formulaire.
 class EnteteCarteAcces extends StatelessWidget {
-  const EnteteCarteAcces({super.key, required this.texte, this.titre});
+  const EnteteCarteAcces({super.key, this.texte, this.titre});
 
   final String? titre;
-  final String texte;
+  final String? texte;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: Image.asset('assets/images/logo_horizontal.png', height: 40)),
+        Center(
+          child: Image.asset(
+            'assets/images/logo_cnx_link_v3.png',
+            height: 44,
+            semanticLabel: 'CNX Link',
+          ),
+        ),
         if (titre != null) ...[
-          const SizedBox(height: 18),
+          const SizedBox(height: 22),
           Text(
             titre!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: CouleursAcces.texte, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
-          ),
-        ],
-        const SizedBox(height: 6),
-        Text(
-          texte,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: CouleursAcces.texteGris, fontSize: 14, height: 1.45),
-        ),
-      ],
-    );
-  }
-}
-
-class _FondNuit extends StatelessWidget {
-  const _FondNuit();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        CustomPaint(painter: _Grille()),
-        Positioned(
-          top: -220,
-          left: -120,
-          right: -120,
-          height: 560,
-          child: Container(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(colors: [Color(0x52099955), Color(0x00099955)], stops: [0, 0.65]),
+            style: styleOutfit(
+              taille: 28,
+              graisse: 900,
+              couleur: CouleursMarque.encre,
+              hauteur: 1.1,
+              espacement: -0.28,
             ),
           ),
-        ),
+        ],
+        if (texte != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            texte!,
+            textAlign: TextAlign.center,
+            style: styleOutfit(taille: 14, couleur: CouleursMarque.ardoise, hauteur: 1.55),
+          ),
+        ],
       ],
     );
   }
-}
-
-class _Grille extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size taille) {
-    final trait = Paint()
-      ..color = const Color(0x08FFFFFF)
-      ..strokeWidth = 1;
-    const pas = 40.0;
-    for (var x = 0.0; x < taille.width; x += pas) {
-      canvas.drawLine(Offset(x, 0), Offset(x, taille.height), trait);
-    }
-    for (var y = 0.0; y < taille.height; y += pas) {
-      canvas.drawLine(Offset(0, y), Offset(taille.width, y), trait);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter ancien) => false;
 }
 
 class _BoutonRetour extends StatelessWidget {
@@ -173,71 +223,92 @@ class _BoutonRetour extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: IconButton(
-        tooltip: 'Retour',
-        onPressed: surAppui,
-        style: IconButton.styleFrom(
-          backgroundColor: const Color(0x14FFFFFF),
-          side: const BorderSide(color: Color(0x1FFFFFFF)),
-          fixedSize: const Size(44, 44),
-        ),
-        icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+    return IconButton(
+      tooltip: 'Retour',
+      onPressed: surAppui,
+      style: IconButton.styleFrom(
+        side: const BorderSide(color: Color(0x99FFFFFF), width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        fixedSize: const Size(40, 40),
+        minimumSize: const Size(40, 40),
+      ),
+      icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+    );
+  }
+}
+
+// Libellé de champ : petites capitales ardoise, au-dessus du champ.
+class LibelleChamp extends StatelessWidget {
+  const LibelleChamp(this.texte, {super.key});
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      texte.toUpperCase(),
+      style: styleOutfit(
+        taille: 11.5,
+        graisse: 600,
+        couleur: CouleursMarque.ardoise,
+        espacement: 0.92,
       ),
     );
   }
 }
 
-OutlineInputBorder _bordure(Color couleur, [double epaisseur = 1.5]) => OutlineInputBorder(
-  borderRadius: BorderRadius.circular(12),
+// Libellé puis champ, comme sur la page de connexion du site.
+class ChampAvecLibelle extends StatelessWidget {
+  const ChampAvecLibelle({super.key, required this.libelle, required this.enfant});
+
+  final String libelle;
+  final Widget enfant;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [LibelleChamp(libelle), const SizedBox(height: 8), enfant],
+    );
+  }
+}
+
+OutlineInputBorder _bordure(Color couleur, double epaisseur) => OutlineInputBorder(
+  borderRadius: BorderRadius.circular(10),
   borderSide: BorderSide(color: couleur, width: epaisseur),
 );
 
-// Décoration à libellé flottant : vert au focus, rouge en erreur, comme sur le site web.
-InputDecoration decorationAcces({required String libelle, String? indication, IconData? icone, Widget? suffixe, String? erreur}) {
+// Décoration du champ : bordure grise, verte au focus, rouge en erreur.
+InputDecoration decorationAcces({String? indication, Widget? suffixe, String? erreur}) {
   return InputDecoration(
-    labelText: libelle,
     hintText: indication,
-    floatingLabelBehavior: FloatingLabelBehavior.auto,
-    labelStyle: const TextStyle(color: CouleursAcces.texteDoux, fontSize: 14.5),
-    floatingLabelStyle: WidgetStateTextStyle.resolveWith((etats) {
-      final couleur = etats.contains(WidgetState.error)
-          ? CouleursAcces.erreur
-          : etats.contains(WidgetState.focused)
-          ? CouleursAcces.vert
-          : CouleursAcces.libelle;
-      return TextStyle(color: couleur, fontSize: 14, fontWeight: FontWeight.w600);
-    }),
-    hintStyle: const TextStyle(color: CouleursAcces.texteTresDoux, fontSize: 14.5),
+    hintStyle: styleOutfit(taille: 15.5, couleur: CouleursMarque.indication),
     filled: true,
-    // Gris très clair au repos, blanc pendant la saisie : le champ actif ressort.
-    fillColor: WidgetStateColor.resolveWith((etats) => etats.contains(WidgetState.focused) ? Colors.white : CouleursAcces.fondChamp),
+    fillColor: Colors.white,
     isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-    prefixIcon: icone == null ? null : Padding(padding: const EdgeInsets.only(left: 4), child: Icon(icone, size: 20)),
-    prefixIconColor: WidgetStateColor.resolveWith(
-      (etats) => etats.contains(WidgetState.focused) ? CouleursAcces.vert : CouleursAcces.texteDoux,
-    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
     suffixIcon: suffixe,
     errorText: erreur,
     errorMaxLines: 3,
-    enabledBorder: _bordure(CouleursAcces.bordureChamp, 1),
-    focusedBorder: _bordure(CouleursAcces.vert, 1.6),
-    errorBorder: _bordure(CouleursAcces.erreur, 1),
-    focusedErrorBorder: _bordure(CouleursAcces.erreur, 1.6),
-    errorStyle: const TextStyle(color: CouleursAcces.erreur, fontSize: 12),
+    enabledBorder: _bordure(CouleursMarque.bordureChamp, 1.5),
+    focusedBorder: _bordure(CouleursMarque.vertCnx, 2),
+    errorBorder: _bordure(CouleursErreurAcces.erreur, 1.5),
+    focusedErrorBorder: _bordure(CouleursErreurAcces.erreur, 2),
+    errorStyle: styleOutfit(taille: 12.5, couleur: CouleursErreurAcces.erreur),
   );
 }
 
-// Champ à libellé flottant ; l'indication apparaît une fois le libellé monté.
+abstract final class CouleursErreurAcces {
+  static const erreur = Color(0xFFB42318);
+}
+
+// Champ avec son libellé au-dessus ; œil vert pour afficher le mot de passe.
 class ChampAcces extends StatefulWidget {
   const ChampAcces({
     super.key,
     required this.libelle,
     required this.controleur,
     this.indication,
-    this.icone,
     this.motDePasse = false,
     this.typeClavier,
     this.actionClavier,
@@ -250,7 +321,6 @@ class ChampAcces extends StatefulWidget {
   final String libelle;
   final TextEditingController controleur;
   final String? indication;
-  final IconData? icone;
   final bool motDePasse;
   final TextInputType? typeClavier;
   final TextInputAction? actionClavier;
@@ -270,94 +340,33 @@ class _ChampAccesState extends State<ChampAcces> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.controleur,
-      obscureText: widget.motDePasse && _masque,
-      keyboardType: widget.typeClavier,
-      textInputAction: widget.actionClavier,
-      autofillHints: widget.autofill,
-      validator: widget.validation,
-      onFieldSubmitted: widget.surValidation,
-      cursorColor: CouleursAcces.vert,
-      style: const TextStyle(color: CouleursAcces.texte, fontSize: 15),
-      decoration: decorationAcces(
-        libelle: widget.libelle,
-        indication: widget.indication,
-        icone: widget.icone,
-        erreur: widget.erreur,
-        suffixe: widget.motDePasse
-            ? IconButton(
-                tooltip: _masque ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
-                onPressed: () => setState(() => _masque = !_masque),
-                icon: Icon(_masque ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20, color: CouleursAcces.texteDoux),
-              )
-            : null,
-      ),
-    );
-  }
-}
-
-// Bouton principal vert en dégradé, avec indicateur de chargement.
-class BoutonDegrade extends StatelessWidget {
-  const BoutonDegrade({super.key, required this.libelle, required this.surAppui, this.enChargement = false});
-
-  final String libelle;
-  final bool enChargement;
-  final VoidCallback surAppui;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: enChargement ? 0.7 : 1,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          gradient: const LinearGradient(colors: [CouleursAcces.vertFonce, CouleursAcces.vert, CouleursAcces.vertClair]),
-          boxShadow: const [BoxShadow(color: Color(0x40099955), blurRadius: 16, offset: Offset(0, 6))],
+    return ChampAvecLibelle(
+      libelle: widget.libelle,
+      enfant: TextFormField(
+        controller: widget.controleur,
+        obscureText: widget.motDePasse && _masque,
+        keyboardType: widget.typeClavier,
+        textInputAction: widget.actionClavier,
+        autofillHints: widget.autofill,
+        validator: widget.validation,
+        onFieldSubmitted: widget.surValidation,
+        cursorColor: CouleursMarque.vertCnx,
+        style: styleOutfit(taille: 15.5, couleur: CouleursMarque.encre),
+        decoration: decorationAcces(
+          indication: widget.indication ?? (widget.motDePasse ? '••••••••' : null),
+          erreur: widget.erreur,
+          suffixe: widget.motDePasse
+              ? IconButton(
+                  tooltip: _masque ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
+                  onPressed: () => setState(() => _masque = !_masque),
+                  icon: Icon(
+                    _masque ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                    size: 20,
+                    color: CouleursMarque.vertCnx,
+                  ),
+                )
+              : null,
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: enChargement ? null : surAppui,
-            child: SizedBox(
-              height: 52,
-              child: Center(
-                child: enChargement
-                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                    : Text(
-                        libelle,
-                        style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700),
-                      ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// Bouton secondaire à contour gris, comme « Demande d'accès » sur le site web.
-class BoutonContour extends StatelessWidget {
-  const BoutonContour({super.key, required this.libelle, required this.surAppui});
-
-  final String libelle;
-  final VoidCallback surAppui;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 50,
-      child: OutlinedButton(
-        onPressed: surAppui,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: CouleursAcces.texte,
-          side: const BorderSide(color: CouleursAcces.bordureBouton, width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-        child: Text(libelle),
       ),
     );
   }
@@ -369,23 +378,28 @@ class SeparateurOu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        Expanded(child: Divider(color: CouleursAcces.trait)),
+        const Expanded(child: Divider(color: CouleursMarque.trait)),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
             'OU',
-            style: TextStyle(color: CouleursAcces.texteTresDoux, fontSize: 12.5, fontWeight: FontWeight.w600, letterSpacing: 1),
+            style: styleOutfit(
+              taille: 12.5,
+              graisse: 600,
+              couleur: CouleursMarque.ardoise,
+              espacement: 1,
+            ),
           ),
         ),
-        Expanded(child: Divider(color: CouleursAcces.trait)),
+        const Expanded(child: Divider(color: CouleursMarque.trait)),
       ],
     );
   }
 }
 
-// Petit texte gris d'information dans la carte.
+// Petit texte gris d'information dans le formulaire.
 class TexteDiscretAcces extends StatelessWidget {
   const TexteDiscretAcces(this.texte, {super.key});
 
@@ -393,11 +407,14 @@ class TexteDiscretAcces extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(texte, style: const TextStyle(color: CouleursAcces.texteDoux, fontSize: 13, height: 1.5));
+    return Text(
+      texte,
+      style: styleOutfit(taille: 13, couleur: CouleursMarque.ardoise, hauteur: 1.5),
+    );
   }
 }
 
-// Texte d'information affiché sous la carte, sur le fond nuit.
+// Texte d'information affiché sous le formulaire.
 class TexteSousCarte extends StatelessWidget {
   const TexteSousCarte(this.texte, {super.key});
 
@@ -405,29 +422,31 @@ class TexteSousCarte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Text(
-        texte,
-        textAlign: TextAlign.center,
-        style: const TextStyle(color: Color(0xFF9AA3B2), fontSize: 12.5, height: 1.55),
-      ),
+    return Text(
+      texte,
+      textAlign: TextAlign.center,
+      style: styleOutfit(taille: 13, couleur: CouleursMarque.ardoise, hauteur: 1.6),
     );
   }
 }
 
-// Mention légale en bas de la carte, comme sur le site web : les deux liens
-// ouvrent les pages légales publiques (GET /legal-pages/{slug}).
+// Mention légale en bas du formulaire, comme sur le site web : les deux liens
+// ouvrent les pages légales publiques (GET /legal-pages/{slug}). `avant` : phrase
+// placée devant (« Chaque demande d'accès est validée… » sur la connexion).
 class MentionLegale extends StatefulWidget {
-  const MentionLegale({super.key});
+  const MentionLegale({super.key, this.avant});
+
+  final String? avant;
 
   @override
   State<MentionLegale> createState() => _MentionLegaleState();
 }
 
 class _MentionLegaleState extends State<MentionLegale> {
-  late final _termes = TapGestureRecognizer()..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.termes));
-  late final _confidentialite = TapGestureRecognizer()..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.confidentialite));
+  late final _termes = TapGestureRecognizer()
+    ..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.termes));
+  late final _confidentialite = TapGestureRecognizer()
+    ..onTap = () => context.push(Routes.versPageLegale(SlugsLegaux.confidentialite));
 
   @override
   void dispose() {
@@ -438,16 +457,16 @@ class _MentionLegaleState extends State<MentionLegale> {
 
   @override
   Widget build(BuildContext context) {
-    const lien = TextStyle(
-      color: CouleursAcces.vert,
-      fontWeight: FontWeight.w600,
-      decoration: TextDecoration.underline,
-      decorationColor: CouleursAcces.vert,
-    );
+    final lien = styleOutfit(
+      taille: 13,
+      graisse: 600,
+      couleur: CouleursMarque.ardoise,
+    ).copyWith(decoration: TextDecoration.underline, decorationColor: CouleursMarque.ardoise);
     return Text.rich(
       TextSpan(
-        style: const TextStyle(color: CouleursAcces.texteDoux, fontSize: 12, height: 1.5),
+        style: styleOutfit(taille: 13, couleur: CouleursMarque.ardoise, hauteur: 1.6),
         children: [
+          if (widget.avant != null) TextSpan(text: '${widget.avant} '),
           const TextSpan(text: 'En continuant, vous acceptez nos '),
           TextSpan(text: 'Termes et services', style: lien, recognizer: _termes),
           const TextSpan(text: ' et notre '),

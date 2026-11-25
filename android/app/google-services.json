@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "641987373639",
+    "project_id": "cnx-link",
+    "storage_bucket": "cnx-link.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:641987373639:android:700fd9ab4ad11f47935f62",
+        "android_client_info": {
+          "package_name": "com.cnx40.cnx_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpmxj3TG8zO_amNPRlA5q0-c8tHAgf0p0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

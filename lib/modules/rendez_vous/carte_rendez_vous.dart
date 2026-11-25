@@ -49,14 +49,24 @@ class CarteRendezVous extends StatelessWidget {
               Container(
                 width: 48,
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: BoxDecoration(color: CouleursCnx.primaireClair, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(
+                  color: CouleursCnx.primaireClair,
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 child: Column(
                   children: [
                     Text(
                       FormatCnx.jourSemaine(rendezVous.debut).toUpperCase(),
-                      style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: CouleursCnx.primaire),
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: CouleursCnx.primaire,
+                      ),
                     ),
-                    Text('${rendezVous.debut.day}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                    Text(
+                      '${rendezVous.debut.day}',
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                    ),
                   ],
                 ),
               ),
@@ -104,7 +114,9 @@ Future<void> rejoindreVisio(BuildContext context, WidgetRef ref, RendezVous rend
   if (rendezVous.outilVisio == 'google_meet') {
     final lien = Uri.tryParse(rendezVous.lienGoogleMeet ?? '');
     final ouvert = lien != null && await launchUrl(lien, mode: LaunchMode.externalApplication);
-    if (!ouvert && context.mounted) afficherMessage(context, "Impossible d'ouvrir le lien Google Meet.", erreur: true);
+    if (!ouvert && context.mounted) {
+      afficherMessage(context, "Impossible d'ouvrir le lien Google Meet.", erreur: true);
+    }
     return;
   }
   await context.push(Routes.versSalleVisio(rendezVous.id));
@@ -138,7 +150,10 @@ class BandeauRejoindre extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Rejoindre votre RDV', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                    const Text(
+                      'Rejoindre votre RDV',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                    ),
                     Text(
                       rendezVous.titre,
                       maxLines: 1,

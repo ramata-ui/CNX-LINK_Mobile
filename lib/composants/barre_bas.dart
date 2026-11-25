@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../modules/visite_guidee/cible_visite.dart';
 
 import '../noyau/navigation/routes.dart';
 import '../noyau/theme/couleurs.dart';
 
-// Barre de navigation du bas (maquette « Composant · Barre du bas ») :
-// cinq onglets, avec le bouton Accueil surélevé au centre.
+// Barre de navigation du bas, à plat comme celle de Facebook : cinq icônes sans
+// libellé, fine ligne grise au-dessus. L'onglet actif passe en icône pleine,
+// dans la couleur principale ; les autres restent en contour gris.
 class BarreBas extends StatelessWidget {
   const BarreBas({super.key, required this.cheminActuel});
 
@@ -13,46 +15,92 @@ class BarreBas extends StatelessWidget {
   final String cheminActuel;
 
   static const _onglets = [
-    (chemin: Routes.pipeline, libelle: 'Pipeline', icone: Icons.work_outline_rounded),
-    (chemin: Routes.rendezVous, libelle: 'RDV', icone: Icons.calendar_today_outlined),
-    (chemin: Routes.tableauDeBord, libelle: 'Accueil', icone: Icons.home_outlined),
-    (chemin: Routes.documents, libelle: 'Documents', icone: Icons.description_outlined),
-    (chemin: Routes.profil, libelle: 'Profil', icone: Icons.person_outline_rounded),
+    (
+      chemin: Routes.pipeline,
+      libelle: 'Pipeline',
+      icone: Icons.work_outline_rounded,
+      iconeActive: Icons.work_rounded,
+    ),
+    (
+      chemin: Routes.rendezVous,
+      libelle: 'Rendez-vous',
+      icone: Icons.calendar_month_outlined,
+      iconeActive: Icons.calendar_month_rounded,
+    ),
+    (
+      chemin: Routes.tableauDeBord,
+      libelle: 'Accueil',
+      icone: Icons.home_outlined,
+      iconeActive: Icons.home_rounded,
+    ),
+    (
+      chemin: Routes.documents,
+      libelle: 'Documents',
+      icone: Icons.description_outlined,
+      iconeActive: Icons.description_rounded,
+    ),
+    (
+      chemin: Routes.profil,
+      libelle: 'Profil',
+      icone: Icons.account_circle_outlined,
+      iconeActive: Icons.account_circle_rounded,
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: CouleursCnx.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [BoxShadow(color: Color(0x14111928), blurRadius: 24, offset: Offset(0, -6))],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final onglet in _onglets)
-                Expanded(
-                  child: onglet.chemin == Routes.tableauDeBord
-                      ? _OngletCentral(libelle: onglet.libelle, icone: onglet.icone, actif: _estActif(onglet.chemin))
-                      : _Onglet(libelle: onglet.libelle, icone: onglet.icone, actif: _estActif(onglet.chemin), chemin: onglet.chemin),
-                ),
-            ],
+    return CibleVisite(
+      nom: 'barre-bas',
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: CouleursCnx.surface,
+          border: Border(top: BorderSide(color: Color(0xFFE4E6EB))),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 56,
+            child: Row(
+              children: [
+                for (final onglet in _onglets)
+                  Expanded(
+                    child: CibleVisite(
+                      nom: 'onglet-${_idVisite[onglet.chemin]}',
+                      child: _Onglet(
+                        libelle: onglet.libelle,
+                        icone: _estActif(onglet.chemin) ? onglet.iconeActive : onglet.icone,
+                        actif: _estActif(onglet.chemin),
+                        chemin: onglet.chemin,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
+  // Nom de la cible de chaque onglet pour la visite guidée.
+  static const _idVisite = {
+    Routes.tableauDeBord: 'accueil',
+    Routes.pipeline: 'pipeline',
+    Routes.rendezVous: 'rendez-vous',
+    Routes.documents: 'documents',
+    Routes.profil: 'profil',
+  };
+
   bool _estActif(String chemin) => cheminActuel == chemin || cheminActuel.startsWith('$chemin/');
 }
 
 class _Onglet extends StatelessWidget {
-  const _Onglet({required this.libelle, required this.icone, required this.actif, required this.chemin});
+  const _Onglet({
+    required this.libelle,
+    required this.icone,
+    required this.actif,
+    required this.chemin,
+  });
 
   final String libelle;
   final IconData icone;
@@ -61,89 +109,27 @@ class _Onglet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final couleur = actif ? CouleursCnx.primaire : CouleursCnx.texteSecondaire;
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: () => context.go(chemin),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: actif ? CouleursCnx.primaireClair : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icone, size: 22, color: couleur),
-          ),
-          const SizedBox(height: 4),
-          _Libelle(libelle, couleur: couleur, poids: FontWeight.w600),
-        ],
-      ),
-    );
-  }
-}
-
-// Bouton Accueil : le carré vert déborde au-dessus de la barre, mais il occupe
-// la même hauteur que les autres icônes pour que les cinq libellés restent alignés.
-class _OngletCentral extends StatelessWidget {
-  const _OngletCentral({required this.libelle, required this.icone, required this.actif});
-
-  final String libelle;
-  final IconData icone;
-  final bool actif;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: () => context.go(Routes.tableauDeBord),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            height: 40,
-            child: OverflowBox(
-              maxHeight: 52,
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(color: CouleursCnx.primaire, borderRadius: BorderRadius.circular(17)),
-                child: Icon(icone, size: 24, color: Colors.white),
+    // Pas de libellé visible : l'info-bulle (appui long) et le lecteur d'écran le donnent.
+    return Semantics(
+      label: libelle,
+      selected: actif,
+      button: true,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: libelle,
+        child: InkResponse(
+          onTap: () => context.go(chemin),
+          radius: 28,
+          // Même case de 26 px pour les cinq icônes, actives ou non, pour qu'elles aient toutes la même taille.
+          child: Center(
+            child: SizedBox.square(
+              dimension: 26,
+              child: FittedBox(
+                child: Icon(icone, color: actif ? CouleursCnx.primaire : const Color(0xFF1C1E21)),
               ),
             ),
           ),
-          const SizedBox(height: 4),
-          _Libelle(
-            libelle,
-            couleur: actif ? CouleursCnx.primaire : CouleursCnx.texteSecondaire,
-            poids: FontWeight.w700,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Libellé sur une seule ligne, réduit si la police du téléphone est agrandie.
-class _Libelle extends StatelessWidget {
-  const _Libelle(this.texte, {required this.couleur, required this.poids});
-
-  final String texte;
-  final Color couleur;
-  final FontWeight poids;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        texte,
-        maxLines: 1,
-        softWrap: false,
-        style: TextStyle(fontSize: 11, fontWeight: poids, color: couleur),
+        ),
       ),
     );
   }

@@ -33,7 +33,10 @@ class CarteAnnonce extends StatelessWidget {
     return Material(
       color: CouleursCnx.surface,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFEDEFF2))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFEDEFF2)),
+      ),
       child: InkWell(
         onTap: surOuverture,
         child: Column(
@@ -46,14 +49,20 @@ class CarteAnnonce extends StatelessWidget {
             if (annonce.titre.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(annonce.titre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                child: Text(
+                  annonce.titre,
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                ),
               ),
             if (surOuverture != null)
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 6, 16, 0),
                 child: Row(
                   children: [
-                    Text("Cliquez pour lire l'annonce", style: TextStyle(fontSize: 13, color: Color(0xFF4B5563))),
+                    Text(
+                      "Cliquez pour lire l'annonce",
+                      style: TextStyle(fontSize: 13, color: Color(0xFF4B5563)),
+                    ),
                     SizedBox(width: 4),
                     Icon(Icons.arrow_forward_rounded, size: 14, color: Color(0xFF4B5563)),
                   ],
@@ -66,10 +75,19 @@ class CarteAnnonce extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 child: Row(
                   children: [
-                    BarreReactions(idAnnonce: annonce.id, idUtilisateur: idUtilisateur, peutReagir: droits.reagir),
+                    BarreReactions(
+                      idAnnonce: annonce.id,
+                      idUtilisateur: idUtilisateur,
+                      peutReagir: droits.reagir,
+                    ),
                     if (droits.voirCommentaires) ...[
                       const SizedBox(width: 8),
-                      Expanded(child: _BoutonCommentaires(idAnnonce: annonce.id, surAppui: surCommentaires)),
+                      Expanded(
+                        child: _BoutonCommentaires(
+                          idAnnonce: annonce.id,
+                          surAppui: surCommentaires,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -96,7 +114,7 @@ class EnteteAnnonce extends StatelessWidget {
     final date = annonce.creeLe;
     return Row(
       children: [
-        AvatarPersonne(personne: annonce.auteur, taille: 36),
+        AvatarPersonne(personne: annonce.auteur),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -110,14 +128,19 @@ class EnteteAnnonce extends StatelessWidget {
               ),
               if (date != null)
                 Text(
-                  dateLongue ? '${FormatCnx.dateLongue(date)} à ${FormatCnx.heure(date)}' : FormatCnx.date(date),
+                  dateLongue
+                      ? '${FormatCnx.dateLongue(date)} à ${FormatCnx.heure(date)}'
+                      : FormatCnx.date(date),
                   style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
                 ),
             ],
           ),
         ),
         if (annonce.miseEnAvant) ...[
-          const Tooltip(message: 'Mise en avant', child: Icon(Icons.star_rounded, size: 20, color: Color(0xFFB4531F))),
+          const Tooltip(
+            message: 'Mise en avant',
+            child: Icon(Icons.star_rounded, size: 20, color: Color(0xFFB4531F)),
+          ),
           const SizedBox(width: 6),
         ],
         PastilleStatut(libelle: annonce.statut, fond: fond, texte: texte),
@@ -143,7 +166,11 @@ class AvatarPersonne extends StatelessWidget {
       onForegroundImageError: photo == null ? null : (_, _) {},
       child: Text(
         FormatCnx.initiales(nom),
-        style: TextStyle(fontSize: taille * 0.33, fontWeight: FontWeight.w700, color: CouleursCnx.texteAvatar),
+        style: TextStyle(
+          fontSize: taille * 0.33,
+          fontWeight: FontWeight.w700,
+          color: CouleursCnx.texteAvatar,
+        ),
       ),
     );
   }
@@ -165,12 +192,13 @@ class MediaAnnonce extends StatelessWidget {
       child: Center(child: Icon(Icons.campaign_outlined, size: 40, color: Color(0xFF9CA3AF))),
     );
     Widget image(String url, BoxFit ajustement) => Image.network(
-          url,
-          fit: ajustement,
-          width: double.infinity,
-          errorBuilder: (_, _, _) => repli,
-          loadingBuilder: (_, enfant, progression) => progression == null ? enfant : const ColoredBox(color: Color(0xFFEEF2F1)),
-        );
+      url,
+      fit: ajustement,
+      width: double.infinity,
+      errorBuilder: (_, _, _) => repli,
+      loadingBuilder: (_, enfant, progression) =>
+          progression == null ? enfant : const ColoredBox(color: Color(0xFFEEF2F1)),
+    );
 
     if (annonce.estVideo) {
       final vignette = annonce.urlVignette;
@@ -179,7 +207,15 @@ class MediaAnnonce extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (vignette != null) image(vignette, BoxFit.cover) else const ColoredBox(color: Colors.black),
+            if (vignette != null)
+              image(vignette, BoxFit.cover)
+            else
+              const ColoredBox(
+                color: Color(0xFFEEF2F1),
+                child: Center(
+                  child: Icon(Icons.videocam_outlined, size: 40, color: Color(0xFF9CA3AF)),
+                ),
+              ),
             Center(
               child: Container(
                 width: 52,
@@ -201,7 +237,12 @@ class MediaAnnonce extends StatelessWidget {
 // « J'aime » et « Je n'aime pas » : une seule réaction par personne ; la reposer
 // la retire, choisir l'autre la remplace (le serveur ne l'impose pas, on retire d'abord les siennes).
 class BarreReactions extends ConsumerStatefulWidget {
-  const BarreReactions({super.key, required this.idAnnonce, required this.idUtilisateur, required this.peutReagir});
+  const BarreReactions({
+    super.key,
+    required this.idAnnonce,
+    required this.idUtilisateur,
+    required this.peutReagir,
+  });
 
   final int idAnnonce;
   final int idUtilisateur;
@@ -229,7 +270,13 @@ class _BarreReactionsState extends ConsumerState<BarreReactions> {
     ref.invalidate(reactionsAnnonceProvider(widget.idAnnonce));
     if (!mounted) return;
     setState(() => _enCours = null);
-    if (echec != null) afficherMessage(context, "Votre réaction n'a pas pu être enregistrée. Réessayez dans un instant.", erreur: true);
+    if (echec != null) {
+      afficherMessage(
+        context,
+        "Votre réaction n'a pas pu être enregistrée. Réessayez dans un instant.",
+        erreur: true,
+      );
+    }
   }
 
   @override
@@ -257,7 +304,13 @@ class _BarreReactionsState extends ConsumerState<BarreReactions> {
 }
 
 class _BoutonReaction extends StatelessWidget {
-  const _BoutonReaction({required this.sens, required this.nombre, required this.actif, required this.enCours, required this.surAppui});
+  const _BoutonReaction({
+    required this.sens,
+    required this.nombre,
+    required this.actif,
+    required this.enCours,
+    required this.surAppui,
+  });
 
   final SensReaction sens;
   final int nombre;
@@ -280,7 +333,9 @@ class _BoutonReaction extends StatelessWidget {
       message: actif ? 'Retirer « ${sens.libelle} »' : sens.libelle,
       child: Material(
         color: actif ? couleur.withValues(alpha: 0.08) : CouleursCnx.surface,
-        shape: StadiumBorder(side: BorderSide(color: actif ? couleur.withValues(alpha: 0.4) : const Color(0xFFE5E7EB))),
+        shape: StadiumBorder(
+          side: BorderSide(color: actif ? couleur.withValues(alpha: 0.4) : const Color(0xFFE5E7EB)),
+        ),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: surAppui,
@@ -293,12 +348,19 @@ class _BoutonReaction extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (enCours)
-                    SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: couleur))
+                    SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: couleur),
+                    )
                   else
                     Icon(icone, size: 18, color: couleur),
                   if (nombre > 0) ...[
                     const SizedBox(width: 6),
-                    Text('$nombre', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: couleur)),
+                    Text(
+                      '$nombre',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: couleur),
+                    ),
                   ],
                 ],
               ),
@@ -338,7 +400,11 @@ class _BoutonCommentaires extends ConsumerWidget {
                   nombre > 0 ? 'Écrire un commentaire · $nombre' : 'Écrire un commentaire…',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF374151)),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF374151),
+                  ),
                 ),
               ),
             ],

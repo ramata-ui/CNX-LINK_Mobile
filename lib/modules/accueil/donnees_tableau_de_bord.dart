@@ -7,6 +7,10 @@ import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
+import '../annonces/depot_annonces.dart';
+import '../annonces/modeles_annonces.dart';
+import '../documents/depot_documents.dart';
+import '../documents/regles_documents.dart';
 import 'calculs_tableau_de_bord.dart';
 import 'depot_tableau_de_bord.dart';
 import 'modeles_tableau_de_bord.dart';
@@ -40,6 +44,7 @@ class DonneesTableauDeBord {
     required this.voitSprints,
     required this.datesActivite,
     required this.activites,
+    required this.annoncesEnAvant,
     required this.anneauRequetes,
     required this.anneauDocuments,
     required this.requetesRecentes,
@@ -51,6 +56,7 @@ class DonneesTableauDeBord {
   final bool voitSprints;
   final List<DateTime?> datesActivite;
   final List<Activite> activites;
+  final List<Annonce> annoncesEnAvant;
   final List<Tranche>? anneauRequetes;
   final List<Tranche>? anneauDocuments;
   final List<Requete>? requetesRecentes;
@@ -65,6 +71,8 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
   final depot = ref.read(depotTableauDeBordProvider);
   final peutSupport = utilisateur.peut('client.support');
   final peutDocuments = utilisateur.peut('client.documents');
+  final droitsDocuments = DroitsDocuments.de(utilisateur);
+  final peutEspacesDocuments = peutDocuments && droitsDocuments.voir;
   final peutAnnonces = utilisateur.peut('client.announcements');
   final peutPipeline = utilisateur.peut('client.pipeline');
 
@@ -80,21 +88,51 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
     }
   }
 
-  final (projets, requetes, evenements, geres, herites) = await (
+  Future<int> compterDocumentsAssocies() async {
+    if (!peutEspacesDocuments) return 0;
+    switch (await ref
+        .read(depotDocumentsProvider)
+        .nombreDocumentsAssocies(
+          modules: droitsDocuments.modules.map((module) => module.cle).toSet(),
+          avecPipeline: droitsDocuments.etapes.isNotEmpty,
+        )) {
+      case Succes(:final donnee):
+        return donnee;
+      case Echec(:final erreur):
+        throw erreur;
+    }
+  }
+
+  final (projets, requetes, annonces, geres, herites, nombreDocuments) = await (
     charger(peutPipeline, depot.projets),
     charger(peutSupport, depot.requetes),
-    charger(peutAnnonces, depot.evenements),
-    charger(peutDocuments, depot.documentsGeres),
-    charger(peutDocuments, depot.documentsHerites),
+    charger(peutAnnonces, ref.read(depotAnnoncesProvider).annonces),
+    charger(peutEspacesDocuments, depot.documentsGeres),
+    charger(peutEspacesDocuments, depot.documentsHerites),
+    compterDocumentsAssocies(),
   ).wait;
 
-  final nombreSources = [peutPipeline, peutSupport, peutAnnonces, peutDocuments, peutDocuments].where((p) => p).length;
+  final nombreSources = [
+    peutPipeline,
+    peutSupport,
+    peutAnnonces,
+    peutEspacesDocuments,
+    peutEspacesDocuments,
+    peutEspacesDocuments,
+  ].where((p) => p).length;
   if (nombreSources > 0 && erreurs.length == nombreSources) throw erreurs.first;
 
   final id = utilisateur.id;
   final mesProjets = projets.where((p) => estVisibleDuClient(p, id)).toList();
   // Comme le site web : documents hérités visibles selon leur niveau, sans ceux déjà dans le module Documents.
   final heritesUniques = heritesSansDoublons(documentsVisibles(herites, utilisateur.statut), geres);
+  // Les anciennes routes /documents et /user-media peuvent renvoyer des fichiers
+  // hors des espaces affectés au compte ; ne les affiche que si leur total concorde.
+  final sourcesDocumentsConcordent = heritesUniques.length + geres.length == nombreDocuments;
+  final heritesPourTableau = sourcesDocumentsConcordent ? heritesUniques : <DocumentResume>[];
+  final documentsPourTableau = sourcesDocumentsConcordent
+      ? [...heritesUniques, ...geres]
+      : <DocumentResume>[];
   final maintenant = DateTime.now();
 
   return DonneesTableauDeBord(
@@ -104,7 +142,13 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
         CarteStatistique(
           libelle: 'Requêtes reçues en attente',
           valeur: requetes
-              .where((r) => estEnAttentePourClient(r, id, estMembreEntreprise: utilisateur.estMembreEntreprise))
+              .where(
+                (r) => estEnAttentePourClient(
+                  r,
+                  id,
+                  estMembreEntreprise: utilisateur.estMembreEntreprise,
+                ),
+              )
               .length,
           couleur: const Color(0xFFB4531F),
           module: 'support',
@@ -113,7 +157,7 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
       if (peutDocuments)
         CarteStatistique(
           libelle: 'Documents',
-          valeur: heritesUniques.length + geres.length,
+          valeur: nombreDocuments,
           couleur: const Color(0xFF3B4BB8),
           module: 'documents',
           chemin: Routes.documents,
@@ -121,7 +165,7 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
       if (peutAnnonces)
         CarteStatistique(
           libelle: 'Annonces publiées',
-          valeur: annoncesDuMois(evenements, maintenant),
+          valeur: annoncesDuMois(annonces, maintenant),
           couleur: const Color(0xFF099955),
           module: 'annonces',
           chemin: Routes.versAnnonces(moisEnCours: true),
@@ -139,8 +183,8 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
     voitSprints: utilisateur.peut('client.pipeline.phases.details'),
     datesActivite: [
       ...requetes.map((r) => r.creeLe),
-      ...heritesUniques.map((d) => d.creeLe),
-      ...evenements.map((e) => e.creeLe),
+      ...heritesPourTableau.map((d) => d.creeLe),
+      ...annonces.map((a) => a.creeLe),
       ...mesProjets.map((p) => p.creeLe),
     ],
     activites: activitesRecentes([
@@ -152,7 +196,7 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
           date: r.creeLe!,
           chemin: Routes.versConversation(r.id),
         ),
-      for (final d in heritesUniques.where((d) => d.creeLe != null))
+      for (final d in heritesPourTableau.where((d) => d.creeLe != null))
         Activite(
           titre: d.titre.isEmpty ? 'Nouveau document' : d.titre,
           source: 'Document · ${d.nomAuteur ?? 'Vous'}',
@@ -160,10 +204,10 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
           date: d.creeLe!,
           chemin: Routes.documents,
         ),
-      for (final e in evenements.where((e) => e.creeLe != null))
+      for (final e in annonces.where((e) => e.creeLe != null))
         Activite(
           titre: e.titre.isEmpty ? 'Nouvelle annonce' : e.titre,
-          source: 'Annonce · ${e.nomCreateur ?? 'CNX 4.0'}',
+          source: 'Annonce · ${e.auteur?.nom ?? 'CNX 4.0'}',
           couleur: const Color(0xFFB4531F),
           date: e.creeLe!,
           chemin: Routes.versDetailAnnonce(e.id),
@@ -177,14 +221,18 @@ final tableauDeBordProvider = FutureProvider<DonneesTableauDeBord>((ref) async {
           chemin: Routes.versFicheProjet(p.id),
         ),
     ]),
+    annoncesEnAvant: annoncesMisesEnAvant(annonces),
     anneauRequetes: peutSupport ? repartirRequetes(requetes, id) : null,
-    anneauDocuments: peutDocuments ? repartirDocuments([...heritesUniques, ...geres]) : null,
+    anneauDocuments: peutDocuments ? repartirDocuments(documentsPourTableau) : null,
     requetesRecentes: peutSupport ? requetesRecentes(requetes) : null,
   );
 });
 
 // Avancement d'un projet du pipeline, chargé à part pour ne pas retarder le reste.
-final avancementProjetProvider = FutureProvider.family<AvancementProjet?, int>((ref, idProjet) async {
+final avancementProjetProvider = FutureProvider.family<AvancementProjet?, int>((
+  ref,
+  idProjet,
+) async {
   final resultat = await ref.read(depotTableauDeBordProvider).avancement(idProjet);
   return switch (resultat) {
     Succes(:final donnee) => donnee,

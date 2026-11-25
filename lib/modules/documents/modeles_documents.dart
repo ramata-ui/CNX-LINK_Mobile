@@ -22,8 +22,11 @@ class DossierEspace {
   // Nombre de documents compté par le serveur.
   final int nombre;
 
-  factory DossierEspace.depuisJson(Map<String, dynamic> json) =>
-      DossierEspace(cle: json['key'] as String? ?? '', libelle: json['label'] as String? ?? '', nombre: _entier(json['count']) ?? 0);
+  factory DossierEspace.depuisJson(Map<String, dynamic> json) => DossierEspace(
+    cle: json['key'] as String? ?? '',
+    libelle: json['label'] as String? ?? '',
+    nombre: _entier(json['count']) ?? 0,
+  );
 }
 
 class DocumentEspace {
@@ -68,7 +71,9 @@ class DocumentEspace {
   // Nom avec son format (« Contrat » + pdf → « Contrat.pdf »).
   String get nomComplet {
     final ext = extension;
-    if (ext == null || ext.isEmpty || nom.toLowerCase().endsWith('.${ext.toLowerCase()}')) return nom;
+    if (ext == null || ext.isEmpty || nom.toLowerCase().endsWith('.${ext.toLowerCase()}')) {
+      return nom;
+    }
     return '$nom.$ext';
   }
 
@@ -98,7 +103,8 @@ class DocumentEspace {
     final categorie = json['category'];
     final source = json['source'];
     final auteur = json['sent_by'];
-    final idCategorie = _entier(json['category_id']) ?? (categorie is Map ? _entier(categorie['id']) : null);
+    final idCategorie =
+        _entier(json['category_id']) ?? (categorie is Map ? _entier(categorie['id']) : null);
     return DocumentEspace(
       id: _entier(json['id']) ?? 0,
       nom: nettoyerNomDocument(json['name'] as String?),
@@ -160,7 +166,12 @@ class CategorieDocument {
 
 // Documents d'un élément rangés par catégorie ; « Sans catégorie » en dernier.
 class GroupeCategorie {
-  const GroupeCategorie({required this.cle, required this.idCategorie, required this.libelle, required this.documents});
+  const GroupeCategorie({
+    required this.cle,
+    required this.idCategorie,
+    required this.libelle,
+    required this.documents,
+  });
 
   final String cle;
   final int? idCategorie;

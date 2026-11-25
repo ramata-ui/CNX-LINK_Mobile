@@ -39,7 +39,10 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
   void initState() {
     super.initState();
     _marquerLu();
-    _relecture = Timer.periodic(_intervalleRelecture, (_) => ref.invalidate(commentairesRequeteProvider(widget.idRequete)));
+    _relecture = Timer.periodic(
+      _intervalleRelecture,
+      (_) => ref.invalidate(commentairesRequeteProvider(widget.idRequete)),
+    );
   }
 
   @override
@@ -55,7 +58,9 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
   }
 
   Future<void> _ouvrirPiece(PieceJointeRequete piece) async {
-    final resultat = await ref.read(gestionFichiersProvider).ouvrir(adresses: piece.adresses, nom: piece.nomAffiche);
+    final resultat = await ref
+        .read(gestionFichiersProvider)
+        .ouvrir(adresses: piece.adresses, nom: piece.nomAffiche);
     if (!mounted) return;
     if (resultat case Echec(:final erreur)) afficherMessage(context, erreur.message, erreur: true);
   }
@@ -81,12 +86,19 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
           ),
           Expanded(
             child: AffichageAsynchrone(
+              formeChargement: FormeSquelette.conversation,
               valeur: requete,
               surReessai: () => ref.invalidate(requeteProvider(widget.idRequete)),
               contenu: (requete) {
-                if (utilisateur == null) return const AffichageChargement();
+                if (utilisateur == null) {
+                  return const AffichageChargement(forme: FormeSquelette.conversation);
+                }
                 final droits = DroitsSupport.de(utilisateur);
-                final recue = estRecue(requete, utilisateur, estMembreEntreprise: droits.estMembreEntreprise);
+                final recue = estRecue(
+                  requete,
+                  utilisateur,
+                  estMembreEntreprise: droits.estMembreEntreprise,
+                );
                 final mienne = requete.auteur.id != null && requete.auteur.id == utilisateur.id;
                 final commentaires = ref.watch(commentairesRequeteProvider(requete.id));
                 // Requête d'un collègue refusée par le serveur : la requête seule reste lisible.
@@ -97,28 +109,37 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
                     _Bandeau(requete: requete),
                     Expanded(
                       child: commentaires.isLoading && !commentaires.hasValue
-                          ? const AffichageChargement()
+                          ? const AffichageChargement(forme: FormeSquelette.conversation)
                           : fil.isEmpty
-                              ? const AffichageVide(icone: Icons.forum_outlined, titre: "Aucun message pour l'instant")
-                              : ListView.builder(
-                                  // Les plus récents en bas, comme une messagerie.
-                                  reverse: true,
-                                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                                  itemCount: fil.length,
-                                  itemBuilder: (_, index) {
-                                    final message = fil[fil.length - 1 - index];
-                                    return BulleCommentaire(
-                                      commentaire: message,
-                                      estMoi: message.idAuteur != null && message.idAuteur == utilisateur.id,
-                                      surPiece: droits.telecharger ? _ouvrirPiece : null,
-                                    );
-                                  },
-                                ),
+                          ? const AffichageVide(
+                              icone: Icons.forum_outlined,
+                              titre: "Aucun message pour l'instant",
+                            )
+                          : ListView.builder(
+                              // Les plus récents en bas, comme une messagerie.
+                              reverse: true,
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                              itemCount: fil.length,
+                              itemBuilder: (_, index) {
+                                final message = fil[fil.length - 1 - index];
+                                return BulleCommentaire(
+                                  commentaire: message,
+                                  estMoi:
+                                      message.idAuteur != null &&
+                                      message.idAuteur == utilisateur.id,
+                                  surPiece: droits.telecharger ? _ouvrirPiece : null,
+                                );
+                              },
+                            ),
                     ),
                     if (estCloturee(requete.statut))
-                      const _Remarque("Cette requête est clôturée : il n'est plus possible d'ajouter de message.")
+                      const _Remarque(
+                        "Cette requête est clôturée : il n'est plus possible d'ajouter de message.",
+                      )
                     else if (!(droits.ecrire && (mienne || recue)))
-                      const _Remarque('Consultation seule : vous ne pouvez pas répondre dans cette requête.')
+                      const _Remarque(
+                        'Consultation seule : vous ne pouvez pas répondre dans cette requête.',
+                      )
                     else
                       ZoneSaisieRequete(idRequete: requete.id, peutJoindre: droits.joindreMessage),
                   ],
@@ -193,7 +214,14 @@ class _Remarque extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Text(texte, style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic, color: CouleursCnx.texteSecondaire)),
+        child: Text(
+          texte,
+          style: const TextStyle(
+            fontSize: 13,
+            fontStyle: FontStyle.italic,
+            color: CouleursCnx.texteSecondaire,
+          ),
+        ),
       ),
     );
   }

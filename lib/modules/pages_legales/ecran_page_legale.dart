@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../composants/etats_affichage.dart';
 import '../../noyau/format/format_cnx.dart';
+import '../../noyau/navigation/ouverture_liens.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/theme/couleurs.dart';
 import 'depot_pages_legales.dart';
@@ -33,6 +33,7 @@ class EcranPageLegale extends ConsumerWidget {
         ),
       ),
       body: AffichageAsynchrone(
+        formeChargement: FormeSquelette.texte,
         valeur: page,
         surReessai: () => ref.invalidate(pageLegaleProvider(slug)),
         contenu: (page) => ListView(
@@ -49,14 +50,23 @@ class EcranPageLegale extends ConsumerWidget {
                 ),
                 child: const Text(
                   'DOCUMENT LÉGAL',
-                  style: TextStyle(color: CouleursCnx.primaireVif, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+                  style: TextStyle(
+                    color: CouleursCnx.primaireVif,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 14),
             Text(
               page.titre,
-              style: const TextStyle(color: CouleursCnx.texte, fontSize: 26, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                color: CouleursCnx.texte,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             if (page.miseAJour != null) ...[
               const SizedBox(height: 6),
@@ -67,12 +77,22 @@ class EcranPageLegale extends ConsumerWidget {
             ],
             const Divider(height: 36, color: Color(0xFFF2F4F5)),
             if (page.contenu == null || page.contenu!.trim().isEmpty)
-              const Text("Cette page n'a pas encore de contenu.", style: TextStyle(color: Color(0xFF8D97A5), fontSize: 13.5))
+              const Text(
+                "Cette page n'a pas encore de contenu.",
+                style: TextStyle(color: Color(0xFF8D97A5), fontSize: 13.5),
+              )
             else
               HtmlWidget(
                 page.contenu!,
-                textStyle: const TextStyle(color: CouleursCnx.texteCorps, fontSize: 15, height: 1.6),
-                onTapUrl: (lien) => launchUrl(Uri.parse(lien), mode: LaunchMode.externalApplication),
+                textStyle: const TextStyle(
+                  color: CouleursCnx.texteCorps,
+                  fontSize: 15,
+                  height: 1.6,
+                ),
+                onTapUrl: (lien) async {
+                  await ouvrirLien(GoRouter.of(context), lien);
+                  return true;
+                },
               ),
           ],
         ),

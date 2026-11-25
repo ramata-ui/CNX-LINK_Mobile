@@ -6,11 +6,13 @@ import '../../noyau/format/texte_html.dart';
 // Affaire du pipeline (opportunité, offre ou projet) et ses éléments, tels que
 // renvoyés par GET /projects, GET /projects/{id} et les routes des phases.
 
-DateTime? _date(Object? valeur) => valeur is String && valeur.isNotEmpty ? DateTime.tryParse(valeur)?.toLocal() : null;
+DateTime? _date(Object? valeur) =>
+    valeur is String && valeur.isNotEmpty ? DateTime.tryParse(valeur)?.toLocal() : null;
 
 int? _entier(Object? valeur) => valeur is int ? valeur : int.tryParse('${valeur ?? ''}');
 
-String? _texte(Object? valeur) => valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
+String? _texte(Object? valeur) =>
+    valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
 
 List<Map<String, dynamic>> _liste(Object? valeur) =>
     valeur is List ? valeur.whereType<Map<String, dynamic>>().toList() : const [];
@@ -29,7 +31,9 @@ class MembreProjet {
   factory MembreProjet.depuisJson(Map<String, dynamic> json) {
     final pivot = json['pivot'];
     final drapeau = pivot is Map ? pivot['is_featured'] : null;
-    final nomComplet = _texte(json['full_name']) ?? '${json['first_name'] ?? ''} ${json['last_name'] ?? ''}'.trim();
+    final nomComplet =
+        _texte(json['full_name']) ??
+        '${json['first_name'] ?? ''} ${json['last_name'] ?? ''}'.trim();
     return MembreProjet(
       id: _entier(json['id']) ?? 0,
       nom: nomComplet.isEmpty ? 'Membre' : nomComplet,
@@ -156,7 +160,10 @@ class AffairePipeline {
       historique: [
         for (final entree in _liste(json['status_history']))
           if (_date(entree['changed_at']) != null)
-            ChangementStatut(statut: '${entree['status']}'.toLowerCase(), date: _date(entree['changed_at'])!),
+            ChangementStatut(
+              statut: '${entree['status']}'.toLowerCase(),
+              date: _date(entree['changed_at'])!,
+            ),
       ],
       datesEtapes: _lireDatesEtapes(json['pipeline_stage_dates']),
       creeLe: _date(json['created_at']),
@@ -169,7 +176,9 @@ class AffairePipeline {
       cheminCharte: _texte(json['chart']),
       cheminBusinessCase: _texte(json['business_case_file']),
       champsBruts: json,
-      documentsEpingles: _liste(json['featured_documents']).map(DocumentGeneral.depuisEpingle).toList(),
+      documentsEpingles: _liste(
+        json['featured_documents'],
+      ).map(DocumentGeneral.depuisEpingle).toList(),
     );
   }
 
@@ -195,7 +204,9 @@ class AffairePipeline {
   static Map<String, DateTime> _lireDatesEtapes(Object? brutes) {
     final dates = <String, DateTime>{};
     void lire(String etape, Object? entree) {
-      final date = entree is Map ? _date(entree['display_date']) ?? _date(entree['real_date']) : null;
+      final date = entree is Map
+          ? _date(entree['display_date']) ?? _date(entree['real_date'])
+          : null;
       if (date != null) dates[etape.toLowerCase()] = date;
     }
 
@@ -211,7 +222,13 @@ class AffairePipeline {
 }
 
 class Phase {
-  const Phase({required this.id, required this.libelle, required this.ordre, this.statut, this.description});
+  const Phase({
+    required this.id,
+    required this.libelle,
+    required this.ordre,
+    this.statut,
+    this.description,
+  });
 
   final int id;
   final String libelle;
@@ -222,16 +239,24 @@ class Phase {
   final String? description;
 
   factory Phase.depuisJson(Map<String, dynamic> json) => Phase(
-        id: _entier(json['id']) ?? 0,
-        libelle: _texte(json['label']) ?? 'Phase',
-        ordre: _entier(json['order']) ?? 0,
-        statut: _texte(json['status']),
-        description: _texte(json['description']),
-      );
+    id: _entier(json['id']) ?? 0,
+    libelle: _texte(json['label']) ?? 'Phase',
+    ordre: _entier(json['order']) ?? 0,
+    statut: _texte(json['status']),
+    description: _texte(json['description']),
+  );
 }
 
 class SprintProjet {
-  const SprintProjet({required this.id, required this.nom, required this.ordre, this.idPhase, this.statut, this.debut, this.fin});
+  const SprintProjet({
+    required this.id,
+    required this.nom,
+    required this.ordre,
+    this.idPhase,
+    this.statut,
+    this.debut,
+    this.fin,
+  });
 
   final int id;
   final String nom;
@@ -244,14 +269,14 @@ class SprintProjet {
   final DateTime? fin;
 
   factory SprintProjet.depuisJson(Map<String, dynamic> json) => SprintProjet(
-        id: _entier(json['id']) ?? 0,
-        nom: _texte(json['name']) ?? 'Sprint',
-        ordre: _entier(json['order']) ?? 0,
-        idPhase: _entier(json['phase_id']),
-        statut: _texte(json['status']),
-        debut: _date(json['start_date']),
-        fin: _date(json['end_date']),
-      );
+    id: _entier(json['id']) ?? 0,
+    nom: _texte(json['name']) ?? 'Sprint',
+    ordre: _entier(json['order']) ?? 0,
+    idPhase: _entier(json['phase_id']),
+    statut: _texte(json['status']),
+    debut: _date(json['start_date']),
+    fin: _date(json['end_date']),
+  );
 }
 
 class Tache {
@@ -282,16 +307,16 @@ class Tache {
   final int? idResponsable;
 
   factory Tache.depuisJson(Map<String, dynamic> json) => Tache(
-        id: _entier(json['id']) ?? 0,
-        libelle: _texte(json['label']) ?? 'Tâche',
-        ordre: _entier(json['order']) ?? 0,
-        idSprint: _entier(json['sprint_id']),
-        idParent: _entier(json['parent_task_id']),
-        statut: _texte(json['status']),
-        terminee: json['done'] == true || json['done'] == 1,
-        echeance: _date(json['due_date']),
-        idResponsable: _entier(json['assigned_user_id']),
-      );
+    id: _entier(json['id']) ?? 0,
+    libelle: _texte(json['label']) ?? 'Tâche',
+    ordre: _entier(json['order']) ?? 0,
+    idSprint: _entier(json['sprint_id']),
+    idParent: _entier(json['parent_task_id']),
+    statut: _texte(json['status']),
+    terminee: json['done'] == true || json['done'] == 1,
+    echeance: _date(json['due_date']),
+    idResponsable: _entier(json['assigned_user_id']),
+  );
 }
 
 // Message de l'onglet Échanges (GET /messages?discussion_id=…).
@@ -342,10 +367,10 @@ class TypeDocumentProjet {
   final int ordre;
 
   factory TypeDocumentProjet.depuisJson(Map<String, dynamic> json) => TypeDocumentProjet(
-        code: _texte(json['code']) ?? '',
-        libelle: _texte(json['label']) ?? _texte(json['name']) ?? '',
-        ordre: _entier(json['display_order']) ?? 0,
-      );
+    code: _texte(json['code']) ?? '',
+    libelle: _texte(json['label']) ?? _texte(json['name']) ?? '',
+    ordre: _entier(json['display_order']) ?? 0,
+  );
 }
 
 // Ligne des documents généraux : document d'une rubrique, ou document épinglé.
@@ -389,11 +414,18 @@ class DocumentGeneral {
   }
 
   factory DocumentGeneral.depuisEpingle(Map<String, dynamic> json) {
-    final chemin = _texte(json['url']) ?? _texte(json['download_url']) ?? _texte(json['file_url']) ?? _texte(json['path']);
+    final chemin =
+        _texte(json['url']) ??
+        _texte(json['download_url']) ??
+        _texte(json['file_url']) ??
+        _texte(json['path']);
     final auteur = json['uploaded_by'] ?? json['owner'];
     return DocumentGeneral(
       cle: 'e${json['id']}',
-      nom: _texte(json['name']) ?? _texte(json['original_name']) ?? (chemin == null ? 'Document' : _nomDepuisChemin(chemin)),
+      nom:
+          _texte(json['name']) ??
+          _texte(json['original_name']) ??
+          (chemin == null ? 'Document' : _nomDepuisChemin(chemin)),
       rubrique: _texte(json['source_name']) ?? 'Épinglé',
       chemin: chemin,
       idDocument: _entier(json['id']),
@@ -422,9 +454,17 @@ class PieceJointe {
     ];
     return [
       for (final piece in brutes)
-        if (_premier(piece, ['url', 'file_url', 'full_url', 'path', 'file_path']) case final chemin?)
+        if (_premier(piece, ['url', 'file_url', 'full_url', 'path', 'file_path'])
+            case final chemin?)
           PieceJointe(
-            nom: _premier(piece, ['name', 'original_name', 'original_filename', 'file_name', 'filename']) ??
+            nom:
+                _premier(piece, [
+                  'name',
+                  'original_name',
+                  'original_filename',
+                  'file_name',
+                  'filename',
+                ]) ??
                 _nomDepuisChemin(chemin),
             adresses: [
               if (piece['id'] != null)
@@ -437,8 +477,11 @@ class PieceJointe {
     ];
   }
 
-  static String? _premier(Map piece, List<String> cles) =>
-      cles.map((cle) => piece[cle]).whereType<String>().where((v) => v.trim().isNotEmpty).firstOrNull;
+  static String? _premier(Map piece, List<String> cles) => cles
+      .map((cle) => piece[cle])
+      .whereType<String>()
+      .where((v) => v.trim().isNotEmpty)
+      .firstOrNull;
 }
 
 String _nomDepuisChemin(String chemin) {

@@ -20,16 +20,17 @@ class DroitsAnnonces {
   bool get reagir => _utilisateur.peut('client.announcements.detail.react');
   bool get voirCommentaires => _utilisateur.peut('client.announcements.comments');
   bool get commenter => _utilisateur.peut('client.announcements.comments.write');
-  bool get supprimerSesCommentaires => _utilisateur.peut('client.announcements.comments.delete-own');
+  bool get supprimerSesCommentaires =>
+      _utilisateur.peut('client.announcements.comments.delete-own');
 }
 
 // Couleurs du badge de statut, comme le site web.
 (Color, Color) couleursStatutAnnonce(String statut) => switch (statut.trim().toLowerCase()) {
-      'publié' || 'published' => (const Color(0xFFF2F8F5), const Color(0xFF077A44)),
-      'programmé' || 'scheduled' => (const Color(0xFFEEF2FF), const Color(0xFF3B4BB8)),
-      'supprimé' || 'deleted' => (const Color(0xFFFDECEC), const Color(0xFFB53434)),
-      _ => (const Color(0xFFF4F6F5), const Color(0xFF6B7280)),
-    };
+  'publié' || 'published' => (const Color(0xFFF2F8F5), const Color(0xFF077A44)),
+  'programmé' || 'scheduled' => (const Color(0xFFEEF2FF), const Color(0xFF3B4BB8)),
+  'supprimé' || 'deleted' => (const Color(0xFFFDECEC), const Color(0xFFB53434)),
+  _ => (const Color(0xFFF4F6F5), const Color(0xFF6B7280)),
+};
 
 // ----- Réactions -----
 
@@ -99,7 +100,10 @@ List<NoeudCommentaire> construireArbre(List<CommentaireAnnonce> liste) {
     (parent?.reponses ?? racines).add(noeud);
   }
   void trier(List<NoeudCommentaire> noeuds) {
-    noeuds.sort((a, b) => (a.commentaire.creeLe ?? DateTime(0)).compareTo(b.commentaire.creeLe ?? DateTime(0)));
+    noeuds.sort(
+      (a, b) =>
+          (a.commentaire.creeLe ?? DateTime(0)).compareTo(b.commentaire.creeLe ?? DateTime(0)),
+    );
     for (final noeud in noeuds) {
       trier(noeud.reponses);
     }
@@ -116,7 +120,9 @@ List<({String texte, bool mention})> analyserContenu(String contenu) {
   final segments = <({String texte, bool mention})>[];
   var position = 0;
   for (final trouve in _jetonMention.allMatches(contenu)) {
-    if (trouve.start > position) segments.add((texte: contenu.substring(position, trouve.start), mention: false));
+    if (trouve.start > position) {
+      segments.add((texte: contenu.substring(position, trouve.start), mention: false));
+    }
     segments.add((texte: '@${trouve.group(1)}', mention: true));
     position = trouve.end;
   }
@@ -127,15 +133,18 @@ List<({String texte, bool mention})> analyserContenu(String contenu) {
 // ----- Filtres du fil -----
 
 // Plus récentes d'abord ; sans date de création, à la fin.
-List<Annonce> trierParDate(List<Annonce> annonces) => [...annonces]..sort((a, b) {
+List<Annonce> trierParDate(List<Annonce> annonces) => [...annonces]
+  ..sort((a, b) {
     if (a.creeLe == null && b.creeLe == null) return 0;
     if (a.creeLe == null) return 1;
     if (b.creeLe == null) return -1;
     return b.creeLe!.compareTo(a.creeLe!);
   });
 
-DateTimeRange moisEnCours(DateTime maintenant) =>
-    DateTimeRange(start: DateTime(maintenant.year, maintenant.month), end: DateTime(maintenant.year, maintenant.month + 1, 0));
+DateTimeRange moisEnCours(DateTime maintenant) => DateTimeRange(
+  start: DateTime(maintenant.year, maintenant.month),
+  end: DateTime(maintenant.year, maintenant.month + 1, 0),
+);
 
 // Bornes incluses, du début du premier jour à la fin du dernier.
 bool estDansPeriode(Annonce annonce, DateTimeRange periode) {

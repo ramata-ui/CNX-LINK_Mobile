@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Copies memoire de la JVM ecrites par Gradle quand il manque de memoire
+*.hprof

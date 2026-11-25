@@ -3,7 +3,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 // Seul endroit où les jetons de session sont lus et écrits
 // (Keystore sur Android, Keychain sur iOS).
 class StockageSecurise {
-  const StockageSecurise([FlutterSecureStorage? stockage]) : _stockage = stockage ?? const FlutterSecureStorage();
+  const StockageSecurise([FlutterSecureStorage? stockage])
+    : _stockage = stockage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _stockage;
 
@@ -15,7 +16,10 @@ class StockageSecurise {
   Future<String?> lireJetonRenouvellement() => _stockage.read(key: _cleJetonRenouvellement);
 
   // Enregistre la paire renvoyée par /login, /login/two-factor-challenge ou /refresh.
-  Future<void> enregistrerSession({required String jeton, required String jetonRenouvellement}) async {
+  Future<void> enregistrerSession({
+    required String jeton,
+    required String jetonRenouvellement,
+  }) async {
     await _stockage.write(key: _cleJeton, value: jeton);
     await _stockage.write(key: _cleJetonRenouvellement, value: jetonRenouvellement);
   }

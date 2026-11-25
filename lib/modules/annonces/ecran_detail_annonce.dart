@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
+import '../../composants/lecteur_video/lecteur_video_integre.dart';
+import '../../composants/lecteur_video/lire_video.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/fichiers/gestion_fichiers.dart';
 import '../../noyau/format/format_cnx.dart';
+import '../../noyau/navigation/ouverture_liens.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
@@ -53,29 +56,33 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
     _defilementFait = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cible = _cleCommentaires.currentContext;
-      if (cible != null) Scrollable.ensureVisible(cible, duration: const Duration(milliseconds: 350), alignment: 0.05);
+      if (cible != null) {
+        Scrollable.ensureVisible(
+          cible,
+          duration: const Duration(milliseconds: 350),
+          alignment: 0.05,
+        );
+      }
     });
   }
 
   Future<void> _ouvrirPieceJointe(PieceJointeAnnonce piece) async {
     setState(() => _cheminEnCours = piece.chemin);
-    final resultat = await ref.read(gestionFichiersProvider).ouvrir(adresses: piece.adresses, nom: piece.nom);
+    final resultat = await ref
+        .read(gestionFichiersProvider)
+        .ouvrir(adresses: piece.adresses, nom: piece.nom);
     if (!mounted) return;
     setState(() => _cheminEnCours = null);
     if (resultat case Echec(:final erreur)) afficherMessage(context, erreur.message, erreur: true);
-  }
-
-  Future<void> _lireVideo(Annonce annonce) async {
-    final url = annonce.urlMedia;
-    final ouvert = url != null && await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ouvert && mounted) afficherMessage(context, "Impossible d'ouvrir la vidéo.", erreur: true);
   }
 
   Future<void> _envoyer() async {
     final texte = _saisie.text.trim();
     if (texte.isEmpty || _envoiEnCours) return;
     setState(() => _envoiEnCours = true);
-    final resultat = await ref.read(depotAnnoncesProvider).commenter(widget.idAnnonce, texte, idParent: _reponseA?.id);
+    final resultat = await ref
+        .read(depotAnnoncesProvider)
+        .commenter(widget.idAnnonce, texte, idParent: _reponseA?.id);
     if (!mounted) return;
     setState(() => _envoiEnCours = false);
     switch (resultat) {
@@ -107,7 +114,9 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
       ),
     );
     if (confirme != true) return;
-    final resultat = await ref.read(depotAnnoncesProvider).supprimerCommentaire(widget.idAnnonce, commentaire.id);
+    final resultat = await ref
+        .read(depotAnnoncesProvider)
+        .supprimerCommentaire(widget.idAnnonce, commentaire.id);
     if (!mounted) return;
     if (resultat case Echec(:final erreur)) {
       afficherMessage(context, erreur.message, erreur: true);
@@ -133,8 +142,9 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
           const Entete(titre: 'Annonce', avecRetour: true),
           Expanded(
             child: utilisateur == null
-                ? const AffichageChargement()
+                ? const AffichageChargement(forme: FormeSquelette.fiche)
                 : AffichageAsynchrone(
+                    formeChargement: FormeSquelette.fiche,
                     valeur: annonces,
                     surReessai: () => ref.invalidate(annoncesProvider),
                     contenu: (liste) {
@@ -147,7 +157,8 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
                           texte: "Cette annonce n'existe plus ou ne vous est pas destinée.",
                         );
                       }
-                      final peutEcrire = annonce.estPubliee && droits.voirCommentaires && droits.commenter;
+                      final peutEcrire =
+                          annonce.estPubliee && droits.voirCommentaires && droits.commenter;
                       return Column(
                         children: [
                           Expanded(child: _fiche(annonce, utilisateur, droits)),
@@ -164,6 +175,10 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
 
   Widget _fiche(Annonce annonce, Utilisateur utilisateur, DroitsAnnonces droits) {
     final aMedia = annonce.estVideo || annonce.urlMedia != null;
+    final video = annonce.estVideo && annonce.urlMedia != null
+        ? Uri.tryParse(annonce.urlMedia!)
+        : null;
+    final videoHebergee = video != null && estVideoHebergee(video);
     return RefreshIndicator(
       color: CouleursCnx.primaire,
       onRefresh: () async {
@@ -180,12 +195,22 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: EnteteAnnonce(annonce: annonce, dateLongue: true),
           ),
-          if (aMedia)
+          if (video != null && !videoHebergee)
             ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6, minHeight: 200),
-              child: ColoredBox(
-                color: annonce.estVideo ? Colors.black : const Color(0xFFF2F4F5),
-                child: MediaAnnonce(annonce: annonce, surLecture: () => _lireVideo(annonce)),
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+              child: LecteurVideoIntegre(adresse: video),
+            )
+          else if (aMedia)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+                minHeight: 200,
+              ),
+              child: MediaAnnonce(
+                annonce: annonce,
+                surLecture: videoHebergee
+                    ? () => lireVideo(context, url: annonce.urlMedia!, titre: annonce.titre)
+                    : null,
               ),
             ),
           Container(
@@ -202,8 +227,15 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
                   const SizedBox(height: 10),
                   HtmlWidget(
                     annonce.contenu,
-                    textStyle: const TextStyle(fontSize: 14.5, height: 1.6, color: Color(0xFF354155)),
-                    onTapUrl: (lien) => launchUrl(Uri.parse(lien), mode: LaunchMode.externalApplication),
+                    textStyle: const TextStyle(
+                      fontSize: 14.5,
+                      height: 1.6,
+                      color: Color(0xFF354155),
+                    ),
+                    onTapUrl: (lien) async {
+                      await ouvrirLien(GoRouter.of(context), lien);
+                      return true;
+                    },
                   ),
                 ],
                 if (annonce.piecesJointes.isNotEmpty) ...[
@@ -214,15 +246,24 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
                     _LignePieceJointe(
                       piece: piece,
                       enCours: _cheminEnCours == piece.chemin,
-                      surAppui: droits.telecharger && _cheminEnCours == null ? () => _ouvrirPieceJointe(piece) : null,
+                      surAppui: droits.telecharger && _cheminEnCours == null
+                          ? () => _ouvrirPieceJointe(piece)
+                          : null,
                     ),
                 ],
                 const Divider(height: 32, color: Color(0xFFEEF0F2)),
                 if (annonce.estPubliee) ...[
-                  BarreReactions(idAnnonce: annonce.id, idUtilisateur: utilisateur.id, peutReagir: droits.reagir),
+                  BarreReactions(
+                    idAnnonce: annonce.id,
+                    idUtilisateur: utilisateur.id,
+                    peutReagir: droits.reagir,
+                  ),
                   if (droits.voirCommentaires) ...[
                     const Divider(height: 32, color: Color(0xFFEEF0F2)),
-                    KeyedSubtree(key: _cleCommentaires, child: _commentaires(annonce, utilisateur, droits)),
+                    KeyedSubtree(
+                      key: _cleCommentaires,
+                      child: _commentaires(annonce, utilisateur, droits),
+                    ),
                   ],
                 ] else
                   const Text(
@@ -240,12 +281,21 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
   Widget _commentaires(Annonce annonce, Utilisateur utilisateur, DroitsAnnonces droits) {
     final commentaires = ref.watch(commentairesAnnonceProvider(annonce.id));
     return commentaires.when(
-      loading: () => const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+      loading: () => const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      ),
       error: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Commentaires indisponibles pour le moment.', style: TextStyle(fontSize: 13.5, color: CouleursCnx.texteSecondaire)),
-          TextButton(onPressed: () => ref.invalidate(commentairesAnnonceProvider(annonce.id)), child: const Text('Réessayer')),
+          const Text(
+            'Commentaires indisponibles pour le moment.',
+            style: TextStyle(fontSize: 13.5, color: CouleursCnx.texteSecondaire),
+          ),
+          TextButton(
+            onPressed: () => ref.invalidate(commentairesAnnonceProvider(annonce.id)),
+            child: const Text('Réessayer'),
+          ),
         ],
       ),
       data: (liste) {
@@ -254,11 +304,17 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Intitule(liste.isEmpty ? 'COMMENTAIRES' : '${liste.length} COMMENTAIRE${liste.length > 1 ? 'S' : ''}'),
+            _Intitule(
+              liste.isEmpty
+                  ? 'COMMENTAIRES'
+                  : '${liste.length} COMMENTAIRE${liste.length > 1 ? 'S' : ''}',
+            ),
             const SizedBox(height: 10),
             if (arbre.isEmpty)
               Text(
-                droits.commenter ? 'Soyez le premier à réagir à cette annonce.' : 'Les commentaires apparaîtront ici.',
+                droits.commenter
+                    ? 'Soyez le premier à réagir à cette annonce.'
+                    : 'Les commentaires apparaîtront ici.',
                 style: const TextStyle(fontSize: 13.5, color: CouleursCnx.texteSecondaire),
               )
             else
@@ -304,7 +360,10 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
                             'Réponse à ${_nomAuteur(ref, reponseA)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire),
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: CouleursCnx.texteSecondaire,
+                            ),
                           ),
                         ),
                       ),
@@ -327,12 +386,17 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
                       maxLines: 4,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: InputDecoration(
-                        hintText: reponseA == null ? 'Écrire un commentaire…' : 'Écrire une réponse…',
+                        hintText: reponseA == null
+                            ? 'Écrire un commentaire…'
+                            : 'Écrire une réponse…',
                         isDense: true,
                         filled: true,
                         fillColor: const Color(0xFFF4F6F5),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(22),
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                     ),
                   ),
@@ -340,9 +404,16 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
                   IconButton.filled(
                     tooltip: 'Envoyer',
                     onPressed: _envoiEnCours ? null : _envoyer,
-                    style: IconButton.styleFrom(backgroundColor: CouleursCnx.primaire, foregroundColor: Colors.white),
+                    style: IconButton.styleFrom(
+                      backgroundColor: CouleursCnx.primaire,
+                      foregroundColor: Colors.white,
+                    ),
                     icon: _envoiEnCours
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
                         : const Icon(Icons.send_rounded, size: 20),
                   ),
                 ],
@@ -357,7 +428,9 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
 
 // Nom de l'auteur : joint au commentaire, sinon lu sur son profil.
 String _nomAuteur(WidgetRef ref, CommentaireAnnonce commentaire) =>
-    commentaire.auteur?.nom ?? ref.watch(personneProvider(commentaire.idUtilisateur)).value?.nom ?? 'Membre';
+    commentaire.auteur?.nom ??
+    ref.watch(personneProvider(commentaire.idUtilisateur)).value?.nom ??
+    'Membre';
 
 class _Commentaire extends ConsumerWidget {
   const _Commentaire({
@@ -407,11 +480,17 @@ class _Commentaire extends ConsumerWidget {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-                      decoration: BoxDecoration(color: const Color(0xFFF4F6F5), borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF4F6F5),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(auteur?.nom ?? 'Membre', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                          Text(
+                            auteur?.nom ?? 'Membre',
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                          ),
                           const SizedBox(height: 2),
                           Text.rich(
                             TextSpan(
@@ -420,12 +499,19 @@ class _Commentaire extends ConsumerWidget {
                                   TextSpan(
                                     text: segment.texte,
                                     style: segment.mention
-                                        ? const TextStyle(color: CouleursCnx.primaire, fontWeight: FontWeight.w600)
+                                        ? const TextStyle(
+                                            color: CouleursCnx.primaire,
+                                            fontWeight: FontWeight.w600,
+                                          )
                                         : null,
                                   ),
                               ],
                             ),
-                            style: const TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF354155)),
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              height: 1.5,
+                              color: Color(0xFF354155),
+                            ),
                           ),
                         ],
                       ),
@@ -437,12 +523,20 @@ class _Commentaire extends ConsumerWidget {
                             padding: const EdgeInsets.only(left: 4, right: 6),
                             child: Text(
                               FormatCnx.depuis(commentaire.creeLe!),
-                              style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: CouleursCnx.texteSecondaire,
+                              ),
                             ),
                           ),
-                        if (peutRepondre) _Action(libelle: 'Répondre', surAppui: () => surReponse(commentaire)),
+                        if (peutRepondre)
+                          _Action(libelle: 'Répondre', surAppui: () => surReponse(commentaire)),
                         if (estDeMoi && peutSupprimer)
-                          _Action(libelle: 'Supprimer', couleur: CouleursCnx.erreur, surAppui: () => surSuppression(commentaire)),
+                          _Action(
+                            libelle: 'Supprimer',
+                            couleur: CouleursCnx.erreur,
+                            surAppui: () => surSuppression(commentaire),
+                          ),
                       ],
                     ),
                   ],
@@ -467,7 +561,11 @@ class _Commentaire extends ConsumerWidget {
 }
 
 class _Action extends StatelessWidget {
-  const _Action({required this.libelle, required this.surAppui, this.couleur = CouleursCnx.texteSecondaire});
+  const _Action({
+    required this.libelle,
+    required this.surAppui,
+    this.couleur = CouleursCnx.texteSecondaire,
+  });
 
   final String libelle;
   final VoidCallback surAppui;
@@ -497,7 +595,12 @@ class _Intitule extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       texte,
-      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: CouleursCnx.texteSecondaire),
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
+        color: CouleursCnx.texteSecondaire,
+      ),
     );
   }
 }
@@ -521,7 +624,10 @@ class _LignePieceJointe extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: const Color(0xFFF7F8F9),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFE2E5E9))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Color(0xFFE2E5E9)),
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: surAppui,
@@ -532,10 +638,19 @@ class _LignePieceJointe extends StatelessWidget {
                 Icon(icone, size: 20, color: CouleursCnx.primaireVif),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(piece.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+                  child: Text(
+                    piece.nom,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+                  ),
                 ),
                 if (enCours)
-                  const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 else if (surAppui != null)
                   const Icon(Icons.download_rounded, size: 20, color: CouleursCnx.primaireVif),
               ],

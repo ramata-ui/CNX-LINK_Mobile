@@ -54,13 +54,15 @@ final class ValidationException extends ExceptionCnx {
 }
 
 final class ServeurException extends ExceptionCnx {
-  const ServeurException([super.message = 'Le serveur a rencontré une erreur. Réessayez plus tard.']);
+  const ServeurException([
+    super.message = 'Le serveur a rencontré une erreur. Réessayez plus tard.',
+  ]);
 }
 
 extension DeballerResultat<T> on Resultat<T> {
   // Renvoie la donnée ou relance l'erreur, pour qu'un AsyncNotifier la capture.
   T deballer() => switch (this) {
-        Succes<T>(:final donnee) => donnee,
-        Echec<T>(:final erreur) => throw erreur,
-      };
+    Succes<T>(:final donnee) => donnee,
+    Echec<T>(:final erreur) => throw erreur,
+  };
 }

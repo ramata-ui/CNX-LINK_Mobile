@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../composants/marque_landing.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/navigation/routes.dart';
@@ -46,7 +47,16 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
 
   @override
   void dispose() {
-    for (final controleur in [_prenom, _nom, _telephone, _email, _domaine, _organisation, _poste, _pays]) {
+    for (final controleur in [
+      _prenom,
+      _nom,
+      _telephone,
+      _email,
+      _domaine,
+      _organisation,
+      _poste,
+      _pays,
+    ]) {
       controleur.dispose();
     }
     super.dispose();
@@ -95,13 +105,16 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
     final types = ref.watch(_typesOrganisationProvider).value ?? const <TypeOrganisation>[];
 
     return EcranAcces(
-      sousCarte: const TexteSousCarte("Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK."),
+      sousCarte: const TexteSousCarte(
+        "Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK.",
+      ),
       surRetour: () => context.canPop() ? context.pop() : context.go(Routes.connexion),
       carte: CarteAcces(
         enfants: [
           const EnteteCarteAcces(
             titre: "Demande d'accès",
-            texte: "Remplissez ce formulaire : l'équipe CNX étudie votre demande et vous envoie vos accès par e-mail.",
+            texte:
+                "Remplissez ce formulaire : l'équipe CNX étudie votre demande et vous envoie vos accès par e-mail.",
           ),
           const SizedBox(height: 8),
           Form(
@@ -167,7 +180,14 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
                     validation: (v) => exigerTexte(v, "Le domaine d'activité"),
                   ),
                 ),
-                if (types.isNotEmpty) ..._champ(_SelecteurType(types: types, valeur: _type, surChoix: (t) => setState(() => _type = t))),
+                if (types.isNotEmpty)
+                  ..._champ(
+                    _SelecteurType(
+                      types: types,
+                      valeur: _type,
+                      surChoix: (t) => setState(() => _type = t),
+                    ),
+                  ),
                 if (!_estIndividu)
                   ..._champ(
                     ChampAcces(
@@ -188,14 +208,19 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
                   ),
                 ),
                 ..._champ(
-                  ChampAcces(libelle: 'Pays', controleur: _pays, actionClavier: TextInputAction.done, erreur: _erreursChamps['country']),
+                  ChampAcces(
+                    libelle: 'Pays',
+                    controleur: _pays,
+                    actionClavier: TextInputAction.done,
+                    erreur: _erreursChamps['country'],
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 22),
           if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 12)],
-          BoutonDegrade(libelle: 'Envoyer la demande', enChargement: _enCours, surAppui: _envoyer),
+          BoutonMarque(libelle: 'Envoyer la demande', enChargement: _enCours, surAppui: _envoyer),
           const SizedBox(height: 20),
           const MentionLegale(),
         ],
@@ -215,14 +240,17 @@ class _SelecteurType extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<TypeOrganisation>(
-      initialValue: valeur,
-      isExpanded: true,
-      style: const TextStyle(color: CouleursAcces.texte, fontSize: 15),
-      decoration: decorationAcces(libelle: "Type d'organisation"),
-      borderRadius: BorderRadius.circular(12),
-      items: [for (final type in types) DropdownMenuItem(value: type, child: Text(type.titre))],
-      onChanged: surChoix,
+    return ChampAvecLibelle(
+      libelle: "Type d'organisation",
+      enfant: DropdownButtonFormField<TypeOrganisation>(
+        initialValue: valeur,
+        isExpanded: true,
+        style: styleOutfit(taille: 15.5, couleur: CouleursMarque.encre),
+        decoration: decorationAcces(indication: 'Choisir'),
+        borderRadius: BorderRadius.circular(10),
+        items: [for (final type in types) DropdownMenuItem(value: type, child: Text(type.titre))],
+        onChanged: surChoix,
+      ),
     );
   }
 }

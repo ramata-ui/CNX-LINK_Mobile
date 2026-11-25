@@ -29,7 +29,10 @@ class CartesStatistiques extends StatelessWidget {
           runSpacing: 12,
           children: [
             for (final carte in cartes)
-              SizedBox(width: largeur, child: _Carte(carte: carte, icone: _icones[carte.module]!)),
+              SizedBox(
+                width: largeur,
+                child: _Carte(carte: carte, icone: _icones[carte.module]!),
+              ),
           ],
         );
       },
@@ -47,7 +50,9 @@ class _Carte extends StatelessWidget {
   void _ouvrir(BuildContext context) {
     const onglets = {Routes.pipeline, Routes.documents, Routes.rendezVous, Routes.profil};
     // Le chemin peut porter un filtre (?etape=, ?onglet=) : on compare sans lui.
-    onglets.contains(Uri.parse(carte.chemin).path) ? context.go(carte.chemin) : context.push(carte.chemin);
+    onglets.contains(Uri.parse(carte.chemin).path)
+        ? context.go(carte.chemin)
+        : context.push(carte.chemin);
   }
 
   @override
@@ -72,7 +77,10 @@ class _Carte extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(color: carte.couleur, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(
+                  color: carte.couleur,
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: Icon(icone, size: 20, color: Colors.white),
               ),
               const SizedBox(height: 8),
@@ -82,7 +90,12 @@ class _Carte extends StatelessWidget {
                   carte.libelle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w600, color: CouleursCnx.texteSecondaire),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.35,
+                    fontWeight: FontWeight.w600,
+                    color: CouleursCnx.texteSecondaire,
+                  ),
                 ),
               ),
               const SizedBox(height: 4),

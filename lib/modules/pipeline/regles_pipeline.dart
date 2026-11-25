@@ -48,17 +48,19 @@ const _libellesStatut = {
 String libelleStatut(String statut) => _libellesStatut[statut] ?? statut;
 
 ({Color fond, Color texte}) couleursStatut(String statut) => switch (statut) {
-      'realisation' => (fond: const Color(0xFFF2F8F5), texte: const Color(0xFF077A44)),
-      'opportunite' || 'evaluation' || 'initialisation' => (fond: const Color(0xFFEEF2FF), texte: const Color(0xFF3B4BB8)),
-      _ => (fond: const Color(0xFFF4F6F5), texte: const Color(0xFF6B7280)),
-    };
+  'realisation' => (fond: const Color(0xFFF2F8F5), texte: const Color(0xFF077A44)),
+  'opportunite' ||
+  'evaluation' ||
+  'initialisation' => (fond: const Color(0xFFEEF2FF), texte: const Color(0xFF3B4BB8)),
+  _ => (fond: const Color(0xFFF4F6F5), texte: const Color(0xFF6B7280)),
+};
 
 Color couleurPriorite(String? priorite) => switch (priorite) {
-      'Critique' => const Color(0xFFB53434),
-      'Haute' || 'Moyenne' => const Color(0xFFB4531F),
-      'Faible' => const Color(0xFF6B7280),
-      _ => const Color(0xFF3B4BB8),
-    };
+  'Critique' => const Color(0xFFB53434),
+  'Haute' || 'Moyenne' => const Color(0xFFB4531F),
+  'Faible' => const Color(0xFF6B7280),
+  _ => const Color(0xFF3B4BB8),
+};
 
 // Phases de projet proposées dans le filtre de l'onglet Projet.
 const filtresPhase = [
@@ -71,11 +73,15 @@ const filtresPhase = [
 // Montant lisible en FCFA : milliers en K, millions en M (150 K FCFA, 5,8 M FCFA).
 String montant(Object? valeur) {
   if (valeur == null || '$valeur'.trim().isEmpty) return '—';
-  final nombre = valeur is num ? valeur.toDouble() : double.tryParse('$valeur'.replaceAll(RegExp(r'[^\d.-]'), ''));
+  final nombre = valeur is num
+      ? valeur.toDouble()
+      : double.tryParse('$valeur'.replaceAll(RegExp(r'[^\d.-]'), ''));
   if (nombre == null || nombre == 0) return '$valeur';
   if (nombre >= 1000000) {
     final millions = nombre / 1000000;
-    final texte = millions == millions.roundToDouble() ? '${millions.round()}' : millions.toStringAsFixed(1).replaceAll('.', ',');
+    final texte = millions == millions.roundToDouble()
+        ? '${millions.round()}'
+        : millions.toStringAsFixed(1).replaceAll('.', ',');
     return '$texte M FCFA';
   }
   if (nombre >= 1000) return '${(nombre / 1000).round()} K FCFA';
@@ -92,7 +98,11 @@ List<MembreProjet> membresMisEnAvant(List<MembreProjet> membres) {
 const etapesCycle = [
   (cle: 'opportunite', libelle: 'Opportunité', detail: 'Discussion'),
   (cle: 'evaluation', libelle: 'Évaluation', detail: 'Analyse'),
-  (cle: 'initialisation', libelle: 'Initialisation', detail: 'Kick-off meeting (Ouverture) · Discover'),
+  (
+    cle: 'initialisation',
+    libelle: 'Initialisation',
+    detail: 'Kick-off meeting (Ouverture) · Discover',
+  ),
   (cle: 'realisation', libelle: 'Réalisation', detail: 'Design · Develop · Deploy'),
   (cle: 'cloture', libelle: 'Clôturé', detail: 'Kick-off (Fermeture)'),
   (cle: 'rex', libelle: 'Rex', detail: 'Amélioration du projet'),
@@ -104,12 +114,16 @@ Map<String, DateTime> datesDuCycle(AffairePipeline affaire) {
   final dates = <String, DateTime>{};
   for (final changement in affaire.historique) {
     final actuelle = dates[changement.statut];
-    if (actuelle == null || changement.date.isBefore(actuelle)) dates[changement.statut] = changement.date;
+    if (actuelle == null || changement.date.isBefore(actuelle)) {
+      dates[changement.statut] = changement.date;
+    }
   }
   final opportunite = affaire.devenueOpportuniteLe ?? affaire.creeLe;
   final initialisation = affaire.devenuProjetLe ?? affaire.dateDebut;
   if (opportunite != null) dates.putIfAbsent('opportunite', () => opportunite);
-  if (affaire.devenueOffreLe != null) dates.putIfAbsent('evaluation', () => affaire.devenueOffreLe!);
+  if (affaire.devenueOffreLe != null) {
+    dates.putIfAbsent('evaluation', () => affaire.devenueOffreLe!);
+  }
   if (initialisation != null) dates.putIfAbsent('initialisation', () => initialisation);
   dates.addAll(affaire.datesEtapes);
   return dates;
@@ -119,19 +133,19 @@ Map<String, DateTime> datesDuCycle(AffairePipeline affaire) {
 int indexEtapeActuelle(String statut) => etapesCycle.indexWhere((etape) => etape.cle == statut);
 
 String libelleEtat(String? statut) => switch (statut) {
-      'termine' => 'Terminé',
-      'en_cours' => 'En cours',
-      'en_retard' => 'En retard',
-      'a_faire' => 'À faire',
-      _ => 'À venir',
-    };
+  'termine' => 'Terminé',
+  'en_cours' => 'En cours',
+  'en_retard' => 'En retard',
+  'a_faire' => 'À faire',
+  _ => 'À venir',
+};
 
 Color couleurEtat(String? statut) => switch (statut) {
-      'termine' => const Color(0xFF077A44),
-      'en_cours' => const Color(0xFF3B4BB8),
-      'en_retard' => const Color(0xFFB42318),
-      _ => const Color(0xFF6B7280),
-    };
+  'termine' => const Color(0xFF077A44),
+  'en_cours' => const Color(0xFF3B4BB8),
+  'en_retard' => const Color(0xFFB42318),
+  _ => const Color(0xFF6B7280),
+};
 
 // Phase en cours, sinon la dernière terminée.
 String? phaseCourante(List<Phase> phases) {

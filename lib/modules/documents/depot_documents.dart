@@ -20,7 +20,10 @@ class DepotDocuments {
   // Un nœud vide ou invisible (404) donne un contenu vide, pas une erreur.
   Future<NoeudEspace> _lireNoeud(String? parent) async {
     try {
-      final reponse = await _dio.get<dynamic>('/my-document-spaces/nodes', queryParameters: {'parent': ?parent});
+      final reponse = await _dio.get<dynamic>(
+        '/my-document-spaces/nodes',
+        queryParameters: {'parent': ?parent},
+      );
       return NoeudEspace.depuisJson(reponse.data);
     } on DioException catch (erreur) {
       if (erreur.response?.statusCode == 404) return NoeudEspace.vide;
@@ -30,13 +33,36 @@ class DepotDocuments {
 
   Future<Resultat<NoeudEspace>> noeud(String? parent) => appelerApi(() => _lireNoeud(parent));
 
+  // Compte les documents réellement affectés aux espaces visibles du compte,
+  // comme les nombres affichés à la racine du module Documents.
+  Future<Resultat<int>> nombreDocumentsAssocies({
+    required Set<String> modules,
+    required bool avecPipeline,
+  }) => appelerApi(() async {
+    var nombre = 0;
+    if (modules.isNotEmpty) {
+      final racine = await _lireNoeud(null);
+      nombre += racine.dossiers
+          .where((dossier) => modules.contains(dossier.cle))
+          .fold(0, (total, dossier) => total + dossier.nombre);
+    }
+    if (avecPipeline) {
+      final pipeline = await _lireNoeud('module:pipeline');
+      nombre += pipeline.dossiers.fold(0, (total, dossier) => total + dossier.nombre);
+    }
+    return nombre;
+  });
+
   // GET /document-categories : catalogue des catégories, dans leur ordre.
   Future<Resultat<List<CategorieDocument>>> categories() => appelerApi(() async {
     final reponse = await _dio.get<dynamic>('/document-categories');
     final corps = reponse.data;
     final liste = corps is Map ? corps['data'] : corps;
     return liste is List
-        ? liste.whereType<Map>().map((c) => CategorieDocument.depuisJson(Map<String, dynamic>.from(c))).toList()
+        ? liste
+              .whereType<Map>()
+              .map((c) => CategorieDocument.depuisJson(Map<String, dynamic>.from(c)))
+              .toList()
         : const <CategorieDocument>[];
   });
 
@@ -44,7 +70,10 @@ class DepotDocuments {
   // (puis sprints et tâches) si le compte y a droit, dossiers du projet.
   // Un document présent à deux endroits n'est gardé qu'une fois.
   // Côté client, jamais les documents d'une phase interne.
-  Future<Resultat<List<DocumentEspace>>> documentsElement(int idProjet, {required bool avecPhases}) => appelerApi(() async {
+  Future<Resultat<List<DocumentEspace>>> documentsElement(
+    int idProjet, {
+    required bool avecPhases,
+  }) => appelerApi(() async {
     final ignorees = avecPhases ? await _phasesInternes(idProjet) : const <String>{};
     final file = <({String cle, String origine})>[
       (cle: 'project:$idProjet:general', origine: 'Documents du projet'),
@@ -62,7 +91,12 @@ class DepotDocuments {
       for (final (index, contenu) in contenus.indexed) {
         final noeud = lot[index];
         for (final document in contenu.documents) {
-          parId.putIfAbsent(document.id, () => document.avecOrigine(noeud.origine.isNotEmpty ? noeud.origine : contenu.libelle ?? ''));
+          parId.putIfAbsent(
+            document.id,
+            () => document.avecOrigine(
+              noeud.origine.isNotEmpty ? noeud.origine : contenu.libelle ?? '',
+            ),
+          );
         }
         for (final dossier in contenu.dossiers) {
           if (ignorees.contains(dossier.cle)) continue;
@@ -94,10 +128,15 @@ class DepotDocuments {
   }
 }
 
-final depotDocumentsProvider = Provider<DepotDocuments>((ref) => DepotDocuments(ref.read(dioProvider)));
+final depotDocumentsProvider = Provider<DepotDocuments>(
+  (ref) => DepotDocuments(ref.read(dioProvider)),
+);
 
 // Clé vide : racine de l'espace client.
-final noeudDocumentsProvider = FutureProvider.autoDispose.family<NoeudEspace, String>((ref, cle) async {
+final noeudDocumentsProvider = FutureProvider.autoDispose.family<NoeudEspace, String>((
+  ref,
+  cle,
+) async {
   return (await ref.read(depotDocumentsProvider).noeud(cle.isEmpty ? null : cle)).deballer();
 });
 
@@ -110,6 +149,10 @@ final categoriesDocumentsProvider = FutureProvider<List<CategorieDocument>>((ref
   };
 });
 
-final documentsElementProvider = FutureProvider.autoDispose.family<List<DocumentEspace>, ({int id, bool avecPhases})>((ref, cle) async {
-  return (await ref.read(depotDocumentsProvider).documentsElement(cle.id, avecPhases: cle.avecPhases)).deballer();
-});
+final documentsElementProvider = FutureProvider.autoDispose
+    .family<List<DocumentEspace>, ({int id, bool avecPhases})>((ref, cle) async {
+      return (await ref
+              .read(depotDocumentsProvider)
+              .documentsElement(cle.id, avecPhases: cle.avecPhases))
+          .deballer();
+    });

@@ -4,15 +4,24 @@ import '../../noyau/configuration/environnement.dart';
 // GET /appointments/{id} et GET /appointment-slots/available. Mêmes lectures
 // que le site web (fonctionnalites/rendez-vous/utilitaires/conversion.ts).
 
-DateTime? _date(Object? valeur) => valeur is String && valeur.isNotEmpty ? DateTime.tryParse(valeur)?.toLocal() : null;
+DateTime? _date(Object? valeur) =>
+    valeur is String && valeur.isNotEmpty ? DateTime.tryParse(valeur)?.toLocal() : null;
 
 int? _entier(Object? valeur) => valeur is int ? valeur : int.tryParse('${valeur ?? ''}');
 
-String? _texte(Object? valeur) => valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
+String? _texte(Object? valeur) =>
+    valeur is String && valeur.trim().isNotEmpty ? valeur.trim() : null;
 
 // pending : pas encore répondu, accepted : participe, declined : ne participera pas.
 class InviteRendezVous {
-  const InviteRendezVous({required this.id, required this.reponse, this.idUtilisateur, this.email, this.nom, this.motifRefus});
+  const InviteRendezVous({
+    required this.id,
+    required this.reponse,
+    this.idUtilisateur,
+    this.email,
+    this.nom,
+    this.motifRefus,
+  });
 
   final int id;
   final String reponse;
@@ -62,6 +71,7 @@ class RendezVous {
     this.idProjet,
     this.nomProjet,
     this.approuveLe,
+    this.approuvePar,
   });
 
   final int id;
@@ -98,11 +108,20 @@ class RendezVous {
   // Demande client dont le cabinet a fixé la date, en attente de l'acceptation du client.
   final DateTime? approuveLe;
 
+  // Membre du cabinet qui a approuvé la demande (`approved_by`), en tête des invités.
+  final int? approuvePar;
+
   bool get enLigne => typeLieu == 'online';
 
-  InviteRendezVous? get invitePrincipal => invites.where((i) => i.id == idInvitePrincipal).firstOrNull;
+  InviteRendezVous? get invitePrincipal =>
+      invites.where((i) => i.id == idInvitePrincipal).firstOrNull;
 
-  factory RendezVous.depuisJson(Map<String, dynamic> json) {
+  // `invitesConnus` : invités déjà reçus avec la liste, gardés quand la fiche
+  // (GET /appointments/{id}) ne renvoie pas `invitees`, comme sur le site web.
+  factory RendezVous.depuisJson(
+    Map<String, dynamic> json, {
+    List<InviteRendezVous>? invitesConnus,
+  }) {
     final organisateur = json['organizer'] is Map ? json['organizer'] as Map : const {};
     final createur = json['creator'] is Map ? json['creator'] as Map : const {};
     final projet = json['project'] is Map ? json['project'] as Map : const {};
@@ -126,21 +145,31 @@ class RendezVous {
       motifAnnulation: _texte(json['cancellation_reason']),
       idInvitePrincipal: _entier(json['principal_invitee_id']),
       invites: json['invitees'] is List
-          ? (json['invitees'] as List).whereType<Map>().map((i) => InviteRendezVous.depuisJson(Map<String, dynamic>.from(i))).toList()
-          : const [],
+          ? (json['invitees'] as List)
+                .whereType<Map>()
+                .map((i) => InviteRendezVous.depuisJson(Map<String, dynamic>.from(i)))
+                .toList()
+          : (invitesConnus ?? const []),
       nomOrganisateur: _texte(organisateur['full_name']),
       nomCreateur: _texte(createur['full_name']),
       emailCreateur: _texte(createur['email']),
       idProjet: _entier(json['project_id']) ?? _entier(projet['id']),
       nomProjet: _texte(projet['name']),
       approuveLe: _date(json['approved_at']),
+      approuvePar: _entier(json['approved_by']),
     );
   }
 }
 
 // Occurrence datée d'un créneau réservable. Le serveur renvoie de l'UTC réel.
 class InstanceCreneau {
-  const InstanceCreneau({required this.idCreneau, required this.debut, required this.fin, required this.disponible, this.idOrganisateur});
+  const InstanceCreneau({
+    required this.idCreneau,
+    required this.debut,
+    required this.fin,
+    required this.disponible,
+    this.idOrganisateur,
+  });
 
   final int idCreneau;
   final DateTime debut;
@@ -168,4 +197,55 @@ class JetonSalle {
 
   final String jeton;
   final String adresse;
+}
+
+// Personne de l'annuaire : nom et e-mail affichés pour un invité ou un approbateur.
+class PersonneAnnuaire {
+  const PersonneAnnuaire({
+    required this.id,
+    required this.nom,
+    required this.email,
+    required this.estInterne,
+  });
+
+  final int id;
+  final String nom;
+  final String email;
+  final bool estInterne;
+}
+
+// Annuaire des comptes, lu comme le site web : qui est du cabinet, et le nom de chacun.
+class AnnuaireRendezVous {
+  const AnnuaireRendezVous({required this.personnes});
+
+  static const vide = AnnuaireRendezVous(personnes: {});
+
+  final Map<int, PersonneAnnuaire> personnes;
+
+  Set<int> get connus => personnes.keys.toSet();
+  Set<int> get internes => {
+    for (final p in personnes.values)
+      if (p.estInterne) p.id,
+  };
+
+  // Statuts de gestion du cabinet, quand le compte n'indique pas son audience.
+  static const _statutsGestion = {'admin', 'super-admin', 'viewer', 'assistant', 'support', 'tech'};
+
+  factory AnnuaireRendezVous.depuisComptes(List<Map> comptes) {
+    final personnes = <int, PersonneAnnuaire>{};
+    for (final c in comptes) {
+      final id = _entier(c['id']);
+      if (id == null) continue;
+      final audience = _texte(c['audience']);
+      personnes[id] = PersonneAnnuaire(
+        id: id,
+        nom:
+            _texte(c['full_name']) ?? [?_texte(c['first_name']), ?_texte(c['last_name'])].join(' '),
+        email: _texte(c['email']) ?? '',
+        estInterne:
+            audience == 'admin' || (audience == null && _statutsGestion.contains(c['status'])),
+      );
+    }
+    return AnnuaireRendezVous(personnes: personnes);
+  }
 }

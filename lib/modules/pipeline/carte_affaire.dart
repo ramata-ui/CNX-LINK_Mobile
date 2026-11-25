@@ -25,7 +25,10 @@ class CarteAffaire extends StatelessWidget {
 
     return Material(
       color: CouleursCnx.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFEDEFF2))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFEDEFF2)),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.push(Routes.versFicheProjet(affaire.id)),
@@ -38,7 +41,14 @@ class CarteAffaire extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(affaire.nom, style: const TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w700)),
+                    child: Text(
+                      affaire.nom,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   PastilleStatut(
@@ -50,7 +60,10 @@ class CarteAffaire extends StatelessWidget {
               ),
               if (sousTitre.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                Text(sousTitre, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
+                Text(
+                  sousTitre,
+                  style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+                ),
               ],
               const SizedBox(height: 12),
               ClipRRect(
@@ -65,7 +78,11 @@ class CarteAffaire extends StatelessWidget {
                           intitule: 'Priorité',
                           enfant: Text(
                             affaire.priorite ?? 'Modérée',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: couleurPriorite(affaire.priorite)),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: couleurPriorite(affaire.priorite),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 1),
@@ -73,7 +90,11 @@ class CarteAffaire extends StatelessWidget {
                           intitule: 'Statut',
                           enfant: Text(
                             libelleStatut(affaire.statut),
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: couleurs.texte),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: couleurs.texte,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 1),
@@ -81,7 +102,11 @@ class CarteAffaire extends StatelessWidget {
                           intitule: 'Échéance',
                           enfant: Text(
                             affaire.dateFin == null ? '—' : FormatCnx.date(affaire.dateFin),
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF354155)),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF354155),
+                            ),
                           ),
                         ),
                       ],
@@ -105,7 +130,10 @@ class CarteAffaire extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Text('$pourcentage %', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    Text(
+                      '$pourcentage %',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    ),
                   ],
                 ),
               ],
@@ -122,7 +150,11 @@ class CarteAffaire extends StatelessWidget {
                       style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
                     ),
                   ),
-                  if (voitBudget) Text(montant(affaire.budget), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  if (voitBudget)
+                    Text(
+                      montant(affaire.budget),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    ),
                 ],
               ),
             ],
@@ -150,7 +182,12 @@ class _Case extends StatelessWidget {
           children: [
             Text(
               intitule.toUpperCase(),
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: Color(0xFF9AA3AF)),
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+                color: Color(0xFF9AA3AF),
+              ),
             ),
             const SizedBox(height: 3),
             enfant,
