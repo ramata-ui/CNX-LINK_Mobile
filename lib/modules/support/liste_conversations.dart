@@ -35,7 +35,10 @@ class BasculeVueRequetes extends StatelessWidget {
         selectedForegroundColor: CouleursCnx.primaire,
         backgroundColor: CouleursCnx.surface,
         side: const BorderSide(color: CouleursCnx.bordure),
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        // Police du thème (Inter) : sans elle, les libellés passaient en police système.
+        textStyle: Theme.of(
+          context,
+        ).textTheme.labelLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
       ),
     );
   }

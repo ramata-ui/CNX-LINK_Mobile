@@ -9,9 +9,9 @@ import '../pages_legales/depot_pages_legales.dart';
 
 // Style des écrans d'accès (connexion, mot de passe oublié, demande d'accès,
 // double authentification), comme la page de connexion de la nouvelle landing
-// vue sur téléphone (LoginScreen, cadre-mot-de-passe) : bandeau vert profond
-// avec le logo CNX 4.0 clair, puis le formulaire sur fond blanc, police Outfit,
-// libellés en petites capitales au-dessus des champs, bouton vert plein.
+// vue sur téléphone : bandeau gris clair avec « CNX 4.0 » et l'accroche, puis le
+// formulaire sur fond blanc, police Outfit, libellés en petites capitales
+// au-dessus des champs. Le vert reste pour les accents : 4.0, focus, bouton.
 
 // Page d'accès : bandeau de marque, contenu centré et défilant, bouton retour facultatif.
 class EcranAcces extends StatelessWidget {
@@ -22,7 +22,7 @@ class EcranAcces extends StatelessWidget {
   // Texte affiché sous le formulaire.
   final Widget? sousCarte;
 
-  // Accroche affichée dans le bandeau vert, sous le logo (voir TexteBandeau).
+  // Accroche affichée dans le bandeau gris, sous le logo (voir TexteBandeau).
   final Widget? bandeau;
   final VoidCallback? surRetour;
 
@@ -30,7 +30,7 @@ class EcranAcces extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Theme(
         data: theme.copyWith(
           textTheme: theme.textTheme.apply(fontFamily: 'Outfit'),
@@ -78,7 +78,7 @@ class EcranAcces extends StatelessWidget {
   }
 }
 
-// Bandeau vert du site sous 1024 px : fond de marque et logo CNX 4.0 clair.
+// Bandeau gris clair arrondi en bas : bouton retour, « CNX 4.0 » et accroche.
 class _Bandeau extends StatelessWidget {
   const _Bandeau({this.surRetour, this.accroche});
 
@@ -87,46 +87,34 @@ class _Bandeau extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Le dégradé se pose sur le vert profond (une BoxDecoration ignore sa couleur quand elle a un dégradé).
-    return ColoredBox(
-      color: CouleursMarque.vertProfond,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(-0.7, -1),
-            radius: 1.4,
-            colors: [Color(0xBF1D7852), Color(0x001D7852)],
-            stops: [0, 0.62],
-          ),
-        ),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  if (surRetour != null) ...[
-                    _BoutonRetour(surAppui: surRetour!),
-                    const SizedBox(width: 14),
-                  ],
-                  Image.asset(
-                    'assets/images/logo_cnx_4_0_clair.png',
-                    height: 36,
-                    semanticLabel: 'CNX 4.0',
-                  ),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: CouleursMarque.grisFond,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 14, 20, 26),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (surRetour != null) ...[
+                  _BoutonRetour(surAppui: surRetour!),
+                  const SizedBox(width: 14),
                 ],
-              ),
-              if (accroche != null) ...[const SizedBox(height: 22), accroche!],
-            ],
-          ),
+                const MotCnx(taille: 24),
+              ],
+            ),
+            if (accroche != null) ...[const SizedBox(height: 20), accroche!],
+          ],
         ),
       ),
     );
   }
 }
 
-// Accroche du panneau vert de la page de connexion : titre blanc et paragraphe clair.
+// Accroche du bandeau de la page de connexion : petit trait vert, titre foncé, texte gris.
 class TexteBandeau extends StatelessWidget {
   const TexteBandeau({super.key, required this.titre, required this.texte});
 
@@ -138,20 +126,29 @@ class TexteBandeau extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Container(
+          width: 32,
+          height: 4,
+          decoration: BoxDecoration(
+            color: CouleursMarque.vertCnx,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(height: 14),
         Text(
           titre,
           style: styleOutfit(
-            taille: 26,
+            taille: 24,
             graisse: 700,
-            couleur: Colors.white,
-            hauteur: 1.1,
+            couleur: CouleursMarque.encre,
+            hauteur: 1.15,
             espacement: -0.4,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Text(
           texte,
-          style: styleOutfit(graisse: 300, couleur: const Color(0xCCFFFFFF), hauteur: 1.6),
+          style: styleOutfit(couleur: CouleursMarque.ardoise, hauteur: 1.55),
         ),
       ],
     );
@@ -227,12 +224,13 @@ class _BoutonRetour extends StatelessWidget {
       tooltip: 'Retour',
       onPressed: surAppui,
       style: IconButton.styleFrom(
-        side: const BorderSide(color: Color(0x99FFFFFF), width: 1.5),
+        backgroundColor: Colors.white,
+        side: const BorderSide(color: CouleursMarque.bordureBouton, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
         fixedSize: const Size(40, 40),
         minimumSize: const Size(40, 40),
       ),
-      icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+      icon: const Icon(Icons.arrow_back_rounded, color: CouleursMarque.encre, size: 20),
     );
   }
 }

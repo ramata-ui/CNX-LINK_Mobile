@@ -13,7 +13,7 @@ import 'style_acces.dart';
 import 'validations.dart';
 
 // Écran de connexion, comme la page de connexion de la nouvelle landing sur
-// téléphone : bandeau vert avec le logo CNX 4.0 et l'accroche, puis logo CNX
+// téléphone : bandeau gris clair avec « CNX 4.0 » et l'accroche, puis logo CNX
 // Link, champs Email et Mot de passe, « Rester connecté », « Mot de passe
 // oublié ? », bouton vert, « Demande d'accès » et mention légale.
 // Après POST /login : session ouverte (le routeur part vers le tableau de bord),

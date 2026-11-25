@@ -81,7 +81,7 @@ void main() {
   group('Navigation au démarrage', () {
     testWidgets('première ouverture sans session : présentation', (tester) async {
       await _lancer(tester);
-      expect(find.text('Bienvenue sur CNX Link'), findsOneWidget);
+      expect(find.text('BIENVENUE SUR CNX LINK'), findsOneWidget);
       expect(find.text('Passer'), findsOneWidget);
     });
 

@@ -122,7 +122,10 @@ class MenuLateral extends ConsumerWidget {
                     backgroundColor: _CouleursMenu.bouton,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    // Police du thème (Inter) : sans elle, le libellé passait en police système.
+                    textStyle: Theme.of(
+                      context,
+                    ).textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   icon: const Icon(Icons.logout_rounded, size: 20),
                   label: const Text('Se déconnecter'),
