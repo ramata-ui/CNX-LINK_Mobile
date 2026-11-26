@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../noyau/theme/couleurs.dart';
 
-// Bloc blanc arrondi du tableau de bord, avec son titre en petites capitales.
+// Bloc blanc arrondi du tableau de bord, avec son titre en gras et « Voir tout » à droite.
 class SectionTableau extends StatelessWidget {
   const SectionTableau({
     super.key,
@@ -64,13 +64,8 @@ class TitreSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      texte.toUpperCase(),
-      style: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.5,
-        color: Color(0xFF4B5563),
-      ),
+      texte,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: CouleursCnx.texte),
     );
   }
 }
