@@ -151,7 +151,7 @@ abstract final class _CouleursMenu {
   static const textePastille = Colors.white;
 }
 
-// En-tête : photo (ou initiales), « Bonjour, », nom et rôle, croix pour fermer.
+// En-tête : photo (ou initiales), prénom et nom, puis rôle, croix pour fermer.
 class _EnteteUtilisateur extends StatelessWidget {
   const _EnteteUtilisateur(this.utilisateur);
 
@@ -183,21 +183,16 @@ class _EnteteUtilisateur extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Bonjour,',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w500,
-                    height: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 4),
                 Text(
                   utilisateur.nomComplet,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: _CouleursMenu.texteDiscret, fontSize: 13),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                  ),
                 ),
                 if (utilisateur.libelleRole.trim().isNotEmpty) ...[
                   const SizedBox(height: 3),
