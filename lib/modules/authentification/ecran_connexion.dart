@@ -11,11 +11,10 @@ import 'depot_authentification.dart';
 import 'modeles_authentification.dart';
 import 'style_acces.dart';
 import 'validations.dart';
-import 'widgets/lien_demande_acces.dart';
 
 // Écran de connexion : en-tête gris avec le symbole et le nom CNX Link, titre
 // « Bon retour », champs Email et Mot de passe, « Rester connecté », « Mot de
-// passe oublié ? », bouton vert, lien vers la demande d'accès et mention légale.
+// passe oublié ? », bouton vert et mention légale.
 // Après POST /login : session ouverte (le routeur part vers le tableau de bord),
 // ou passage à l'écran de double authentification.
 class EcranConnexion extends ConsumerStatefulWidget {
@@ -152,9 +151,7 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
           ),
           const SizedBox(height: 14),
           BoutonMarque(libelle: 'Se connecter', enChargement: _enCours, surAppui: _seConnecter),
-          const SizedBox(height: 18),
-          LienDemandeAcces(surAppui: () => context.push(Routes.demandeAcces)),
-          const SizedBox(height: 18),
+          const SizedBox(height: 24),
           const MentionLegale(),
         ],
       ),
