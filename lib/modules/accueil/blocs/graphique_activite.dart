@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../noyau/theme/couleurs.dart';
 import '../calculs_tableau_de_bord.dart';
+import 'info_bulle_courbe.dart';
 import 'section_tableau.dart';
 
 // « Activité du réseau » : éléments créés par jour (requêtes, documents,
@@ -31,91 +32,88 @@ class _GraphiqueActiviteState extends State<GraphiqueActivite> {
     final choisi = points[(_pointChoisi ?? points.length - 1).clamp(0, points.length - 1)];
     final indexChoisi = points.indexOf(choisi);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: CouleursCnx.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFEDEFF2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(child: TitreSection('Activité du réseau')),
+            _Bascule(
+              surSemaine: _surSemaine,
+              surChoix: (semaine) => setState(() {
+                _surSemaine = semaine;
+                _pointChoisi = null;
+              }),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text.rich(
+          TextSpan(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              TextSpan(
+                text: '$total ',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: CouleursCnx.texte,
+                ),
+              ),
+              TextSpan(
+                text: _surSemaine ? 'éléments en 7 jours' : 'éléments en 30 jours',
+                style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: _PeintreCourbe.hauteur,
+          child: LayoutBuilder(
+            builder: (context, contraintes) {
+              final largeur = contraintes.maxWidth;
+              final pas = points.length > 1 ? largeur / (points.length - 1) : 0.0;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (details) => _choisir(details.localPosition.dx, largeur, points.length),
+                onHorizontalDragUpdate: (details) =>
+                    _choisir(details.localPosition.dx, largeur, points.length),
+                child: Stack(
                   children: [
-                    const TitreSection('Activité du réseau'),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$total',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        height: 1.1,
-                        fontWeight: FontWeight.w800,
+                    CustomPaint(
+                      size: Size(largeur, _PeintreCourbe.hauteur),
+                      painter: _PeintreCourbe(
+                        valeurs: [for (final p in points) p.valeur],
+                        indexChoisi: indexChoisi,
                       ),
                     ),
-                    Text(
-                      _surSemaine
-                          ? 'éléments créés ces 7 derniers jours'
-                          : 'éléments créés ces 30 derniers jours',
-                      style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
+                    Positioned.fill(
+                      child: InfoBulleCourbe(
+                        x: indexChoisi * pas,
+                        largeur: largeur,
+                        valeur: '${choisi.valeur} élément${choisi.valeur > 1 ? 's' : ''}',
+                        date: DateFormat('E d MMM', 'fr_FR').format(choisi.jour),
+                      ),
                     ),
                   ],
                 ),
-              ),
-              _Bascule(
-                surSemaine: _surSemaine,
-                surChoix: (semaine) => setState(() {
-                  _surSemaine = semaine;
-                  _pointChoisi = null;
-                }),
-              ),
-            ],
+              );
+            },
           ),
-          const SizedBox(height: 10),
-          Text(
-            '${DateFormat('EEEE d MMMM', 'fr_FR').format(choisi.jour)} : '
-            '${choisi.valeur} élément${choisi.valeur > 1 ? 's' : ''}',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 4),
-          SizedBox(
-            height: 130,
-            child: LayoutBuilder(
-              builder: (context, contraintes) => GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (details) =>
-                    _choisir(details.localPosition.dx, contraintes.maxWidth, points.length),
-                onHorizontalDragUpdate: (details) =>
-                    _choisir(details.localPosition.dx, contraintes.maxWidth, points.length),
-                child: CustomPaint(
-                  size: Size(contraintes.maxWidth, 130),
-                  painter: _PeintreCourbe(
-                    valeurs: [for (final p in points) p.valeur],
-                    indexChoisi: indexChoisi,
-                  ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var i = 0; i < points.length; i++)
+              if (_surSemaine || i % 6 == 0 || i == points.length - 1)
+                Text(
+                  points[i].libelle,
+                  style: const TextStyle(fontSize: 11, color: CouleursCnx.texteSecondaire),
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (var i = 0; i < points.length; i++)
-                if (_surSemaine || i % 6 == 0 || i == points.length - 1)
-                  Text(
-                    points[i].libelle,
-                    style: const TextStyle(fontSize: 11, color: CouleursCnx.texteSecondaire),
-                  ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -164,7 +162,7 @@ class _Bascule extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F6F5),
+        color: CouleursCnx.fondBoutonRond,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -187,8 +185,12 @@ class _PeintreCourbe extends CustomPainter {
   final int indexChoisi;
 
   static const _vert = Color(0xFF099955);
-  static const _haut = 8.0;
-  static const _bas = 122.0;
+
+  // Le haut est laissé libre pour l'infobulle ; les tirets partent sous sa pointe.
+  static const hauteur = 168.0;
+  static const _debutTirets = 48.0;
+  static const _haut = 58.0;
+  static const _bas = 160.0;
 
   @override
   void paint(Canvas canvas, Size taille) {
@@ -240,8 +242,12 @@ class _PeintreCourbe extends CustomPainter {
     final tirets = Paint()
       ..color = const Color(0xFFC9CED6)
       ..strokeWidth = 1;
-    for (var y = _haut; y < _bas; y += 6) {
-      canvas.drawLine(Offset(repere.dx, y), Offset(repere.dx, (y + 3).clamp(_haut, _bas)), tirets);
+    for (var y = _debutTirets; y < _bas; y += 6) {
+      canvas.drawLine(
+        Offset(repere.dx, y),
+        Offset(repere.dx, (y + 3).clamp(_debutTirets, _bas)),
+        tirets,
+      );
     }
     canvas.drawCircle(repere, 6, Paint()..color = Colors.white);
     canvas.drawCircle(repere, 4.5, Paint()..color = _vert);

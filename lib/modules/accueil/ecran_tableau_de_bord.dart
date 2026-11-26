@@ -171,7 +171,8 @@ class _Contenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const espace = SizedBox(height: 12);
+    // Sans cadre ni trait, c'est l'air entre les parties qui les sépare (comme Spotify).
+    const espace = SizedBox(height: 28);
     final completion = donnees.utilisateur.completionProfil;
     final annoncesEnAvant = donnees.annoncesEnAvant
         .where((annonce) => !videosTerminees.contains(annonce.id))

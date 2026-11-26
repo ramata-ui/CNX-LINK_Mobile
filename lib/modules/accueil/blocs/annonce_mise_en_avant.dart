@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../composants/boutons.dart';
 import '../../../noyau/navigation/routes.dart';
 import '../../annonces/carte_annonce.dart';
 import '../../annonces/modeles_annonces.dart';
@@ -20,7 +21,7 @@ class AnnoncesMisesEnAvant extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (index, annonce) in annonces.indexed) ...[
-            if (index > 0) const Divider(height: 24),
+            if (index > 0) const SizedBox(height: 18),
             _CarteAnnonceMiseEnAvant(annonce: annonce, surLectureVideo: surLectureVideo),
           ],
         ],
@@ -93,12 +94,10 @@ class _CarteAnnonceMiseEnAvant extends StatelessWidget {
           const SizedBox(height: 3),
           Text(annonce.auteur!.nom, style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
         ],
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: () => context.push(Routes.versDetailAnnonce(annonce.id)),
-            child: const Text("Voir l'annonce"),
-          ),
+        const SizedBox(height: 12),
+        BoutonPrincipal(
+          libelle: "Voir l'annonce",
+          surAppui: () => context.push(Routes.versDetailAnnonce(annonce.id)),
         ),
       ],
     );
