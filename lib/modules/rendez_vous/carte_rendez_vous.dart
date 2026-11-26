@@ -65,7 +65,7 @@ class CarteRendezVous extends StatelessWidget {
                     ),
                     Text(
                       '${rendezVous.debut.day}',
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                     ),
                   ],
                 ),

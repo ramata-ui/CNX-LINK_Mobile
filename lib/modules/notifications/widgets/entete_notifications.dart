@@ -28,7 +28,7 @@ class EnteteNotifications extends StatelessWidget {
               child: Text(
                 'Notifications',
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: CouleursCnx.texte,
                 ),

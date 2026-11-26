@@ -101,7 +101,7 @@ class _Carte extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 FormatCnx.nombre(carte.valeur),
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: couleurChiffre),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: couleurChiffre),
               ),
             ],
           ),

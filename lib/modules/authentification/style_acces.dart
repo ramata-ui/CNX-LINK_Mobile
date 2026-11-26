@@ -6,24 +6,30 @@ import 'package:go_router/go_router.dart';
 import '../../composants/marque_landing.dart';
 import '../../noyau/navigation/routes.dart';
 import '../pages_legales/depot_pages_legales.dart';
+import 'widgets/entete_acces.dart';
 
 // Style des écrans d'accès (connexion, mot de passe oublié, demande d'accès,
-// double authentification), comme la page de connexion de la nouvelle landing
-// vue sur téléphone : bandeau gris clair avec « CNX 4.0 » et l'accroche, puis le
-// formulaire sur fond blanc, police Outfit, libellés en petites capitales
-// au-dessus des champs. Le vert reste pour les accents : 4.0, focus, bouton.
+// double authentification) : en-tête gris clair avec le symbole CNX dans un
+// rond blanc, puis le formulaire centré sur fond blanc, police Outfit. Le vert
+// reste pour les accents : focus, liens et bouton.
 
-// Page d'accès : bandeau de marque, contenu centré et défilant, bouton retour facultatif.
+// Page d'accès : en-tête, contenu centré et défilant, bouton retour facultatif.
 class EcranAcces extends StatelessWidget {
-  const EcranAcces({super.key, required this.carte, this.surRetour, this.sousCarte, this.bandeau});
+  const EcranAcces({
+    super.key,
+    required this.carte,
+    this.surRetour,
+    this.sousCarte,
+    this.avecNom = false,
+  });
 
   final Widget carte;
 
   // Texte affiché sous le formulaire.
   final Widget? sousCarte;
 
-  // Accroche affichée dans le bandeau gris, sous le logo (voir TexteBandeau).
-  final Widget? bandeau;
+  // Nom « CNX Link » sous le symbole (page de connexion).
+  final bool avecNom;
   final VoidCallback? surRetour;
 
   @override
@@ -46,14 +52,14 @@ class EcranAcces extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Bandeau(surRetour: surRetour, accroche: bandeau),
+                    EnteteAcces(surRetour: surRetour, avecNom: avecNom),
                     Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 440),
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(
                             20,
-                            28,
+                            26,
                             20,
                             28 + MediaQuery.paddingOf(context).bottom,
                           ),
@@ -78,83 +84,6 @@ class EcranAcces extends StatelessWidget {
   }
 }
 
-// Bandeau gris clair arrondi en bas : bouton retour, « CNX 4.0 » et accroche.
-class _Bandeau extends StatelessWidget {
-  const _Bandeau({this.surRetour, this.accroche});
-
-  final VoidCallback? surRetour;
-  final Widget? accroche;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: CouleursMarque.grisFond,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 14, 20, 26),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                if (surRetour != null) ...[
-                  _BoutonRetour(surAppui: surRetour!),
-                  const SizedBox(width: 14),
-                ],
-                const MotCnx(taille: 24),
-              ],
-            ),
-            if (accroche != null) ...[const SizedBox(height: 20), accroche!],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Accroche du bandeau de la page de connexion : petit trait vert, titre foncé, texte gris.
-class TexteBandeau extends StatelessWidget {
-  const TexteBandeau({super.key, required this.titre, required this.texte});
-
-  final String titre;
-  final String texte;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 32,
-          height: 4,
-          decoration: BoxDecoration(
-            color: CouleursMarque.vertCnx,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          titre,
-          style: styleOutfit(
-            taille: 24,
-            graisse: 700,
-            couleur: CouleursMarque.encre,
-            hauteur: 1.15,
-            espacement: -0.4,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          texte,
-          style: styleOutfit(couleur: CouleursMarque.ardoise, hauteur: 1.55),
-        ),
-      ],
-    );
-  }
-}
-
 // Contenu du formulaire, posé directement sur le fond blanc.
 class CarteAcces extends StatelessWidget {
   const CarteAcces({super.key, required this.enfants});
@@ -167,11 +96,11 @@ class CarteAcces extends StatelessWidget {
   }
 }
 
-// Logo CNX Link, titre et phrase d'explication en haut du formulaire.
+// Titre et phrase d'explication, centrés en haut du formulaire.
 class EnteteCarteAcces extends StatelessWidget {
-  const EnteteCarteAcces({super.key, this.texte, this.titre});
+  const EnteteCarteAcces({super.key, required this.titre, this.texte});
 
-  final String? titre;
+  final String titre;
   final String? texte;
 
   @override
@@ -179,58 +108,26 @@ class EnteteCarteAcces extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: Image.asset(
-            'assets/images/logo_cnx_link_v3.png',
-            height: 44,
-            semanticLabel: 'CNX Link',
+        Text(
+          titre,
+          textAlign: TextAlign.center,
+          style: styleOutfit(
+            taille: 20,
+            graisse: 700,
+            couleur: CouleursMarque.encre,
+            hauteur: 1.15,
+            espacement: -0.3,
           ),
         ),
-        if (titre != null) ...[
-          const SizedBox(height: 22),
-          Text(
-            titre!,
-            textAlign: TextAlign.center,
-            style: styleOutfit(
-              taille: 28,
-              graisse: 900,
-              couleur: CouleursMarque.encre,
-              hauteur: 1.1,
-              espacement: -0.28,
-            ),
-          ),
-        ],
         if (texte != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             texte!,
             textAlign: TextAlign.center,
-            style: styleOutfit(taille: 14, couleur: CouleursMarque.ardoise, hauteur: 1.55),
+            style: styleOutfit(taille: 14, couleur: CouleursMarque.ardoise, hauteur: 1.5),
           ),
         ],
       ],
-    );
-  }
-}
-
-class _BoutonRetour extends StatelessWidget {
-  const _BoutonRetour({required this.surAppui});
-
-  final VoidCallback surAppui;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: 'Retour',
-      onPressed: surAppui,
-      style: IconButton.styleFrom(
-        backgroundColor: Colors.white,
-        side: const BorderSide(color: CouleursMarque.bordureBouton, width: 1.5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-        fixedSize: const Size(40, 40),
-        minimumSize: const Size(40, 40),
-      ),
-      icon: const Icon(Icons.arrow_back_rounded, color: CouleursMarque.encre, size: 20),
     );
   }
 }
@@ -366,33 +263,6 @@ class _ChampAccesState extends State<ChampAcces> {
               : null,
         ),
       ),
-    );
-  }
-}
-
-// Séparateur « OU ».
-class SeparateurOu extends StatelessWidget {
-  const SeparateurOu({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(child: Divider(color: CouleursMarque.trait)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text(
-            'OU',
-            style: styleOutfit(
-              taille: 12.5,
-              graisse: 600,
-              couleur: CouleursMarque.ardoise,
-              espacement: 1,
-            ),
-          ),
-        ),
-        const Expanded(child: Divider(color: CouleursMarque.trait)),
-      ],
     );
   }
 }

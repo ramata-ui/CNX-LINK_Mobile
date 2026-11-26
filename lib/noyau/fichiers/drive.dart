@@ -418,7 +418,7 @@ class _EcranDriveState extends ConsumerState<_EcranDrive> {
         ),
         title: const Text(
           'Joindre un fichier',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
         ),
         actions: [
           Padding(

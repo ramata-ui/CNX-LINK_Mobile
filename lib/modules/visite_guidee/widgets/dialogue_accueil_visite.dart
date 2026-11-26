@@ -131,7 +131,7 @@ class _Titres extends StatelessWidget {
         Text(
           textes.titre,
           style: const TextStyle(
-            fontSize: 20,
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             color: CouleursCnx.texte,
           ),

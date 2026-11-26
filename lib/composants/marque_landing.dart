@@ -26,6 +26,28 @@ abstract final class CouleursMarque {
   static const grisBulle = Color(0xFFF1F3F5);
 }
 
+// Symbole CNX Link dans un rond blanc, posé sur les panneaux gris clair.
+class LogoRond extends StatelessWidget {
+  const LogoRond({super.key, this.taille = 96});
+
+  final double taille;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: taille,
+      height: taille,
+      padding: EdgeInsets.all(taille * 0.22),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: Color(0x0F000000), blurRadius: 18, offset: Offset(0, 6))],
+      ),
+      child: Image.asset('assets/images/logo_icone.png', semanticLabel: 'CNX Link'),
+    );
+  }
+}
+
 // Nom « CNX 4.0 » écrit en texte : « CNX » foncé, « 4.0 » vert, pour les fonds clairs.
 class MotCnx extends StatelessWidget {
   const MotCnx({super.key, this.taille = 18});

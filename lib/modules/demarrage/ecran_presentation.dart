@@ -10,9 +10,8 @@ import 'widgets/illustrations_presentation.dart';
 import 'widgets/pied_presentation.dart';
 
 // Présentation en 3 pages, affichée seulement à la première ouverture.
-// Haut gris clair (logo CNX Link, « Passer », illustration), bas blanc (textes,
-// progression, bouton). Le vert sert aux accents : mot clé, point actif, bouton.
-// Page 1 : la sphère de l'Intelligence Convergente. Pages 2 et 3 : CNX Link au quotidien.
+// En haut le logo CNX Link et « Passer », au milieu une petite illustration dans
+// un panneau gris clair, en bas les textes centrés, la progression et le bouton.
 class EcranPresentation extends ConsumerStatefulWidget {
   const EcranPresentation({super.key});
 
@@ -26,28 +25,35 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
 
   static const List<ContenuPresentation> _contenus = [
     (
-      surTitre: 'Bienvenue sur CNX Link',
-      titre: 'Quand une expertise de classe mondiale devient un ',
-      accent: 'avantage local',
+      surTitre: 'Bienvenue',
+      titre: 'Un seul espace avec ',
+      accent: 'CNX 4.0',
       texte:
-          "CNX 4.0 est une entreprise d'ingénierie des capacités. CNX Link réunit clients, "
-          'fournisseurs et partenaires avec ses équipes, dans un environnement unifié, '
-          'sécurisé et personnalisé.',
+          'Clients, fournisseurs et partenaires réunis avec nos équipes, '
+          'en toute sécurité.',
     ),
     (
-      surTitre: 'Vos affaires',
-      titre: "De l'opportunité au projet, suivez chaque ",
+      surTitre: 'Vos projets',
+      titre: 'Suivez chaque ',
       accent: 'affaire',
-      texte: 'Voyez où en est chaque affaire et retrouvez tous ses documents au même endroit.',
+      texte:
+          "De l'opportunité au projet : avancement, phases et documents "
+          'au même endroit.',
     ),
     (
       surTitre: 'Vos échanges',
-      titre: 'Échangez avec les équipes ',
-      accent: 'CNX 4.0',
+      titre: 'Restez en lien avec ',
+      accent: 'nos équipes',
       texte:
-          'Prenez rendez-vous en visio ou en présentiel, et suivez vos requêtes '
+          'Prenez rendez-vous en visio ou sur place, et suivez vos requêtes '
           'jusqu’à leur résolution.',
     ),
+  ];
+
+  static const _illustrations = [
+    IllustrationBienvenue(),
+    IllustrationProjets(),
+    IllustrationEchanges(),
   ];
 
   @override
@@ -71,26 +77,23 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
 
   @override
   Widget build(BuildContext context) {
-    final derniere = _pageActuelle == _contenus.length - 1;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _PanneauGris(
-                pages: _pages,
-                montrerPasser: !derniere,
-                surPasser: _terminer,
-                surChangement: (page) => setState(() => _pageActuelle = page),
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _BarreHaut(montrerPasser: _pageActuelle < _contenus.length - 1, surPasser: _terminer),
+              Expanded(
+                child: PageView(
+                  controller: _pages,
+                  onPageChanged: (page) => setState(() => _pageActuelle = page),
+                  children: [for (final illustration in _illustrations) _Panneau(illustration)],
+                ),
               ),
-            ),
-            SafeArea(
-              top: false,
-              child: Padding(
+              Padding(
                 padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
                 child: PiedPresentation(
                   contenu: _contenus[_pageActuelle],
@@ -99,74 +102,42 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
                   surSuivant: _suivant,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// Haut de l'écran : fond gris clair arrondi en bas, logo, « Passer » et illustrations.
-class _PanneauGris extends StatelessWidget {
-  const _PanneauGris({
-    required this.pages,
-    required this.montrerPasser,
-    required this.surPasser,
-    required this.surChangement,
-  });
+// Logo CNX Link à gauche, « Passer » en gris à droite ; hauteur fixe pour que
+// le logo ne bouge pas quand « Passer » disparaît.
+class _BarreHaut extends StatelessWidget {
+  const _BarreHaut({required this.montrerPasser, required this.surPasser});
 
-  final PageController pages;
   final bool montrerPasser;
   final VoidCallback surPasser;
-  final ValueChanged<int> surChangement;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: CouleursMarque.grisFond,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+      child: SizedBox(
+        height: 44,
+        child: Row(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
-              // Hauteur fixe : le logo ne bouge pas quand « Passer » disparaît.
-              child: SizedBox(
-                height: 48,
-                child: Row(
-                  children: [
-                    Image.asset(
-                      'assets/images/logo_cnx_link_v3.png',
-                      height: 30,
-                      semanticLabel: 'CNX Link',
-                    ),
-                    const Spacer(),
-                    if (montrerPasser)
-                      TextButton(
-                        onPressed: surPasser,
-                        style: TextButton.styleFrom(foregroundColor: CouleursMarque.ardoise),
-                        child: Text('Passer', style: styleOutfit(graisse: 600)),
-                      ),
-                  ],
-                ),
-              ),
+            Image.asset(
+              'assets/images/logo_cnx_link_v3.png',
+              height: 26,
+              semanticLabel: 'CNX Link',
             ),
-            Expanded(
-              child: PageView(
-                controller: pages,
-                onPageChanged: surChangement,
-                children: const [
-                  _PageIllustration(sphere: true),
-                  _PageIllustration(enfant: IllustrationAffaires()),
-                  _PageIllustration(enfant: IllustrationEchanges()),
-                ],
+            const Spacer(),
+            if (montrerPasser)
+              TextButton(
+                onPressed: surPasser,
+                style: TextButton.styleFrom(foregroundColor: CouleursMarque.ardoise),
+                child: Text('Passer', style: styleOutfit(graisse: 500)),
               ),
-            ),
           ],
         ),
       ),
@@ -174,27 +145,31 @@ class _PanneauGris extends StatelessWidget {
   }
 }
 
-// Illustration centrée ; la sphère prend la place disponible.
-class _PageIllustration extends StatelessWidget {
-  const _PageIllustration({this.enfant, this.sphere = false});
+// Panneau gris clair arrondi qui porte l'illustration, centrée.
+class _Panneau extends StatelessWidget {
+  const _Panneau(this.illustration);
 
-  final Widget? enfant;
-  final bool sphere;
+  final Widget illustration;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, contraintes) {
-        final taille = (contraintes.maxWidth * 0.78)
-            .clamp(0.0, contraintes.maxHeight - 32)
-            .clamp(0.0, 360.0);
-        return Center(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: CouleursMarque.grisFond,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            child: sphere ? IllustrationSphere(taille: taille) : enfant,
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: illustration,
+            ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

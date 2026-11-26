@@ -25,7 +25,7 @@ class SectionArticle extends StatelessWidget {
           Text(
             article.titre,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
               color: CouleursCnx.texte,

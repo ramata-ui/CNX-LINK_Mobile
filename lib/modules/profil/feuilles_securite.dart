@@ -57,7 +57,7 @@ class _Titre extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(titre, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+      Text(titre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
       Text(
         texte,

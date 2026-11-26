@@ -306,7 +306,7 @@ class _CarteDomaine extends StatelessWidget {
                             children: [
                               Text(
                                 domaine.nom,
-                                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                               ),
                               if (domaine.sousTitre.isNotEmpty) ...[
                                 const SizedBox(height: 2),
@@ -512,7 +512,7 @@ class _DetailDomaine extends ConsumerWidget {
                         children: [
                           Text(
                             domaine.nom,
-                            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                           ),
                           if (domaine.sousTitre.isNotEmpty)
                             Text(
@@ -1067,7 +1067,7 @@ class _CartePlateforme extends StatelessWidget {
                         Text(
                           plateforme.nom,
                           style: TextStyle(
-                            fontSize: 19,
+                            fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: sombre ? Colors.white : CouleursCnx.texte,
                           ),
@@ -1184,7 +1184,7 @@ class _DetailPlateforme extends StatelessWidget {
                 ),
                 Text(
                   plateforme.nom,
-                  style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 14),
                 if (plateforme.accroche.isNotEmpty) ...[
@@ -1278,7 +1278,7 @@ class _ActionPlateformeState extends ConsumerState<_ActionPlateforme> {
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
                   'Ouvrir CNX ONE pour…',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                 ),
               ),
               for (final e in etat.entreprises)

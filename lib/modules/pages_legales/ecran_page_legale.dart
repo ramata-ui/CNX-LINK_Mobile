@@ -64,7 +64,7 @@ class EcranPageLegale extends ConsumerWidget {
               page.titre,
               style: const TextStyle(
                 color: CouleursCnx.texte,
-                fontSize: 26,
+                fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
             ),

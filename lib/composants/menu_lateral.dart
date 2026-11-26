@@ -171,7 +171,7 @@ class _EnteteUtilisateur extends StatelessWidget {
             FormatCnx.initiales(utilisateur.nomComplet),
             style: const TextStyle(
               color: CouleursCnx.texteAvatar,
-              fontSize: 18,
+              fontSize: 17,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -187,7 +187,7 @@ class _EnteteUtilisateur extends StatelessWidget {
                   'Bonjour,',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 24,
+                    fontSize: 20,
                     fontWeight: FontWeight.w500,
                     height: 1.1,
                   ),

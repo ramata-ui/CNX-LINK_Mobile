@@ -159,7 +159,7 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                       Text(
                         requete.sujet,
                         style: const TextStyle(
-                          fontSize: 19,
+                          fontSize: 17,
                           fontWeight: FontWeight.w800,
                           height: 1.25,
                         ),

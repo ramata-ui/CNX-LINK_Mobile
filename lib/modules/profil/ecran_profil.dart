@@ -113,7 +113,7 @@ class _Identite extends StatelessWidget {
       child: Text(
         FormatCnx.initiales(u.nomComplet),
         style: const TextStyle(
-          fontSize: 30,
+          fontSize: 22,
           fontWeight: FontWeight.w600,
           color: CouleursCnx.texteAvatar,
         ),
@@ -167,7 +167,7 @@ class _Identite extends StatelessWidget {
         Text(
           u.nomComplet,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 2),
         Text(

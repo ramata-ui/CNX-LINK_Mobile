@@ -4,8 +4,8 @@ import '../../../composants/marque_landing.dart';
 
 typedef ContenuPresentation = ({String surTitre, String titre, String accent, String texte});
 
-// Bas de la présentation, sur fond blanc : sur-titre vert, titre foncé avec
-// sa partie en vert, texte gris, points de progression et bouton vert.
+// Bas de la présentation, centré sur fond blanc : petit titre vert, titre foncé
+// avec sa fin en vert, une phrase grise, points de progression et bouton vert.
 class PiedPresentation extends StatelessWidget {
   const PiedPresentation({
     super.key,
@@ -27,9 +27,10 @@ class PiedPresentation extends StatelessWidget {
       children: [
         Text(
           contenu.surTitre.toUpperCase(),
+          textAlign: TextAlign.center,
           style: styleOutfit(
-            taille: 12.5,
-            graisse: 700,
+            taille: 12,
+            graisse: 600,
             couleur: CouleursMarque.vertCnx,
             espacement: 1,
           ),
@@ -43,35 +44,29 @@ class PiedPresentation extends StatelessWidget {
                 text: contenu.accent,
                 style: const TextStyle(color: CouleursMarque.vertCnx),
               ),
-              const TextSpan(text: '.'),
             ],
           ),
+          textAlign: TextAlign.center,
           style: styleOutfit(
-            taille: 25,
-            graisse: 700,
+            taille: 20,
+            graisse: 600,
             couleur: CouleursMarque.encre,
-            hauteur: 1.15,
-            espacement: -0.4,
+            hauteur: 1.2,
+            espacement: -0.3,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Text(
           contenu.texte,
-          style: styleOutfit(couleur: CouleursMarque.ardoise, hauteur: 1.55),
+          textAlign: TextAlign.center,
+          style: styleOutfit(graisse: 300, couleur: CouleursMarque.ardoise, hauteur: 1.5),
         ),
         const SizedBox(height: 20),
-        Row(
-          children: [
-            PointsPresentation(page: page, total: total),
-            const SizedBox(width: 16),
-            Expanded(
-              child: BoutonMarque(
-                libelle: page == total - 1 ? 'Commencer' : 'Suivant',
-                surAppui: surSuivant,
-              ),
-            ),
-          ],
+        Center(
+          child: PointsPresentation(page: page, total: total),
         ),
+        const SizedBox(height: 18),
+        BoutonMarque(libelle: page == total - 1 ? 'Commencer' : 'Suivant', surAppui: surSuivant),
       ],
     );
   }
@@ -90,13 +85,13 @@ class PointsPresentation extends StatelessWidget {
       label: 'Étape ${page + 1} sur $total',
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        spacing: 6,
         children: [
           for (var i = 0; i < total; i++)
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              margin: const EdgeInsets.only(right: 6),
-              width: i == page ? 24 : 8,
-              height: 8,
+              width: i == page ? 22 : 7,
+              height: 7,
               decoration: BoxDecoration(
                 color: i == page ? CouleursMarque.vertCnx : CouleursMarque.bordureBouton,
                 borderRadius: BorderRadius.circular(4),

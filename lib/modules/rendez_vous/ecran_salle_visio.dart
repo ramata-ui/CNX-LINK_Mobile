@@ -340,7 +340,7 @@ class _Vignette extends StatelessWidget {
                   FormatCnx.initiales(estMoi ? participant.name : nom),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 22,
+                    fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

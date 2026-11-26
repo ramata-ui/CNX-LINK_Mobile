@@ -81,14 +81,14 @@ void main() {
   group('Navigation au démarrage', () {
     testWidgets('première ouverture sans session : présentation', (tester) async {
       await _lancer(tester);
-      expect(find.text('BIENVENUE SUR CNX LINK'), findsOneWidget);
+      expect(find.text('BIENVENUE'), findsOneWidget);
       expect(find.text('Passer'), findsOneWidget);
     });
 
     testWidgets('présentation déjà vue, sans session : connexion', (tester) async {
       await _lancer(tester, presentationVue: true);
       expect(find.text('Se connecter'), findsOneWidget);
-      expect(find.text("Demande d'accès"), findsOneWidget);
+      expect(find.text('Demander un accès'), findsOneWidget);
     });
 
     testWidgets('session enregistrée : tableau de bord et barre du bas', (tester) async {

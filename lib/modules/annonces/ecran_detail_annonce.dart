@@ -221,7 +221,7 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
               children: [
                 Text(
                   annonce.titre.isEmpty ? 'Annonce' : annonce.titre,
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.25),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.25),
                 ),
                 if (annonce.contenu.trim().isNotEmpty) ...[
                   const SizedBox(height: 10),

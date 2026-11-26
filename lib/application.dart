@@ -22,12 +22,17 @@ class ApplicationCnx extends ConsumerWidget {
       theme: ThemeCnx.clair,
       routerConfig: ref.watch(routeurProvider),
       // Bulle flottante de Linky et visites guidées, au-dessus de toutes les pages.
-      builder: (context, enfant) => Stack(
-        children: [
-          enfant ?? const SizedBox.shrink(),
-          const BulleLinky(),
-          const Positioned.fill(child: HoteVisitesGuidees()),
-        ],
+      // Les textes ne grossissent pas au-delà de leur taille prévue, même si le
+      // téléphone est réglé en grande police : les écrans restent lisibles et aérés.
+      builder: (context, enfant) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1,
+        child: Stack(
+          children: [
+            enfant ?? const SizedBox.shrink(),
+            const BulleLinky(),
+            const Positioned.fill(child: HoteVisitesGuidees()),
+          ],
+        ),
       ),
       locale: const Locale('fr', 'FR'),
       supportedLocales: const [Locale('fr', 'FR')],

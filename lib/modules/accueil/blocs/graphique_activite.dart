@@ -53,7 +53,7 @@ class _GraphiqueActiviteState extends State<GraphiqueActivite> {
                     Text(
                       '$total',
                       style: const TextStyle(
-                        fontSize: 34,
+                        fontSize: 24,
                         height: 1.1,
                         fontWeight: FontWeight.w800,
                       ),

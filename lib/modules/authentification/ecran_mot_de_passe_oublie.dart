@@ -87,15 +87,15 @@ class _EcranMotDePasseOublieState extends ConsumerState<EcranMotDePasseOublie> {
     const SizedBox(height: 18),
     if (_erreur != null) ...[BandeauErreur(_erreur!), const SizedBox(height: 12)],
     BoutonMarque(libelle: 'Envoyer le lien', enChargement: _enCours, surAppui: _envoyer),
-    const SizedBox(height: 20),
-    const SeparateurOu(),
-    const SizedBox(height: 20),
-    BoutonMarque(
-      genre: GenreBoutonMarque.contourGris,
-      libelle: 'Retour à la connexion',
-      surAppui: _retourConnexion,
+    const SizedBox(height: 8),
+    Center(
+      child: TextButton(
+        onPressed: _retourConnexion,
+        style: TextButton.styleFrom(foregroundColor: CouleursMarque.vertCnx),
+        child: Text('Retour à la connexion', style: styleOutfit(graisse: 600)),
+      ),
     ),
-    const SizedBox(height: 18),
+    const SizedBox(height: 10),
     const MentionLegale(),
   ];
 
@@ -111,7 +111,7 @@ class _EcranMotDePasseOublieState extends ConsumerState<EcranMotDePasseOublie> {
     const Text(
       'Vérifiez votre boîte mail',
       textAlign: TextAlign.center,
-      style: TextStyle(color: CouleursMarque.encre, fontSize: 22, fontWeight: FontWeight.w800),
+      style: TextStyle(color: CouleursMarque.encre, fontSize: 18, fontWeight: FontWeight.w800),
     ),
     const SizedBox(height: 8),
     Text(
