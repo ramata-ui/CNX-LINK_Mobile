@@ -73,7 +73,9 @@ class _BoutonChanger extends StatelessWidget {
       minimumSize: const Size(0, 44),
       side: const BorderSide(color: Color(0xFFE5E7EB)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      textStyle: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
     ),
     child: Text(libelle),
   );

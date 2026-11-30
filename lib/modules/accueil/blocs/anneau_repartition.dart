@@ -42,7 +42,7 @@ class AnneauRepartition extends StatelessWidget {
                   children: [
                     Text(
                       '$total',
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                     ),
                     Text(
                       unite,

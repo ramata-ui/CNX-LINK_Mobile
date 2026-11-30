@@ -113,8 +113,7 @@ class _EcranDemandeAccesState extends ConsumerState<EcranDemandeAcces> {
         enfants: [
           const EnteteCarteAcces(
             titre: "Demande d'accès",
-            texte:
-                "Remplissez ce formulaire : l'équipe CNX étudie votre demande et vous envoie vos accès par e-mail.",
+            texte: "L'équipe CNX étudie votre demande et vous répond par e-mail.",
           ),
           const SizedBox(height: 8),
           Form(

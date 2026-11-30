@@ -11,7 +11,7 @@ import 'modeles_annonces.dart';
 import 'regles_annonces.dart';
 
 // Carte d'une annonce dans le fil, comme la maquette : auteur et date, statut,
-// titre, « Cliquez pour lire l'annonce », média, puis J'aime et l'accès aux commentaires.
+// titre, média, puis J'aime et l'accès aux commentaires. Toucher la carte ouvre l'annonce.
 class CarteAnnonce extends StatelessWidget {
   const CarteAnnonce({
     super.key,
@@ -51,21 +51,7 @@ class CarteAnnonce extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   annonce.titre,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                ),
-              ),
-            if (surOuverture != null)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 6, 16, 0),
-                child: Row(
-                  children: [
-                    Text(
-                      "Cliquez pour lire l'annonce",
-                      style: TextStyle(fontSize: 13, color: Color(0xFF4B5563)),
-                    ),
-                    SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_rounded, size: 14, color: Color(0xFF4B5563)),
-                  ],
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
             const SizedBox(height: 12),
@@ -81,13 +67,8 @@ class CarteAnnonce extends StatelessWidget {
                       peutReagir: droits.reagir,
                     ),
                     if (droits.voirCommentaires) ...[
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _BoutonCommentaires(
-                          idAnnonce: annonce.id,
-                          surAppui: surCommentaires,
-                        ),
-                      ),
+                      const Spacer(),
+                      _BoutonCommentaires(idAnnonce: annonce.id, surAppui: surCommentaires),
                     ],
                   ],
                 ),
@@ -372,7 +353,8 @@ class _BoutonReaction extends StatelessWidget {
   }
 }
 
-// « Écrire un commentaire… » avec le nombre de commentaires ; ouvre la fiche sur les commentaires.
+// Bouton carré gris 💬, comme sur les annonces mises en avant du tableau de bord,
+// avec le nombre de commentaires s'il y en a ; ouvre la fiche sur les commentaires.
 class _BoutonCommentaires extends ConsumerWidget {
   const _BoutonCommentaires({required this.idAnnonce, required this.surAppui});
 
@@ -382,32 +364,37 @@ class _BoutonCommentaires extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nombre = ref.watch(commentairesAnnonceProvider(idAnnonce)).value?.length ?? 0;
-    return Material(
-      color: CouleursCnx.primaireClair,
-      shape: const StadiumBorder(side: BorderSide(color: Color(0xFFCFE9DC))),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: surAppui,
-        child: SizedBox(
-          height: 44,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.chat_bubble_outline_rounded, size: 16, color: Color(0xFF374151)),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  nombre > 0 ? 'Écrire un commentaire · $nombre' : 'Écrire un commentaire…',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF374151),
-                  ),
-                ),
+    return Tooltip(
+      message: nombre > 0 ? 'Commentaires ($nombre)' : 'Commentaires',
+      child: Material(
+        color: const Color(0xFFE4E6EB),
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: surAppui,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 52, minHeight: 44),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: nombre > 0 ? 12 : 0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: CouleursCnx.texte),
+                  if (nombre > 0) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      '$nombre',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: CouleursCnx.texte,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

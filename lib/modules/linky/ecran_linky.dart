@@ -250,7 +250,7 @@ class _EnteteLinky extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Linky', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  Text('Linky', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                   Text(
                     'Assistant IA · CNX LINK',
                     style: TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire),
@@ -301,7 +301,7 @@ class _Accueil extends StatelessWidget {
           children: [
             ImageLinky(ExpressionLinky.coucou, taille: 120, description: 'Linky vous salue'),
             SizedBox(height: 10),
-            Text('Linky', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            Text('Linky', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             SizedBox(height: 2),
             Text(
               'Assistant IA de CNX LINK',

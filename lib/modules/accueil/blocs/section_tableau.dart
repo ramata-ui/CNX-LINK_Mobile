@@ -2,55 +2,57 @@ import 'package:flutter/material.dart';
 
 import '../../../noyau/theme/couleurs.dart';
 
-// Bloc blanc arrondi du tableau de bord, avec son titre en petites capitales.
+// Partie du tableau de bord : pas de cadre, un titre en gras posé sur le fond
+// (avec « Voir tout » à droite si besoin), puis le contenu.
 class SectionTableau extends StatelessWidget {
-  const SectionTableau({
-    super.key,
-    required this.titre,
-    required this.enfant,
-    this.action,
-    this.avecMarge = true,
-  });
+  const SectionTableau({super.key, required this.titre, required this.enfant, this.action});
 
   final String titre;
   final Widget enfant;
 
-  // Lien à droite du titre (« Voir tout »).
+  // Petit lien à droite du titre (« Voir tout »).
   final Widget? action;
-
-  // Faux pour les listes qui gèrent elles-mêmes leurs marges et séparateurs.
-  final bool avecMarge;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: CouleursCnx.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFEDEFF2)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: TitreSection(titre)),
+            ?action,
+          ],
+        ),
+        const SizedBox(height: 4),
+        enfant,
+      ],
+    );
+  }
+}
+
+// « Voir tout › » : petit lien vert à droite d'un titre de section.
+class LienVoirTout extends StatelessWidget {
+  const LienVoirTout({super.key, required this.surAppui});
+
+  final VoidCallback surAppui;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: surAppui,
+      style: TextButton.styleFrom(
+        foregroundColor: CouleursCnx.primaire,
+        minimumSize: const Size(0, 32),
+        padding: const EdgeInsets.only(left: 8),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        textStyle: Theme.of(
+          context,
+        ).textTheme.labelLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              action == null ? 16 : 6,
-              action == null ? 16 : 4,
-              avecMarge ? 12 : 6,
-            ),
-            child: Row(
-              children: [
-                Expanded(child: TitreSection(titre)),
-                ?action,
-              ],
-            ),
-          ),
-          avecMarge
-              ? Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: enfant)
-              : enfant,
-        ],
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [Text('Voir tout'), Icon(Icons.chevron_right_rounded, size: 18)],
       ),
     );
   }
@@ -64,13 +66,8 @@ class TitreSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      texte.toUpperCase(),
-      style: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.5,
-        color: Color(0xFF4B5563),
-      ),
+      texte,
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: CouleursCnx.texte),
     );
   }
 }

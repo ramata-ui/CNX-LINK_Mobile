@@ -300,7 +300,7 @@ class _FenetreClassementState extends ConsumerState<_FenetreClassement> {
             children: [
               const Text(
                 'Classer le fichier',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               Text(

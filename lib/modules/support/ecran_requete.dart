@@ -14,6 +14,7 @@ import '../pipeline/onglets/bloc_fiche.dart';
 import 'carte_requete.dart';
 import 'conversation_requete.dart';
 import 'depot_support.dart';
+import 'fenetres_requete.dart';
 import 'modeles_support.dart';
 import 'regles_support.dart';
 
@@ -112,22 +113,12 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
     final fil = commentaires.value ?? const <CommentaireRequete>[];
     final motif = motifRejet(requete.statut, fil);
     final charge = priseEnCharge(requete, moi.id);
-    final agent = requete.cycle?.agent ?? requete.agent;
     final lectureSeule = estCloturee(requete.statut);
     final peutEcrire = droits.ecrire && (mienne || recue);
-
-    // Pris en charge par quelqu'un d'autre : approuver ou rejeter lui revient.
-    final moderable =
-        recue &&
-        requete.statut == 'pending' &&
-        droits.moderer &&
-        !(agent != null && agent.id != moi.id);
-    final traitable =
-        recue &&
-        requete.statut == 'approved' &&
-        droits.traiter &&
-        (charge.etat == PriseEnCharge.moi || charge.etat == PriseEnCharge.inconnu);
-    final annulable = !recue && mienne && droits.annuler && peutEtreAnnulee(requete);
+    final actions = actionsRequete(requete, moi);
+    final moderable = actions.moderer;
+    final traitable = actions.traiter;
+    final annulable = actions.annuler;
     final priorite = requete.libellePriorite ?? _libellePriorite(requete.priorite);
 
     return Column(
@@ -159,7 +150,7 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                       Text(
                         requete.sujet,
                         style: const TextStyle(
-                          fontSize: 19,
+                          fontSize: 17,
                           fontWeight: FontWeight.w800,
                           height: 1.25,
                         ),
@@ -327,7 +318,7 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
                     ),
                   ),
                 // La réponse ne suffit pas : la requête repasse « En attente » pour tous ses destinataires.
-                if (!recue && mienne && requete.statut == 'treated')
+                if (actions.rouvrir)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: _Encadre(
@@ -410,46 +401,20 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
   }
 
   Future<void> _annuler() async {
-    final confirme = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Annuler la requête'),
-        content: const Text('Voulez-vous annuler cette requête ?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Retour')),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: CouleursCnx.erreur),
-            child: const Text('Annuler la requête'),
-          ),
-        ],
-      ),
-    );
-    if (confirme ?? false) {
+    if (await confirmerAnnulationRequete(context)) {
       await _executer('annulation', (d) => d.annuler(_requete.id), 'Requête annulée.');
     }
   }
 
   Future<void> _rejeter() async {
-    final motif = await _demanderTexte(
-      titre: 'Rejeter la requête',
-      libelle: 'Motif du rejet',
-      indication: 'Expliquez pourquoi la requête est rejetée',
-      bouton: 'Rejeter',
-      danger: true,
-    );
+    final motif = await demanderMotifRejet(context);
     if (motif != null) {
       await _executer('rejet', (d) => d.rejeter(_requete.id, motif), 'Requête rejetée.');
     }
   }
 
   Future<void> _traiter() async {
-    final note = await _demanderTexte(
-      titre: 'Marquer comme traitée',
-      libelle: 'Comment cette demande a-t-elle été traitée ?',
-      indication: 'Ex. : correction appliquée, procédure expliquée…',
-      bouton: 'Confirmer',
-    );
+    final note = await demanderNoteTraitement(context);
     if (note != null) {
       await _executer(
         'traitement',
@@ -457,91 +422,6 @@ class _DetailRequeteState extends ConsumerState<_DetailRequete> {
         'Requête marquée comme traitée.',
       );
     }
-  }
-
-  // Fenêtre avec un texte obligatoire ; null si l'utilisateur renonce.
-  Future<String?> _demanderTexte({
-    required String titre,
-    required String libelle,
-    required String indication,
-    required String bouton,
-    bool danger = false,
-  }) {
-    return showDialog<String>(
-      context: context,
-      builder: (context) => _FenetreTexte(
-        titre: titre,
-        libelle: libelle,
-        indication: indication,
-        bouton: bouton,
-        danger: danger,
-      ),
-    );
-  }
-}
-
-class _FenetreTexte extends StatefulWidget {
-  const _FenetreTexte({
-    required this.titre,
-    required this.libelle,
-    required this.indication,
-    required this.bouton,
-    required this.danger,
-  });
-
-  final String titre;
-  final String libelle;
-  final String indication;
-  final String bouton;
-  final bool danger;
-
-  @override
-  State<_FenetreTexte> createState() => _FenetreTexteState();
-}
-
-class _FenetreTexteState extends State<_FenetreTexte> {
-  final _texte = TextEditingController();
-
-  @override
-  void dispose() {
-    _texte.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.titre),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(widget.libelle, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _texte,
-            autofocus: true,
-            minLines: 3,
-            maxLines: 5,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(hintText: widget.indication),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
-        TextButton(
-          onPressed: _texte.text.trim().isEmpty
-              ? null
-              : () => Navigator.pop(context, _texte.text.trim()),
-          style: TextButton.styleFrom(
-            foregroundColor: widget.danger ? CouleursCnx.erreur : CouleursCnx.primaire,
-          ),
-          child: Text(widget.bouton),
-        ),
-      ],
-    );
   }
 }
 

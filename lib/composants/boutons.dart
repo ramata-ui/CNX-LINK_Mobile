@@ -30,7 +30,9 @@ class BoutonPrincipal extends StatelessWidget {
           disabledBackgroundColor: CouleursCnx.primaire.withValues(alpha: 0.5),
           disabledForegroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          textStyle: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
         ),
         child: enChargement
             ? const SizedBox(
@@ -63,7 +65,9 @@ class BoutonSecondaire extends StatelessWidget {
           foregroundColor: CouleursCnx.texte,
           side: const BorderSide(color: CouleursCnx.bordure),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         child: _ContenuBouton(libelle: libelle, icone: icone),
       ),

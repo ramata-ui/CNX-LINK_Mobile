@@ -12,10 +12,9 @@ import 'modeles_authentification.dart';
 import 'style_acces.dart';
 import 'validations.dart';
 
-// Écran de connexion, comme la page de connexion de la nouvelle landing sur
-// téléphone : bandeau vert avec le logo CNX 4.0 et l'accroche, puis logo CNX
-// Link, champs Email et Mot de passe, « Rester connecté », « Mot de passe
-// oublié ? », bouton vert, « Demande d'accès » et mention légale.
+// Écran de connexion : en-tête gris avec le symbole et le nom CNX Link, titre
+// « Bon retour », champs Email et Mot de passe, « Rester connecté », « Mot de
+// passe oublié ? », bouton vert et mention légale.
 // Après POST /login : session ouverte (le routeur part vers le tableau de bord),
 // ou passage à l'écran de double authentification.
 class EcranConnexion extends ConsumerStatefulWidget {
@@ -75,15 +74,14 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
   @override
   Widget build(BuildContext context) {
     return EcranAcces(
-      bandeau: const TexteBandeau(
-        titre: 'Réservé aux membres du réseau CNX 4.0',
-        texte:
-            'Clients, fournisseurs et partenaires réunis avec nos équipes dans un environnement unifié, sécurisé et personnalisé.',
-      ),
+      avecNom: true,
       carte: CarteAcces(
         enfants: [
-          const EnteteCarteAcces(),
-          const SizedBox(height: 26),
+          const EnteteCarteAcces(
+            titre: 'Bon retour',
+            texte: 'Connectez-vous à votre espace CNX 4.0.',
+          ),
+          const SizedBox(height: 24),
           Form(
             key: _formulaire,
             child: AutofillGroup(
@@ -153,19 +151,8 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
           ),
           const SizedBox(height: 14),
           BoutonMarque(libelle: 'Se connecter', enChargement: _enCours, surAppui: _seConnecter),
-          const SizedBox(height: 22),
-          const SeparateurOu(),
-          const SizedBox(height: 22),
-          BoutonMarque(
-            libelle: "Demande d'accès",
-            genre: GenreBoutonMarque.contourGris,
-            surAppui: () => context.push(Routes.demandeAcces),
-          ),
           const SizedBox(height: 24),
-          const MentionLegale(
-            avant:
-                "Chaque demande d'accès est validée par CNX 4.0 avant l'ouverture de votre compte CNX LINK.",
-          ),
+          const MentionLegale(),
         ],
       ),
     );

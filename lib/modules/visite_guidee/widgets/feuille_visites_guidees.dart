@@ -90,7 +90,7 @@ class _Entete extends StatelessWidget {
         const Expanded(
           child: Text(
             'Visites guidées',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: CouleursCnx.texte),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: CouleursCnx.texte),
           ),
         ),
         IconButton(tooltip: 'Fermer', onPressed: surFermer, icon: const Icon(Icons.close_rounded)),

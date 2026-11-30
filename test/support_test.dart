@@ -22,6 +22,76 @@ void main() {
     ...champs,
   });
 
+  test('messagerie : interlocuteur comme le site web', () {
+    final recue = requete({
+      'creator': {'id': 20, 'full_name': 'Roger LAURENT'},
+    });
+    expect(interlocuteurRequete(recue, utilisateur), 'Roger LAURENT');
+
+    final avecAgent = requete({
+      'assigned_agent': {'id': 30, 'full_name': 'Jessica'},
+    });
+    expect(interlocuteurRequete(avecAgent, utilisateur), 'Jessica');
+
+    final equipe = requete({
+      'recipients': [
+        {'id': 31, 'full_name': 'Équipe CNX4-0'},
+        {'id': 32, 'full_name': 'Équipe CNX4-0'},
+      ],
+    });
+    expect(interlocuteurRequete(equipe, utilisateur), 'Équipe CNX4-0');
+  });
+
+  test('menu ⋮ : sa requête traitée se rouvre, ne s’annule plus', () {
+    final traitee = actionsRequete(requete({'status': 'treated'}), utilisateur);
+    expect(traitee.rouvrir, isTrue);
+    expect(traitee.annuler, isFalse);
+    expect(traitee.moderer, isFalse);
+
+    // Une requête reçue en attente s'approuve ou se rejette, elle ne s'annule pas.
+    final recue = actionsRequete(
+      requete({
+        'creator': {'id': 20, 'full_name': 'Roger'},
+        'recipients': [
+          {'id': moi, 'full_name': 'Moi'},
+        ],
+      }),
+      utilisateur,
+    );
+    expect(recue.moderer, isTrue);
+    expect(recue.annuler, isFalse);
+    expect(recue.rouvrir, isFalse);
+  });
+
+  test('messagerie : photo du demandeur, jamais celle d’une équipe masquée', () {
+    expect(
+      vraiePhoto(chemin: 'profile-photos/a.jpg', adresse: 'https://x/b.jpg'),
+      'profile-photos/a.jpg',
+    );
+    expect(vraiePhoto(adresse: 'https://ui-avatars.com/api/?name=A'), isNull);
+    expect(vraiePhoto(adresse: 'https://cnx.test/storage/c.jpg'), 'https://cnx.test/storage/c.jpg');
+
+    final recue = requete({
+      'creator': {'id': 20, 'full_name': 'Roger LAURENT'},
+    });
+    expect(idPhotoInterlocuteur(recue, utilisateur), 20);
+
+    final equipe = requete({
+      'recipients': [
+        {'id': 31, 'full_name': 'Équipe CNX4-0'},
+      ],
+    });
+    expect(idPhotoInterlocuteur(equipe, utilisateur), isNull);
+  });
+
+  test('messagerie : date de la ligne (heure, Hier, jour, date)', () {
+    final maintenant = DateTime(2026, 11, 26, 15);
+    expect(dateListeRequete(DateTime(2026, 11, 26, 9, 5), maintenant: maintenant), '09:05');
+    expect(dateListeRequete(DateTime(2026, 11, 25, 9), maintenant: maintenant), 'Hier');
+    expect(dateListeRequete(DateTime(2026, 11, 3), maintenant: maintenant), '03/11/2026');
+    expect(dateListeRequete(null), '');
+  });
+
   test('requête : description sans HTML, type, priorité et auteur supprimé', () {
     final lue = requete({
       'description': '<p>Bonjour &amp; merci</p>',

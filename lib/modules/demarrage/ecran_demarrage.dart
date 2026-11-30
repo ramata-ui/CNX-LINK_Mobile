@@ -1,44 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../composants/marque_landing.dart';
 import '../../noyau/fournisseurs_noyau.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/session.dart';
+import 'widgets/signature_cnx.dart';
 
-// Écran de démarrage, affiché pendant la lecture de la session, aux couleurs de
-// la landing : fond vert profond et ses vagues, sphère de l'Intelligence
-// Convergente avec le symbole CNX qui tourne dans son cœur blanc, logo CNX 4.0.
+// Écran de démarrage, comme celui de WhatsApp : fond blanc, logo CNX Link fixe
+// au centre et « from CNX 4.0 » en bas. Le logo est à la même place et à la même
+// taille que sur l'écran système d'Android : on ne voit aucun saut entre les deux.
 // Connecté : le routeur part vers le tableau de bord.
 // Déconnecté : présentation à la première ouverture, sinon connexion.
 class EcranDemarrage extends ConsumerStatefulWidget {
   const EcranDemarrage({super.key});
 
+  // Taille du logo, identique à celle des écrans système (launch_background, icone_demarrage).
+  static const tailleLogo = 96.0;
+
   @override
   ConsumerState<EcranDemarrage> createState() => _EcranDemarrageState();
 }
 
-class _EcranDemarrageState extends ConsumerState<EcranDemarrage>
-    with SingleTickerProviderStateMixin {
-  // Le logo tourne vite et sans à-coups : un tour complet (360°) en 0,5 seconde.
-  late final AnimationController _tour = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 500),
-  )..repeat();
-
+class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _continuerSiDeconnecte(ref.read(sessionProvider)),
     );
-  }
-
-  @override
-  void dispose() {
-    _tour.dispose();
-    super.dispose();
   }
 
   Future<void> _continuerSiDeconnecte(EtatSession etat) async {
@@ -52,37 +43,29 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage>
   Widget build(BuildContext context) {
     ref.listen(sessionProvider, (_, etat) => _continuerSiDeconnecte(etat));
 
-    final ecran = MediaQuery.sizeOf(context);
-    return Scaffold(
-      backgroundColor: CouleursMarque.vertProfond,
-      body: FondMarque(
-        child: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: SphereIntelligence(
-                    taille: (ecran.width * 0.86)
-                        .clamp(0, ecran.height * 0.5)
-                        .clamp(0, 420)
-                        .toDouble(),
-                    coeur: RotationTransition(
-                      turns: _tour,
-                      child: Image.asset('assets/images/logo_icone.png', semanticLabel: 'CNX Link'),
-                    ),
-                  ),
-                ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Stack(
+          children: [
+            Center(
+              child: Image.asset(
+                'assets/images/logo_icone.png',
+                width: EcranDemarrage.tailleLogo,
+                height: EcranDemarrage.tailleLogo,
+                semanticLabel: 'CNX Link',
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 28),
-                child: Image.asset(
-                  'assets/images/logo_cnx_4_0_clair.png',
-                  height: 40,
-                  semanticLabel: 'CNX 4.0',
-                ),
+            ),
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SafeArea(
+                child: Padding(padding: EdgeInsets.only(bottom: 28), child: SignatureCnx()),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -103,7 +103,7 @@ class _EcranModuleDocumentationState extends ConsumerState<EcranModuleDocumentat
                     Text(
                       module.libelle,
                       style: const TextStyle(
-                        fontSize: 21,
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
                         color: CouleursCnx.texte,

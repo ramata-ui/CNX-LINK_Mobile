@@ -47,7 +47,7 @@ class EcranMesInformations extends ConsumerWidget {
                     const Expanded(
                       child: Text(
                         'Mes informations',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                       ),
                     ),
                     IconButton(
@@ -332,7 +332,7 @@ class _Photo extends StatelessWidget {
     final initiales = Text(
       FormatCnx.initiales(utilisateur.nomComplet),
       style: const TextStyle(
-        fontSize: 30,
+        fontSize: 22,
         fontWeight: FontWeight.w500,
         color: CouleursCnx.texteAvatar,
       ),
@@ -404,7 +404,7 @@ Future<void> afficherProfilComplet(BuildContext context) => showDialog<void>(
             const Text(
               'Bravo, votre profil est complet !',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF111928)),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF111928)),
             ),
             const SizedBox(height: 8),
             const Text(

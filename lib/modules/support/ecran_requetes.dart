@@ -11,16 +11,15 @@ import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
 import '../visite_guidee/cible_visite.dart';
-import 'carte_requete.dart';
 import 'depot_support.dart';
 import 'liste_conversations.dart';
 import 'modeles_support.dart';
 import 'regles_support.dart';
 
 // Requêtes (module Support du site web) : un onglet par privilège (soumises, reçues,
-// en attente, CNXONE), recherche et filtre par statut, puis la messagerie (vue par
-// défaut, comme sur le site web) ou la liste en cartes. Le bouton « + » suit le droit
-// de création ; un ticket CNXONE n'arrive que par l'assistant, il n'a donc pas de bouton.
+// en attente, CNXONE), recherche (loupe de l'en-tête) et filtre par statut, puis la
+// messagerie, seule vue. Le bouton « + » suit le droit de création ; un ticket CNXONE
+// n'arrive que par l'assistant, il n'a donc pas de bouton.
 class EcranRequetes extends ConsumerStatefulWidget {
   const EcranRequetes({super.key, this.ongletInitial});
 
@@ -36,8 +35,27 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
   String? _statut;
   String _recherche = '';
 
-  // Vue Messagerie (une requête = une conversation) ou Liste ; Messagerie par défaut avec son droit.
-  bool _messagerie = true;
+  // La loupe de l'en-tête ouvre le champ de recherche sous l'en-tête.
+  bool _rechercheOuverte = false;
+
+  // Onglet affiché : celui choisi s'il est visible, sinon le premier.
+  OngletRequetes _ongletActif(Map<OngletRequetes, List<RequeteSupport>> classees) =>
+      classees.containsKey(_onglet) ? _onglet! : classees.keys.first;
+
+  void _basculerRecherche() => setState(() {
+    _rechercheOuverte = !_rechercheOuverte;
+    if (!_rechercheOuverte) _recherche = '';
+  });
+
+  // Une seule vue, la messagerie. Toucher une ligne ouvre la conversation avec son
+  // droit, sinon le détail ; une requête annulée ne s'ouvre pas en détail (site web).
+  void _ouvrir(RequeteSupport requete, DroitsSupport droits) {
+    if (droits.voirMessagerie) {
+      context.push(Routes.versMessagerieRequete(requete.id));
+    } else if (droits.ouvrirDetail && requete.statut != 'cancelled') {
+      context.push(Routes.versConversation(requete.id));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +65,12 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
     return Scaffold(
       body: Column(
         children: [
-          const Entete(titre: 'Requêtes', avecRetour: true),
+          Entete(titre: 'Requêtes', avecRetour: true, surRecherche: _basculerRecherche),
+          if (_rechercheOuverte)
+            _ChampRecherche(
+              surSaisie: (texte) => setState(() => _recherche = texte),
+              surFermeture: _basculerRecherche,
+            ),
           Expanded(
             child: utilisateur == null
                 ? const AffichageChargement()
@@ -91,16 +114,13 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
         texte: "Votre compte n'a accès à aucune liste de requêtes.",
       );
     }
-    final onglet = classees.containsKey(_onglet) ? _onglet! : classees.keys.first;
+    final onglet = _ongletActif(classees);
     final avecStatut = onglet != OngletRequetes.attente;
     final affichees = filtrerRequetes(
       classees[onglet]!,
       recherche: _recherche,
       statut: avecStatut ? _statut : null,
     );
-    // Les tickets CNXONE se lisent en liste, comme sur le site web.
-    final avecBascule = droits.voirMessagerie && onglet != OngletRequetes.cnxone;
-    final messagerie = avecBascule && _messagerie;
 
     return Column(
       children: [
@@ -123,25 +143,11 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
             onRefresh: () => ref.refresh(requetesProvider.future),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              // Pas de marge sur les côtés : les listes collent aux bords.
+              padding: const EdgeInsets.only(bottom: 96),
               children: [
-                TextField(
-                  onChanged: (texte) => setState(() => _recherche = texte),
-                  textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(
-                    hintText: 'Rechercher une requête',
-                    prefixIcon: Icon(Icons.search_rounded),
-                  ),
-                ),
-                if (avecBascule) ...[
-                  const SizedBox(height: 10),
-                  BasculeVueRequetes(
-                    messagerie: messagerie,
-                    surChoix: (choix) => setState(() => _messagerie = choix),
-                  ),
-                ],
                 if (avecStatut) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   _FiltreStatuts(
                     statut: _statut,
                     surChoix: (statut) => setState(() => _statut = statut),
@@ -150,7 +156,7 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
                 const SizedBox(height: 12),
                 if (affichees.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 40),
+                    padding: const EdgeInsets.fromLTRB(16, 40, 16, 0),
                     // Comme la recherche du site web : Linky réfléchit quand la saisie ne trouve rien.
                     child: _recherche.trim().isNotEmpty
                         ? AffichageVide(
@@ -166,24 +172,12 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
                                 : _texteVide(onglet),
                           ),
                   )
-                else if (messagerie)
+                else
                   ListeConversations(
                     requetes: affichees,
-                    surAppui: (requete) => context.push(Routes.versMessagerieRequete(requete.id)),
-                  )
-                else
-                  for (final requete in affichees) ...[
-                    CarteRequete(
-                      requete: requete,
-                      afficherAuteur:
-                          onglet != OngletRequetes.soumises || !estDeMoi(requete, utilisateur),
-                      // Une requête annulée ne s'ouvre pas, comme sur le site web.
-                      surAppui: requete.statut == 'cancelled' || !droits.ouvrirDetail
-                          ? null
-                          : () => context.push(Routes.versConversation(requete.id)),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
+                    moi: utilisateur,
+                    surAppui: (requete) => _ouvrir(requete, droits),
+                  ),
               ],
             ),
           ),
@@ -258,6 +252,42 @@ class _BarreOnglets extends StatelessWidget {
   }
 }
 
+// Barre de recherche blanche d'un bord à l'autre, ouverte par la loupe de l'en-tête.
+class _ChampRecherche extends StatelessWidget {
+  const _ChampRecherche({required this.surSaisie, required this.surFermeture});
+
+  final ValueChanged<String> surSaisie;
+  final VoidCallback surFermeture;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: CouleursCnx.surface,
+        border: Border(bottom: BorderSide(color: CouleursCnx.bordure)),
+      ),
+      child: TextField(
+        autofocus: true,
+        onChanged: surSaisie,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: 'Rechercher une requête',
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: IconButton(
+            tooltip: 'Fermer la recherche',
+            icon: const Icon(Icons.close_rounded),
+            onPressed: surFermeture,
+          ),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+        ),
+      ),
+    );
+  }
+}
+
 // Pastilles « Tous », « En attente », « Approuvé »… dans l'ordre du cycle.
 class _FiltreStatuts extends StatelessWidget {
   const _FiltreStatuts({required this.statut, required this.surChoix});
@@ -294,8 +324,10 @@ class _FiltreStatuts extends StatelessWidget {
       );
     }
 
+    // La marge est dans le défilement : les pastilles glissent jusqu'aux bords.
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           pastille('Tous', null),

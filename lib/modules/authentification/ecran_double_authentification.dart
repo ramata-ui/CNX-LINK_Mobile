@@ -166,7 +166,7 @@ class _ChampCode extends StatelessWidget {
         autofillHints: const [AutofillHints.oneTimeCode],
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         cursorColor: CouleursMarque.vertCnx,
-        style: styleOutfit(taille: 24, graisse: 700, couleur: CouleursMarque.encre, espacement: 10),
+        style: styleOutfit(taille: 20, graisse: 700, couleur: CouleursMarque.encre, espacement: 10),
         decoration: decorationAcces(indication: '123456').copyWith(counterText: ''),
         validator: (valeur) =>
             valeur == null || valeur.length != 6 ? 'Le code contient 6 chiffres.' : null,

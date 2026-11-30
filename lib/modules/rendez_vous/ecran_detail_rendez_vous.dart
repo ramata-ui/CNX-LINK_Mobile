@@ -176,7 +176,7 @@ class _DetailState extends ConsumerState<_Detail> {
                 const SizedBox(height: 10),
                 Text(
                   r.titre,
-                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, height: 1.25),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, height: 1.25),
                 ),
                 if (r.description != null) ...[
                   const SizedBox(height: 8),

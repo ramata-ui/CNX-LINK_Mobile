@@ -237,7 +237,7 @@ class _Filtre extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(titre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              child: Text(titre, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             ),
             for (final option in options.entries)
               ListTile(

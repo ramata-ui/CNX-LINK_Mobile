@@ -152,7 +152,7 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
                       'Recadrer la photo',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

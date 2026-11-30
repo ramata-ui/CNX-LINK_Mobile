@@ -86,7 +86,7 @@ class _FeuilleApercuState extends ConsumerState<FeuilleApercu> {
                   document.nom,
                   style: const TextStyle(
                     color: CouleursCnx.texte,
-                    fontSize: 18,
+                    fontSize: 17,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

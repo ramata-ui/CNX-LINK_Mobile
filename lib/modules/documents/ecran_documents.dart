@@ -602,7 +602,7 @@ class _BandeauEntreprise extends StatelessWidget {
     final couleur = _couleur(nom);
     final initiales = Text(
       _initiales(nom),
-      style: TextStyle(color: couleur, fontSize: 18, fontWeight: FontWeight.w800),
+      style: TextStyle(color: couleur, fontSize: 17, fontWeight: FontWeight.w800),
     );
 
     return Padding(
@@ -659,7 +659,7 @@ class _BandeauEntreprise extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 19,
+                      fontSize: 17,
                       fontWeight: FontWeight.w800,
                       height: 1.2,
                     ),

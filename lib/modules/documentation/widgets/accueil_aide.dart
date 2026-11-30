@@ -29,7 +29,7 @@ class AccueilAide extends StatelessWidget {
           const Text(
             'Comment pouvons-nous vous aider ?',
             style: TextStyle(
-              fontSize: 19,
+              fontSize: 17,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.3,
               color: CouleursCnx.texte,

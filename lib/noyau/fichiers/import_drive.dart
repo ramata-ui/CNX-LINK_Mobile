@@ -132,7 +132,7 @@ class _EcranImportState extends ConsumerState<_EcranImport> {
       appBar: AppBar(
         backgroundColor: CouleursCnx.surface,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Importer', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        title: const Text('Importer', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),

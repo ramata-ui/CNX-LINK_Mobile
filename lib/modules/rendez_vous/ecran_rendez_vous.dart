@@ -317,7 +317,7 @@ class _Filtre<T> extends StatelessWidget {
               child: Text(
                 titre,
                 style: const TextStyle(
-                  fontSize: 17,
+                  fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: CouleursCnx.texte,
                 ),

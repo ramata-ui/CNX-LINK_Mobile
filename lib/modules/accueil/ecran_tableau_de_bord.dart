@@ -17,6 +17,7 @@ import 'blocs/bandeaux_accueil.dart';
 import 'blocs/cartes_statistiques.dart';
 import 'blocs/graphique_activite.dart';
 import 'blocs/listes_recentes.dart';
+import 'blocs/salutation_accueil.dart';
 import 'blocs/section_pipeline.dart';
 import 'donnees_tableau_de_bord.dart';
 import 'ecran_video_mise_en_avant.dart';
@@ -170,16 +171,19 @@ class _Contenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const espace = SizedBox(height: 12);
+    // Sans cadre ni trait, c'est l'air entre les parties qui les sépare (comme Spotify).
+    const espace = SizedBox(height: 28);
     final completion = donnees.utilisateur.completionProfil;
     final annoncesEnAvant = donnees.annoncesEnAvant
         .where((annonce) => !videosTerminees.contains(annonce.id))
         .toList();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
+        SalutationAccueil(prenom: donnees.utilisateur.prenom),
+        const SizedBox(height: 16),
         if (completion != null) AlerteProfil(pourcentage: completion),
         if (donnees.cartes.isNotEmpty) ...[
           CibleVisite(

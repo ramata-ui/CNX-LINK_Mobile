@@ -20,6 +20,56 @@ abstract final class CouleursMarque {
   static const bordureBouton = Color(0xFFD8DCE1);
   static const trait = Color(0xFFE8EAED);
   static const indication = Color(0xFF9AA1B1);
+
+  // Gris clairs des écrans d'accueil et d'accès : le vert reste pour les accents.
+  static const grisFond = Color(0xFFF3F4F6);
+  static const grisBulle = Color(0xFFF1F3F5);
+}
+
+// Symbole CNX Link dans un rond blanc, posé sur les panneaux gris clair.
+class LogoRond extends StatelessWidget {
+  const LogoRond({super.key, this.taille = 96});
+
+  final double taille;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: taille,
+      height: taille,
+      padding: EdgeInsets.all(taille * 0.22),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: Color(0x0F000000), blurRadius: 18, offset: Offset(0, 6))],
+      ),
+      child: Image.asset('assets/images/logo_icone.png', semanticLabel: 'CNX Link'),
+    );
+  }
+}
+
+// Nom « CNX 4.0 » écrit en texte : « CNX » foncé, « 4.0 » vert, pour les fonds clairs.
+class MotCnx extends StatelessWidget {
+  const MotCnx({super.key, this.taille = 18});
+
+  final double taille;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        text: 'CNX ',
+        style: styleOutfit(taille: taille, graisse: 700, couleur: CouleursMarque.encre),
+        children: [
+          TextSpan(
+            text: '4.0',
+            style: styleOutfit(taille: taille, graisse: 700, couleur: CouleursMarque.vertCnx),
+          ),
+        ],
+      ),
+      semanticsLabel: 'CNX 4.0',
+    );
+  }
 }
 
 // Police variable Outfit : la graisse passe par l'axe « wght » pour être rendue telle quelle.

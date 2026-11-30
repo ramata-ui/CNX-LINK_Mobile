@@ -122,7 +122,10 @@ class MenuLateral extends ConsumerWidget {
                     backgroundColor: _CouleursMenu.bouton,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    // Police du thème (Inter) : sans elle, le libellé passait en police système.
+                    textStyle: Theme.of(
+                      context,
+                    ).textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   icon: const Icon(Icons.logout_rounded, size: 20),
                   label: const Text('Se déconnecter'),
@@ -148,7 +151,7 @@ abstract final class _CouleursMenu {
   static const textePastille = Colors.white;
 }
 
-// En-tête : photo (ou initiales), « Bonjour, », nom et rôle, croix pour fermer.
+// En-tête : photo (ou initiales), prénom et nom, puis rôle, croix pour fermer.
 class _EnteteUtilisateur extends StatelessWidget {
   const _EnteteUtilisateur(this.utilisateur);
 
@@ -168,7 +171,7 @@ class _EnteteUtilisateur extends StatelessWidget {
             FormatCnx.initiales(utilisateur.nomComplet),
             style: const TextStyle(
               color: CouleursCnx.texteAvatar,
-              fontSize: 18,
+              fontSize: 17,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -180,21 +183,16 @@ class _EnteteUtilisateur extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Bonjour,',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w500,
-                    height: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 4),
                 Text(
                   utilisateur.nomComplet,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: _CouleursMenu.texteDiscret, fontSize: 13),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                  ),
                 ),
                 if (utilisateur.libelleRole.trim().isNotEmpty) ...[
                   const SizedBox(height: 3),
