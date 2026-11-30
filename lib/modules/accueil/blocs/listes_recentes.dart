@@ -31,8 +31,8 @@ class ActivitesRecentes extends StatelessWidget {
       titre: 'Activités récentes',
       enfant: activites.isEmpty
           ? const TexteVide('Aucune activité récente.')
-          : Column(
-              children: [
+          : ListeTableau(
+              lignes: [
                 for (final activite in activites)
                   LigneTableau(
                     icone: _icone(activite.source),
@@ -72,8 +72,8 @@ class RequetesRecentes extends StatelessWidget {
       action: LienVoirTout(surAppui: () => context.push(Routes.requetes)),
       enfant: requetes.isEmpty
           ? const TexteVide('Aucune requête pour le moment.')
-          : Column(
-              children: [
+          : ListeTableau(
+              lignes: [
                 for (final requete in requetes)
                   LigneTableau(
                     icone: Icons.support_agent_rounded,
@@ -81,7 +81,7 @@ class RequetesRecentes extends StatelessWidget {
                     titre: requete.sujet.isEmpty ? 'Nouvelle requête' : requete.sujet,
                     sousTitre: [
                       requete.nomCreateur ?? 'Vous',
-                      if (requete.creeLe != null) FormatCnx.dateLongue(requete.creeLe!),
+                      if (requete.creeLe != null) FormatCnx.date(requete.creeLe!),
                     ].join(' · '),
                     droite: PastilleStatut.requete(
                       cleStatut(requete.statut),

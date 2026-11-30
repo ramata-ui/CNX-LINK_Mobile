@@ -31,8 +31,8 @@ class SectionPipeline extends StatelessWidget {
           : null,
       enfant: projets.isEmpty
           ? const TexteVide('Aucun projet en cours.')
-          : Column(
-              children: [
+          : ListeTableau(
+              lignes: [
                 for (final projet in projets.take(_nombreMax))
                   _LigneProjet(projet: projet, voitSprints: voitSprints),
               ],

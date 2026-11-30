@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../noyau/theme/couleurs.dart';
 
-// Ligne de liste du tableau de bord, façon Spotify : vignette arrondie à gauche,
-// titre et sous-titre, élément à droite. Pas de trait entre les lignes, juste de l'air.
+// Élément de liste du tableau de bord : vignette à gauche, titre et sous-titre,
+// pastille (ou moment) à droite. Les lignes de séparation viennent de ListeTableau.
 class LigneTableau extends StatelessWidget {
   const LigneTableau({
     super.key,
@@ -32,9 +32,8 @@ class LigneTableau extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: surAppui,
-      borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
             VignetteTableau(icone: icone, couleur: couleur),
@@ -46,6 +45,31 @@ class LigneTableau extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// Liste d'éléments séparés par une fine ligne grise, qui commence sous le texte
+// (pas sous la vignette), comme les listes iOS et Android.
+class ListeTableau extends StatelessWidget {
+  const ListeTableau({super.key, required this.lignes});
+
+  final List<Widget> lignes;
+
+  // Largeur de la vignette + espace avant le texte.
+  static const _retrait = 54.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, ligne) in lignes.indexed) ...[
+          if (index > 0)
+            const Divider(height: 1, thickness: 1, indent: _retrait, color: CouleursCnx.bordure),
+          ligne,
+        ],
+      ],
     );
   }
 }
@@ -95,13 +119,13 @@ class VignetteTableau extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 46,
-      height: 46,
+      width: 42,
+      height: 42,
       decoration: BoxDecoration(
         color: couleur.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(icone, size: 22, color: couleur),
+      child: Icon(icone, size: 20, color: couleur),
     );
   }
 }

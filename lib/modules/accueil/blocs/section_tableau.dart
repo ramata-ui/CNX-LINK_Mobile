@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../noyau/theme/couleurs.dart';
 
-// Partie du tableau de bord façon Spotify : pas de cadre ni de trait,
-// un titre en gras (avec « Voir tout » à droite) posé sur le fond, puis le contenu.
+// Partie du tableau de bord : pas de cadre, un titre en gras posé sur le fond
+// (avec « Voir tout » à droite si besoin), puis le contenu.
 class SectionTableau extends StatelessWidget {
   const SectionTableau({super.key, required this.titre, required this.enfant, this.action});
 
   final String titre;
   final Widget enfant;
 
-  // Lien à droite du titre (« Voir tout »).
+  // Petit lien à droite du titre (« Voir tout »).
   final Widget? action;
 
   @override
@@ -18,14 +18,11 @@ class SectionTableau extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 40,
-          child: Row(
-            children: [
-              Expanded(child: TitreSection(titre)),
-              ?action,
-            ],
-          ),
+        Row(
+          children: [
+            Expanded(child: TitreSection(titre)),
+            ?action,
+          ],
         ),
         const SizedBox(height: 4),
         enfant,
@@ -34,7 +31,7 @@ class SectionTableau extends StatelessWidget {
   }
 }
 
-// « Voir tout » à droite d'un titre de section.
+// « Voir tout › » : petit lien vert à droite d'un titre de section.
 class LienVoirTout extends StatelessWidget {
   const LienVoirTout({super.key, required this.surAppui});
 
@@ -45,13 +42,18 @@ class LienVoirTout extends StatelessWidget {
     return TextButton(
       onPressed: surAppui,
       style: TextButton.styleFrom(
-        foregroundColor: CouleursCnx.texteSecondaire,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        foregroundColor: CouleursCnx.primaire,
+        minimumSize: const Size(0, 32),
+        padding: const EdgeInsets.only(left: 8),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         textStyle: Theme.of(
           context,
         ).textTheme.labelLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
       ),
-      child: const Text('Voir tout'),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [Text('Voir tout'), Icon(Icons.chevron_right_rounded, size: 18)],
+      ),
     );
   }
 }
