@@ -15,13 +15,15 @@ import '../../noyau/theme/couleurs.dart';
 import 'carte_requete.dart';
 import 'conversation_requete.dart';
 import 'depot_support.dart';
+import 'menu_actions_requete.dart';
 import 'modeles_support.dart';
 import 'regles_support.dart';
 
 // Conversation d'une requête en plein écran, comme la messagerie du site web sur
 // téléphone : la requête ouvre le fil au nom de son auteur, puis les messages.
 // L'ouvrir marque les messages lus ; le fil se relit seul toutes les 15 secondes.
-// Le bouton « i » ouvre le détail et ses actions (annuler, approuver, noter…).
+// Le bouton « i » ouvre le détail ; le « ⋮ » à côté donne les actions permises
+// (approuver, rejeter, traiter, rouvrir, annuler), comme le menu du site web.
 class EcranConversationRequete extends ConsumerStatefulWidget {
   const EcranConversationRequete({super.key, required this.idRequete});
 
@@ -69,19 +71,32 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
   Widget build(BuildContext context) {
     final requete = ref.watch(requeteProvider(widget.idRequete));
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
-    final numero = requete.value?.numero ?? '';
+    final chargee = requete.value;
+    // Comme le site web : le nom de l'interlocuteur en titre, pas le numéro de ticket.
+    final titre = chargee == null || utilisateur == null
+        ? 'Conversation'
+        : interlocuteurRequete(chargee, utilisateur);
 
     return Scaffold(
       body: Column(
         children: [
           Entete(
-            titre: numero.isEmpty ? 'Conversation' : numero,
+            titre: titre,
             avecRetour: true,
             afficherNotifications: false,
-            action: BoutonRond(
-              icone: Icons.info_outline_rounded,
-              libelle: 'Détail de la requête',
-              surAppui: () => context.push(Routes.versConversation(widget.idRequete)),
+            action: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BoutonRond(
+                  icone: Icons.info_outline_rounded,
+                  libelle: 'Détail de la requête',
+                  surAppui: () => context.push(Routes.versConversation(widget.idRequete)),
+                ),
+                if (chargee != null && utilisateur != null) ...[
+                  const SizedBox(width: 8),
+                  MenuActionsRequete(requete: chargee, moi: utilisateur),
+                ],
+              ],
             ),
           ),
           Expanded(

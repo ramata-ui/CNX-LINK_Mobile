@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../noyau/format/format_cnx.dart';
 import '../../noyau/session/privileges.dart';
@@ -237,6 +238,112 @@ List<RequeteSupport> filtrerRequetes(
 // ----- Messagerie -----
 
 // Sous-titre dans la messagerie : « Ouverte il y a 2 jours » ou « Clôturée le 12/11/2026 ».
+// Actions possibles sur une requête pour le compte connecté, comme le site web
+// (menu « ⋮ » de la messagerie et boutons du détail).
+class ActionsRequete {
+  const ActionsRequete({
+    required this.moderer,
+    required this.traiter,
+    required this.annuler,
+    required this.rouvrir,
+  });
+
+  // Approuver ou rejeter une requête reçue en attente.
+  final bool moderer;
+
+  // Marquer comme traitée une requête approuvée qu'on a en charge.
+  final bool traiter;
+
+  // Annuler sa propre requête, dans les six heures.
+  final bool annuler;
+
+  // Rouvrir sa requête traitée quand la réponse ne suffit pas.
+  final bool rouvrir;
+
+  bool get aucune => !moderer && !traiter && !annuler && !rouvrir;
+}
+
+ActionsRequete actionsRequete(RequeteSupport requete, Utilisateur moi) {
+  final droits = DroitsSupport.de(moi);
+  final recue = estRecue(requete, moi, estMembreEntreprise: droits.estMembreEntreprise);
+  final mienne = requete.auteur.id != null && requete.auteur.id == moi.id;
+  final charge = priseEnCharge(requete, moi.id);
+  final agent = requete.cycle?.agent ?? requete.agent;
+  return ActionsRequete(
+    // Pris en charge par quelqu'un d'autre : approuver ou rejeter lui revient.
+    moderer:
+        recue &&
+        requete.statut == 'pending' &&
+        droits.moderer &&
+        !(agent != null && agent.id != moi.id),
+    traiter:
+        recue &&
+        requete.statut == 'approved' &&
+        droits.traiter &&
+        (charge.etat == PriseEnCharge.moi || charge.etat == PriseEnCharge.inconnu),
+    annuler: !recue && mienne && droits.annuler && peutEtreAnnulee(requete),
+    rouvrir: !recue && mienne && requete.statut == 'treated',
+  );
+}
+
+// Messagerie (comme le site web) : la personne affichée sur la ligne. Pour une requête
+// reçue, le demandeur ; pour la sienne, l'agent, sinon les destinataires (une fois chacun).
+String interlocuteurRequete(RequeteSupport requete, Utilisateur moi) {
+  if (!estDeMoi(requete, moi)) {
+    return requete.auteur.nom.isEmpty ? 'Demandeur' : requete.auteur.nom;
+  }
+  final agent = requete.agent?.nom ?? '';
+  if (agent.isNotEmpty) return agent;
+  final noms = {
+    for (final personne in requete.destinataires ?? const <PersonneRequete>[])
+      if (personne.nom.isNotEmpty) personne.nom,
+  };
+  if (noms.isNotEmpty) return noms.join(', ');
+  return requete.estCnxOne ? 'Support CNX ONE' : 'Destinataires';
+}
+
+// Nom d'équipe affiché côté client à la place des membres CNX (« Équipe CNX4-0 »).
+bool estNomEquipe(String? nom) =>
+    nom != null && RegExp(r'^équipe\b', caseSensitive: false).hasMatch(nom.trim());
+
+// Vraie photo d'un compte : le fichier déposé, sinon l'adresse, sauf les avatars
+// générés (ui-avatars, gravatar) qui ne valent pas mieux que les initiales.
+String? vraiePhoto({String? chemin, String? adresse}) {
+  if (chemin != null && chemin.trim().isNotEmpty) return chemin.trim();
+  if (adresse == null || adresse.trim().isEmpty) return null;
+  final generee = RegExp(r'ui-avatars\.com|gravatar\.com/avatar', caseSensitive: false);
+  return generee.hasMatch(adresse) ? null : adresse.trim();
+}
+
+// Compte dont la photo s'affiche sur la ligne, comme le site web : le demandeur pour
+// une requête reçue ; pour la sienne, l'agent, sinon le destinataire unique.
+// Jamais la fiche d'une équipe masquée, pour ne pas révéler qui se cache derrière.
+int? idPhotoInterlocuteur(RequeteSupport requete, Utilisateur moi) {
+  if (estNomEquipe(interlocuteurRequete(requete, moi))) return null;
+  if (!estDeMoi(requete, moi)) return requete.auteur.id;
+  final agent = requete.agent?.id;
+  if (agent != null) return agent;
+  final destinataires = requete.destinataires ?? const <PersonneRequete>[];
+  return destinataires.length == 1 ? destinataires.single.id : null;
+}
+
+// Date d'une ligne de la messagerie, comme WhatsApp et le site web :
+// l'heure aujourd'hui, « Hier », le jour de la semaine, puis la date.
+String dateListeRequete(DateTime? date, {DateTime? maintenant}) {
+  if (date == null) return '';
+  final local = date.toLocal();
+  final ici = maintenant ?? DateTime.now();
+  final ecart = DateTime(
+    ici.year,
+    ici.month,
+    ici.day,
+  ).difference(DateTime(local.year, local.month, local.day)).inDays;
+  if (ecart <= 0) return FormatCnx.heure(local);
+  if (ecart == 1) return 'Hier';
+  if (ecart < 7) return DateFormat('EEEE', 'fr_FR').format(local);
+  return FormatCnx.date(local);
+}
+
 String sousTitreRequete(RequeteSupport requete, {DateTime? maintenant}) {
   final date = requete.majLe ?? requete.creeLe;
   if (date == null) return '';

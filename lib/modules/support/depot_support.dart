@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../noyau/api/exceptions_reseau.dart';
 import '../../noyau/api/resultat.dart';
+import '../../noyau/configuration/environnement.dart';
 import '../../noyau/fichiers/classement_document.dart';
 import '../../noyau/format/texte_html.dart';
 import '../../noyau/fournisseurs_noyau.dart';
@@ -45,6 +46,20 @@ class DepotSupport {
     final brut = corps is Map ? (corps['comments'] ?? corps['data']) : corps;
     return _liste(brut).map(CommentaireRequete.depuisJson).toList()
       ..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0)));
+  });
+
+  // Photo de profil d'un compte (GET /users/{id}), comme le site web : les routes
+  // des requêtes ne renvoient pas les photos. null sans vraie photo.
+  Future<Resultat<String?>> photoCompte(int id) => appelerApi(() async {
+    final reponse = await _dio.get<dynamic>('/users/$id');
+    final corps = reponse.data;
+    final compte = corps is Map && corps['data'] is Map ? corps['data'] : corps;
+    if (compte is! Map) return null;
+    final photo = vraiePhoto(
+      chemin: compte['profile_photo_path'] as String?,
+      adresse: compte['profile_photo_url'] as String?,
+    );
+    return photo == null ? null : Environnement.urlFichier(photo);
   });
 
   // Ouvrir la conversation marque ses messages comme lus pour le compte.
@@ -168,6 +183,14 @@ final depotSupportProvider = Provider<DepotSupport>((ref) => DepotSupport(ref.re
 
 final requetesProvider = FutureProvider<List<RequeteSupport>>((ref) async {
   return (await ref.read(depotSupportProvider).requetes()).deballer();
+});
+
+// Une seule lecture par compte pendant la session ; une erreur donne simplement les initiales.
+final photoCompteProvider = FutureProvider.family<String?, int>((ref, id) async {
+  return switch (await ref.read(depotSupportProvider).photoCompte(id)) {
+    Succes(:final donnee) => donnee,
+    Echec() => null,
+  };
 });
 
 final requeteProvider = FutureProvider.family<RequeteSupport, int>((ref, id) async {
