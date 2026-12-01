@@ -2,8 +2,35 @@ import 'package:flutter/material.dart';
 
 import '../../../noyau/theme/couleurs.dart';
 
-// Partie du tableau de bord : pas de cadre, un titre en gras posé sur le fond
-// (avec « Voir tout » à droite si besoin), puis le contenu.
+// Carte blanche arrondie à l'ombre douce, qui porte chaque partie du tableau de bord.
+class CarteTableau extends StatelessWidget {
+  const CarteTableau({
+    super.key,
+    required this.enfant,
+    this.marges = const EdgeInsets.fromLTRB(18, 16, 18, 16),
+  });
+
+  final Widget enfant;
+  final EdgeInsets marges;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: marges,
+      decoration: BoxDecoration(
+        color: CouleursCnx.surface,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(color: Color(0x0D111928), blurRadius: 14, offset: Offset(0, 4)),
+        ],
+      ),
+      child: enfant,
+    );
+  }
+}
+
+// Partie du tableau de bord : une carte blanche avec son titre (et « Voir tout »
+// à droite si besoin), puis le contenu.
 class SectionTableau extends StatelessWidget {
   const SectionTableau({super.key, required this.titre, required this.enfant, this.action});
 
@@ -15,18 +42,24 @@ class SectionTableau extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(child: TitreSection(titre)),
-            ?action,
-          ],
-        ),
-        const SizedBox(height: 4),
-        enfant,
-      ],
+    return CarteTableau(
+      marges: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+      enfant: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 34,
+            child: Row(
+              children: [
+                Expanded(child: TitreSection(titre)),
+                ?action,
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          enfant,
+        ],
+      ),
     );
   }
 }
@@ -67,7 +100,9 @@ class TitreSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       texte,
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: CouleursCnx.texte),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: CouleursCnx.texte),
     );
   }
 }

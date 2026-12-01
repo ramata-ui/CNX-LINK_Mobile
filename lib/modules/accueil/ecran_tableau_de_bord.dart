@@ -11,9 +11,9 @@ import '../../noyau/theme/couleurs.dart';
 import '../annonces/modeles_annonces.dart';
 import '../visite_guidee/cible_visite.dart';
 import '../visite_guidee/controleur_visites.dart';
-import 'blocs/anneau_repartition.dart';
-import 'blocs/annonce_mise_en_avant.dart';
 import 'blocs/bandeaux_accueil.dart';
+import 'blocs/barres_repartition.dart';
+import 'blocs/carte_activite_semaine.dart';
 import 'blocs/cartes_statistiques.dart';
 import 'blocs/graphique_activite.dart';
 import 'blocs/listes_recentes.dart';
@@ -22,8 +22,9 @@ import 'blocs/section_pipeline.dart';
 import 'donnees_tableau_de_bord.dart';
 import 'ecran_video_mise_en_avant.dart';
 
-// Tableau de bord (maquette « Accueil · Tableau de bord »), page d'arrivée après la connexion.
-// Mêmes blocs que le tableau de bord du site web, chacun affiché selon les droits du compte.
+// Tableau de bord, page d'arrivée après la connexion : salutation avec Linky,
+// carte verte de l'activité de la semaine, puis des cartes blanches (chiffres,
+// pipeline, courbe, répartitions, listes), chacune selon les droits du compte.
 // Tirer vers le bas recharge les données.
 class EcranTableauDeBord extends ConsumerStatefulWidget {
   const EcranTableauDeBord({super.key});
@@ -35,7 +36,6 @@ class EcranTableauDeBord extends ConsumerStatefulWidget {
 class _EcranTableauDeBordState extends ConsumerState<EcranTableauDeBord> {
   int? _idUtilisateur;
   final _videosEtatVerifiees = <int>{};
-  final _videosTerminees = <int>{};
 
   Annonce? _videoBienvenue(DonneesTableauDeBord donnees) {
     for (final annonce in donnees.annoncesEnAvant) {
@@ -51,16 +51,14 @@ class _EcranTableauDeBordState extends ConsumerState<EcranTableauDeBord> {
     if (_idUtilisateur != donnees.utilisateur.id) {
       _idUtilisateur = donnees.utilisateur.id;
       _videosEtatVerifiees.clear();
-      _videosTerminees.clear();
     }
+    // Les annonces mises en avant ne sont plus affichées sur l'accueil : seule la
+    // vidéo de bienvenue s'ouvre encore d'elle-même, une fois.
     final bienvenue = _videoBienvenue(donnees);
-    for (final annonce in donnees.annoncesEnAvant.where((a) => a.estVideo && a.urlMedia != null)) {
-      if (!_videosEtatVerifiees.add(annonce.id)) continue;
-      final ouvrirAutomatiquement = annonce.id == bienvenue?.id;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_verifierEtatEtOuvrir(annonce, ouvrirAutomatiquement: ouvrirAutomatiquement));
-      });
-    }
+    if (bienvenue == null || !_videosEtatVerifiees.add(bienvenue.id)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_verifierEtatEtOuvrir(bienvenue));
+    });
   }
 
   // La vidéo de bienvenue attend que la fenêtre d'accueil des visites guidées soit réglée.
@@ -75,26 +73,16 @@ class _EcranTableauDeBordState extends ConsumerState<EcranTableauDeBord> {
     abonnement.close();
   }
 
-  Future<void> _verifierEtatEtOuvrir(Annonce annonce, {required bool ouvrirAutomatiquement}) async {
+  Future<void> _verifierEtatEtOuvrir(Annonce annonce) async {
     final idUtilisateur = _idUtilisateur;
     if (!mounted || idUtilisateur == null) return;
     final preferences = ref.read(preferencesLocalesProvider);
     final dejaVue = await preferences.videoAnnonceVue(idUtilisateur, annonce.id);
     final ignoree = await preferences.videoAnnonceIgnoree(idUtilisateur, annonce.id);
+    if (!mounted || _idUtilisateur != idUtilisateur || dejaVue || ignoree) return;
+    await _attendreVisitesLibres();
     if (!mounted || _idUtilisateur != idUtilisateur) return;
-    if (dejaVue || ignoree) {
-      if (dejaVue) setState(() => _videosTerminees.add(annonce.id));
-      return;
-    }
-    if (ouvrirAutomatiquement) {
-      await _attendreVisitesLibres();
-      if (!mounted || _idUtilisateur != idUtilisateur) return;
-      await _ouvrirVideoMiseEnAvant(annonce);
-    }
-  }
-
-  void _surLectureVideo(Annonce annonce) {
-    unawaited(_ouvrirVideoMiseEnAvant(annonce));
+    await _ouvrirVideoMiseEnAvant(annonce);
   }
 
   Future<void> _ouvrirVideoMiseEnAvant(Annonce annonce) async {
@@ -116,8 +104,6 @@ class _EcranTableauDeBordState extends ConsumerState<EcranTableauDeBord> {
     final preferences = ref.read(preferencesLocalesProvider);
     if (vueEnEntier == true) {
       await preferences.marquerVideoAnnonceVue(idUtilisateur, annonce.id);
-      if (!mounted || _idUtilisateur != idUtilisateur) return;
-      setState(() => _videosTerminees.add(annonce.id));
     } else {
       await preferences.marquerVideoAnnonceIgnoree(idUtilisateur, annonce.id);
     }
@@ -145,11 +131,7 @@ class _EcranTableauDeBordState extends ConsumerState<EcranTableauDeBord> {
                 ref.invalidate(avancementProjetProvider);
                 return ref.refresh(tableauDeBordProvider.future);
               },
-              child: _Contenu(
-                donnees: donnees,
-                videosTerminees: _videosTerminees,
-                surLectureVideo: _surLectureVideo,
-              ),
+              child: _Contenu(donnees: donnees),
             ),
           ),
         ),
@@ -159,85 +141,75 @@ class _EcranTableauDeBordState extends ConsumerState<EcranTableauDeBord> {
 }
 
 class _Contenu extends StatelessWidget {
-  const _Contenu({
-    required this.donnees,
-    required this.videosTerminees,
-    required this.surLectureVideo,
-  });
+  const _Contenu({required this.donnees});
 
   final DonneesTableauDeBord donnees;
-  final Set<int> videosTerminees;
-  final ValueChanged<Annonce> surLectureVideo;
 
   @override
   Widget build(BuildContext context) {
-    // Sans cadre ni trait, c'est l'air entre les parties qui les sépare (comme Spotify).
-    const espace = SizedBox(height: 28);
+    // Chaque partie est une carte blanche posée sur un fond vert-gris très clair.
+    const espace = SizedBox(height: 16);
     final completion = donnees.utilisateur.completionProfil;
-    final annoncesEnAvant = donnees.annoncesEnAvant
-        .where((annonce) => !videosTerminees.contains(annonce.id))
-        .toList();
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        SalutationAccueil(prenom: donnees.utilisateur.prenom),
-        const SizedBox(height: 16),
-        if (completion != null) AlerteProfil(pourcentage: completion),
-        if (donnees.cartes.isNotEmpty) ...[
-          CibleVisite(
-            nom: 'tableau-indicateurs',
-            child: CartesStatistiques(cartes: donnees.cartes),
-          ),
+    return ColoredBox(
+      color: const Color(0xFFF1F5F3),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SalutationAccueil(prenom: donnees.utilisateur.prenom),
+          const SizedBox(height: 16),
+          if (completion != null) AlerteProfil(pourcentage: completion),
+          CarteActiviteSemaine(dates: donnees.datesActivite),
           espace,
-        ],
-        if (donnees.projetsEnCours != null) ...[
-          CibleVisite(
-            nom: 'tableau-pipeline',
-            child: SectionPipeline(
-              projets: donnees.projetsEnCours!,
-              voitSprints: donnees.voitSprints,
+          if (donnees.cartes.isNotEmpty) ...[
+            CibleVisite(
+              nom: 'tableau-indicateurs',
+              child: CartesStatistiques(cartes: donnees.cartes),
             ),
+            espace,
+          ],
+          if (donnees.projetsEnCours != null) ...[
+            CibleVisite(
+              nom: 'tableau-pipeline',
+              child: SectionPipeline(
+                projets: donnees.projetsEnCours!,
+                voitSprints: donnees.voitSprints,
+              ),
+            ),
+            espace,
+          ],
+          CibleVisite(
+            nom: 'tableau-graphiques',
+            child: GraphiqueActivite(dates: donnees.datesActivite),
           ),
           espace,
-        ],
-        if (annoncesEnAvant.isNotEmpty) ...[
-          AnnoncesMisesEnAvant(annonces: annoncesEnAvant, surLectureVideo: surLectureVideo),
-          espace,
-        ],
-        CibleVisite(
-          nom: 'tableau-graphiques',
-          child: GraphiqueActivite(dates: donnees.datesActivite),
-        ),
-        espace,
-        if (donnees.anneauRequetes != null) ...[
-          AnneauRepartition(
-            titre: 'Requêtes par statut',
-            tranches: donnees.anneauRequetes!,
-            unite: 'requêtes',
-            texteVide: 'Aucune donnée',
+          if (donnees.anneauRequetes != null) ...[
+            BarresRepartition(
+              titre: 'Requêtes par statut',
+              tranches: donnees.anneauRequetes!,
+              texteVide: 'Aucune donnée',
+            ),
+            espace,
+          ],
+          if (donnees.anneauDocuments != null) ...[
+            BarresRepartition(
+              titre: 'Documents par catégorie',
+              tranches: donnees.anneauDocuments!,
+              texteVide: 'Aucun document',
+            ),
+            espace,
+          ],
+          if (donnees.requetesRecentes != null) ...[
+            RequetesRecentes(requetes: donnees.requetesRecentes!),
+            espace,
+          ],
+          CibleVisite(
+            nom: 'tableau-activite',
+            child: ActivitesRecentes(activites: donnees.activites),
           ),
-          espace,
         ],
-        if (donnees.anneauDocuments != null) ...[
-          AnneauRepartition(
-            titre: 'Documents par catégorie',
-            tranches: donnees.anneauDocuments!,
-            unite: 'documents',
-            texteVide: 'Aucun document',
-          ),
-          espace,
-        ],
-        CibleVisite(
-          nom: 'tableau-activite',
-          child: ActivitesRecentes(activites: donnees.activites),
-        ),
-        if (donnees.requetesRecentes != null) ...[
-          espace,
-          RequetesRecentes(requetes: donnees.requetesRecentes!),
-        ],
-      ],
+      ),
     );
   }
 }

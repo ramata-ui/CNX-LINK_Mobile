@@ -12,9 +12,9 @@ import 'modeles_authentification.dart';
 import 'style_acces.dart';
 import 'validations.dart';
 
-// Écran de connexion : en-tête gris avec le symbole et le nom CNX Link, titre
-// « Bon retour », champs Email et Mot de passe, « Rester connecté », « Mot de
-// passe oublié ? », bouton vert et mention légale.
+// Écran de connexion : logo CNX Link et Linky qui fait coucou en haut, titre
+// « Bon retour, connectez-vous. », champs e-mail et mot de passe avec icône,
+// « Rester connecté », « Mot de passe oublié ? », bouton vert et mention légale.
 // Après POST /login : session ouverte (le routeur part vers le tableau de bord),
 // ou passage à l'écran de double authentification.
 class EcranConnexion extends ConsumerStatefulWidget {
@@ -77,11 +77,8 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
       avecNom: true,
       carte: CarteAcces(
         enfants: [
-          const EnteteCarteAcces(
-            titre: 'Bon retour',
-            texte: 'Connectez-vous à votre espace CNX 4.0.',
-          ),
-          const SizedBox(height: 24),
+          const EnteteCarteAcces(titre: 'Bon retour,\nconnectez-vous.'),
+          const SizedBox(height: 22),
           Form(
             key: _formulaire,
             child: AutofillGroup(
@@ -89,17 +86,18 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ChampAcces(
-                    libelle: 'Email',
-                    indication: 'prenom.nom@entreprise.com',
+                    libelle: 'Adresse e-mail',
+                    icone: Icons.mail_outline_rounded,
                     controleur: _email,
                     typeClavier: TextInputType.emailAddress,
                     actionClavier: TextInputAction.next,
                     autofill: const [AutofillHints.email],
                     validation: validerEmail,
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                   ChampAcces(
                     libelle: 'Mot de passe',
+                    icone: Icons.lock_outline_rounded,
                     controleur: _motDePasse,
                     motDePasse: true,
                     actionClavier: TextInputAction.done,
@@ -150,8 +148,8 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
             ],
           ),
           const SizedBox(height: 14),
-          BoutonMarque(libelle: 'Se connecter', enChargement: _enCours, surAppui: _seConnecter),
-          const SizedBox(height: 24),
+          BoutonAcces(libelle: 'Se connecter', enChargement: _enCours, surAppui: _seConnecter),
+          const SizedBox(height: 28),
           const MentionLegale(),
         ],
       ),
