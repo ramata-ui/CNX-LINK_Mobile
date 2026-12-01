@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../composants/linky.dart';
+import '../../../composants/linky_grand.dart';
 import '../../../composants/marque_landing.dart';
 
 // En-tête des écrans d'accès : Linky au centre, posé sur une ellipse vert doux,
@@ -30,7 +31,7 @@ class EnteteAcces extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 24,
-            child: Center(child: ImageLinky(linky, taille: 220)),
+            child: Center(child: LinkyGrand(linky, taille: 220)),
           ),
           if (avecNom) Positioned(left: 24, top: haut + 18, child: const _Marque()),
           if (surRetour != null)

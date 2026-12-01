@@ -132,11 +132,13 @@ class _ImageLinkyState extends State<ImageLinky> {
 
   @override
   Widget build(BuildContext context) {
+    // Les GIF sont petits (96 à 320 px) : agrandissement lissé pour limiter le flou.
     final image = RawImage(
       image: _image,
       width: widget.taille,
       height: widget.taille,
       fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
     );
     return widget.description == null
         ? ExcludeSemantics(child: image)

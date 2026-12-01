@@ -86,6 +86,7 @@ flutter:
     - assets/images/linky/
     - assets/images/linky/novembre-bleu/
     - assets/images/linky/noel/
+    - assets/images/linky/hd/
 
   # Police de la landing CNX 4.0 (brand book), variable de 100 à 900.
   fonts:
