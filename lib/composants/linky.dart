@@ -51,11 +51,19 @@ String cheminLinky(ExpressionLinky expression, {DateTime? maintenant}) {
 // propre minuterie : Image.asset laisse l'animation figée sur certains téléphones
 // (économie d'énergie qui coupe les animations, constaté sur un TECNO).
 class ImageLinky extends StatefulWidget {
-  const ImageLinky(this.expression, {super.key, this.taille = 40, this.description});
+  const ImageLinky(ExpressionLinky this.expression, {super.key, this.taille = 40, this.description})
+    : fichier = null;
 
-  final ExpressionLinky expression;
+  // Image animée donnée par son chemin (GIF ou WebP animé), lue de la même façon.
+  const ImageLinky.fichier(String this.fichier, {super.key, this.taille = 40, this.description})
+    : expression = null;
+
+  final ExpressionLinky? expression;
+  final String? fichier;
   final double taille;
   final String? description;
+
+  String get chemin => fichier ?? cheminLinky(expression!);
 
   @override
   State<ImageLinky> createState() => _ImageLinkyState();
@@ -76,14 +84,14 @@ class _ImageLinkyState extends State<ImageLinky> {
   @override
   void didUpdateWidget(ImageLinky ancien) {
     super.didUpdateWidget(ancien);
-    if (ancien.expression != widget.expression) _charger();
+    if (ancien.chemin != widget.chemin) _charger();
   }
 
   Future<void> _charger() async {
     final serie = ++_serie;
     _arreter();
     try {
-      final donnees = await rootBundle.load(cheminLinky(widget.expression));
+      final donnees = await rootBundle.load(widget.chemin);
       final codec = await ui.instantiateImageCodec(donnees.buffer.asUint8List());
       if (!mounted || serie != _serie) {
         codec.dispose();

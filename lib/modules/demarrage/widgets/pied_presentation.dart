@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../composants/marque_landing.dart';
+import 'bouton_presentation.dart';
 
-typedef ContenuPresentation = ({String surTitre, String titre, String accent, String texte});
+typedef ContenuPresentation = ({
+  String animation,
+  String titre,
+  String accent,
+  String texte,
+});
 
-// Bas de la présentation, centré sur fond blanc : petit titre vert, titre foncé
-// avec sa fin en vert, une phrase grise, points de progression et bouton vert.
+// Bas de la présentation : gros titre à gauche avec sa fin en vert, une phrase
+// grise, les points de progression puis deux boutons empilés.
 class PiedPresentation extends StatelessWidget {
   const PiedPresentation({
     super.key,
@@ -13,29 +19,23 @@ class PiedPresentation extends StatelessWidget {
     required this.page,
     required this.total,
     required this.surSuivant,
+    required this.surPasser,
+    required this.surRevoir,
   });
 
   final ContenuPresentation contenu;
   final int page;
   final int total;
   final VoidCallback surSuivant;
+  final VoidCallback surPasser;
+  final VoidCallback surRevoir;
 
   @override
   Widget build(BuildContext context) {
+    final dernier = page == total - 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          contenu.surTitre.toUpperCase(),
-          textAlign: TextAlign.center,
-          style: styleOutfit(
-            taille: 12,
-            graisse: 600,
-            couleur: CouleursMarque.vertCnx,
-            espacement: 1,
-          ),
-        ),
-        const SizedBox(height: 8),
         Text.rich(
           TextSpan(
             children: [
@@ -46,33 +46,38 @@ class PiedPresentation extends StatelessWidget {
               ),
             ],
           ),
-          textAlign: TextAlign.center,
           style: styleOutfit(
-            taille: 20,
-            graisse: 600,
+            taille: 34,
+            graisse: 700,
             couleur: CouleursMarque.encre,
-            hauteur: 1.2,
-            espacement: -0.3,
+            hauteur: 1.05,
+            espacement: -0.5,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         Text(
           contenu.texte,
-          textAlign: TextAlign.center,
-          style: styleOutfit(graisse: 300, couleur: CouleursMarque.ardoise, hauteur: 1.5),
+          style: styleOutfit(couleur: CouleursMarque.ardoise, hauteur: 1.5),
         ),
-        const SizedBox(height: 20),
-        Center(
-          child: PointsPresentation(page: page, total: total),
+        const SizedBox(height: 22),
+        Center(child: PointsPresentation(page: page, total: total)),
+        const SizedBox(height: 24),
+        BoutonPresentation(
+          libelle: dernier ? 'Commencer' : 'Suivant',
+          surAppui: surSuivant,
         ),
-        const SizedBox(height: 18),
-        BoutonMarque(libelle: page == total - 1 ? 'Commencer' : 'Suivant', surAppui: surSuivant),
+        const SizedBox(height: 10),
+        BoutonPresentation(
+          libelle: dernier ? 'Revoir la présentation' : 'Passer',
+          surAppui: dernier ? surRevoir : surPasser,
+          secondaire: true,
+        ),
       ],
     );
   }
 }
 
-// Points de progression : vert allongé pour la page affichée, gris pour les autres.
+// Points de progression : noir et un peu plus gros pour la page affichée.
 class PointsPresentation extends StatelessWidget {
   const PointsPresentation({super.key, required this.page, required this.total});
 
@@ -90,11 +95,11 @@ class PointsPresentation extends StatelessWidget {
           for (var i = 0; i < total; i++)
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: i == page ? 22 : 7,
-              height: 7,
+              width: i == page ? 8 : 6,
+              height: i == page ? 8 : 6,
               decoration: BoxDecoration(
-                color: i == page ? CouleursMarque.vertCnx : CouleursMarque.bordureBouton,
-                borderRadius: BorderRadius.circular(4),
+                color: i == page ? CouleursMarque.encre : const Color(0xFFA9B4AE),
+                shape: BoxShape.circle,
               ),
             ),
         ],

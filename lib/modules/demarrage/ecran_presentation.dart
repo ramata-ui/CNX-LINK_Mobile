@@ -6,12 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../composants/marque_landing.dart';
 import '../../noyau/fournisseurs_noyau.dart';
 import '../../noyau/navigation/routes.dart';
-import 'widgets/illustrations_presentation.dart';
+import 'widgets/linky_presentation.dart';
 import 'widgets/pied_presentation.dart';
 
 // Présentation en 3 pages, affichée seulement à la première ouverture.
-// En haut le logo CNX Link et « Passer », au milieu une petite illustration dans
-// un panneau gris clair, en bas les textes centrés, la progression et le bouton.
+// Sur fond vert très clair : vidéo de Linky en haut, puis le titre, la phrase,
+// la progression et les boutons « Suivant » et « Passer ».
 class EcranPresentation extends ConsumerStatefulWidget {
   const EcranPresentation({super.key});
 
@@ -25,36 +25,32 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
 
   static const List<ContenuPresentation> _contenus = [
     (
-      surTitre: 'Bienvenue',
-      titre: 'Un seul espace avec ',
-      accent: 'CNX 4.0',
+      animation: 'assets/images/linky/presentation/salue.webp',
+      titre: 'Un seul espace\navec ',
+      accent: 'CNX 4.0.',
       texte:
           'Clients, fournisseurs et partenaires réunis avec nos équipes, '
           'en toute sécurité.',
     ),
     (
-      surTitre: 'Vos projets',
-      titre: 'Suivez chaque ',
-      accent: 'affaire',
+      animation: 'assets/images/linky/presentation/reflechit.webp',
+      titre: 'Suivez chaque\n',
+      accent: 'affaire.',
       texte:
           "De l'opportunité au projet : avancement, phases et documents "
           'au même endroit.',
     ),
     (
-      surTitre: 'Vos échanges',
-      titre: 'Restez en lien avec ',
-      accent: 'nos équipes',
+      animation: 'assets/images/linky/presentation/celebre.webp',
+      titre: 'Restez en lien\navec ',
+      accent: 'nos équipes.',
       texte:
           'Prenez rendez-vous en visio ou sur place, et suivez vos requêtes '
           'jusqu’à leur résolution.',
     ),
   ];
 
-  static const _illustrations = [
-    IllustrationBienvenue(),
-    IllustrationProjets(),
-    IllustrationEchanges(),
-  ];
+  static const _duree = Duration(milliseconds: 300);
 
   @override
   void dispose() {
@@ -71,102 +67,43 @@ class _EcranPresentationState extends ConsumerState<EcranPresentation> {
     if (_pageActuelle == _contenus.length - 1) {
       _terminer();
     } else {
-      _pages.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      _pages.nextPage(duration: _duree, curve: Curves.easeOut);
     }
   }
+
+  void _revoir() => _pages.animateToPage(0, duration: _duree, curve: Curves.easeOut);
 
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: CouleursMarque.fondPresentation,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _BarreHaut(montrerPasser: _pageActuelle < _contenus.length - 1, surPasser: _terminer),
               Expanded(
                 child: PageView(
                   controller: _pages,
                   onPageChanged: (page) => setState(() => _pageActuelle = page),
-                  children: [for (final illustration in _illustrations) _Panneau(illustration)],
+                  children: [
+                    for (final contenu in _contenus) LinkyPresentation(animation: contenu.animation),
+                  ],
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
                 child: PiedPresentation(
                   contenu: _contenus[_pageActuelle],
                   page: _pageActuelle,
                   total: _contenus.length,
                   surSuivant: _suivant,
+                  surPasser: _terminer,
+                  surRevoir: _revoir,
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// Logo CNX Link à gauche, « Passer » en gris à droite ; hauteur fixe pour que
-// le logo ne bouge pas quand « Passer » disparaît.
-class _BarreHaut extends StatelessWidget {
-  const _BarreHaut({required this.montrerPasser, required this.surPasser});
-
-  final bool montrerPasser;
-  final VoidCallback surPasser;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
-      child: SizedBox(
-        height: 44,
-        child: Row(
-          children: [
-            Image.asset(
-              'assets/images/logo_cnx_link_v3.png',
-              height: 26,
-              semanticLabel: 'CNX Link',
-            ),
-            const Spacer(),
-            if (montrerPasser)
-              TextButton(
-                onPressed: surPasser,
-                style: TextButton.styleFrom(foregroundColor: CouleursMarque.ardoise),
-                child: Text('Passer', style: styleOutfit(graisse: 500)),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Panneau gris clair arrondi qui porte l'illustration, centrée.
-class _Panneau extends StatelessWidget {
-  const _Panneau(this.illustration);
-
-  final Widget illustration;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: CouleursMarque.grisFond,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: illustration,
-            ),
           ),
         ),
       ),
