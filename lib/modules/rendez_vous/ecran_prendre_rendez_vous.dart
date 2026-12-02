@@ -87,14 +87,17 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
     if (_connexionGoogleEnCours) setState(() => _connexionGoogleEnCours = false);
   }
 
-  // Ouvre la page Google de connexion de l'agenda dans le navigateur.
+  // Ouvre la page Google de connexion de l'agenda dans un onglet par-dessus
+  // l'appli (pas dans Chrome) : en le fermant, on revient sur le formulaire et
+  // le statut est relu. L'API renvoie vers le site après la connexion, faute
+  // d'adresse de retour vers l'appli.
   Future<void> _connecterGoogle() async {
     setState(() => _connexionGoogleEnCours = true);
     final resultat = await ref.read(depotRendezVousProvider).adresseConnexionGoogle();
     if (!mounted) return;
     final adresse = resultat is Succes<String> ? Uri.tryParse(resultat.donnee) : null;
     final ouvert =
-        adresse != null && await launchUrl(adresse, mode: LaunchMode.externalApplication);
+        adresse != null && await launchUrl(adresse, mode: LaunchMode.inAppBrowserView);
     if (!mounted) return;
     if (!ouvert) {
       setState(() => _connexionGoogleEnCours = false);
