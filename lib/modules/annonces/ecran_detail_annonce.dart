@@ -137,6 +137,7 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
     final annonces = ref.watch(annoncesProvider);
 
     return Scaffold(
+      backgroundColor: CouleursCnx.surface,
       body: Column(
         children: [
           const Entete(titre: 'Annonce', avecRetour: true),
@@ -186,95 +187,87 @@ class _EcranDetailAnnonceState extends ConsumerState<EcranDetailAnnonce> {
         ref.invalidate(commentairesAnnonceProvider(annonce.id));
         final _ = await ref.refresh(annoncesProvider.future);
       },
+      // Maquette « 19 · Détail » : le média en grand en haut, puis une feuille
+      // blanche aux coins arrondis qui le recouvre un peu.
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: EdgeInsets.zero,
         children: [
-          Container(
-            color: CouleursCnx.surface,
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            child: EnteteAnnonce(annonce: annonce, dateLongue: true),
-          ),
           if (video != null && !videoHebergee)
             ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
               child: LecteurVideoIntegre(adresse: video),
             )
           else if (aMedia)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-                minHeight: 200,
-              ),
-              child: MediaAnnonce(
-                annonce: annonce,
-                surLecture: videoHebergee
-                    ? () => lireVideo(context, url: annonce.urlMedia!, titre: annonce.titre)
-                    : null,
-              ),
+            // Image entière, à sa proportion : la fiche ne la recouvre plus.
+            MediaAnnonce(
+              annonce: annonce,
+              hauteurMax: MediaQuery.sizeOf(context).height * 0.6,
+              surLecture: videoHebergee
+                  ? () => lireVideo(context, url: annonce.urlMedia!, titre: annonce.titre)
+                  : null,
             ),
           Container(
             color: CouleursCnx.surface,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  annonce.titre.isEmpty ? 'Annonce' : annonce.titre,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.25),
-                ),
-                if (annonce.contenu.trim().isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  HtmlWidget(
-                    annonce.contenu,
-                    textStyle: const TextStyle(
-                      fontSize: 14.5,
-                      height: 1.6,
-                      color: Color(0xFF354155),
-                    ),
-                    onTapUrl: (lien) async {
-                      await ouvrirLien(GoRouter.of(context), lien);
-                      return true;
-                    },
-                  ),
-                ],
-                if (annonce.piecesJointes.isNotEmpty) ...[
-                  const SizedBox(height: 18),
-                  const _Intitule('PIÈCES JOINTES'),
-                  const SizedBox(height: 8),
-                  for (final piece in annonce.piecesJointes)
-                    _LignePieceJointe(
-                      piece: piece,
-                      enCours: _cheminEnCours == piece.chemin,
-                      surAppui: droits.telecharger && _cheminEnCours == null
-                          ? () => _ouvrirPieceJointe(piece)
-                          : null,
-                    ),
-                ],
-                const Divider(height: 32, color: Color(0xFFEEF0F2)),
-                if (annonce.estPubliee) ...[
-                  BarreReactions(
-                    idAnnonce: annonce.id,
-                    idUtilisateur: utilisateur.id,
-                    peutReagir: droits.reagir,
-                  ),
-                  if (droits.voirCommentaires) ...[
-                    const Divider(height: 32, color: Color(0xFFEEF0F2)),
-                    KeyedSubtree(
-                      key: _cleCommentaires,
-                      child: _commentaires(annonce, utilisateur, droits),
-                    ),
-                  ],
-                ] else
-                  const Text(
-                    "Réactions et commentaires disponibles une fois l'annonce publiée.",
-                    style: TextStyle(fontSize: 12.5, color: Color(0xFF8D97A5)),
-                  ),
-              ],
-            ),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            child: _contenu(annonce, utilisateur, droits),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _contenu(Annonce annonce, Utilisateur utilisateur, DroitsAnnonces droits) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EnteteAnnonce(annonce: annonce, dateLongue: true),
+        const SizedBox(height: 14),
+        Text(
+          annonce.titre.isEmpty ? 'Annonce' : annonce.titre,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, height: 1.15),
+        ),
+        if (annonce.contenu.trim().isNotEmpty) ...[
+          const SizedBox(height: 10),
+          HtmlWidget(
+            annonce.contenu,
+            textStyle: const TextStyle(fontSize: 14.5, height: 1.6, color: Color(0xFF354155)),
+            onTapUrl: (lien) async {
+              await ouvrirLien(GoRouter.of(context), lien);
+              return true;
+            },
+          ),
+        ],
+        if (annonce.piecesJointes.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          const _Intitule('PIÈCES JOINTES'),
+          const SizedBox(height: 8),
+          for (final piece in annonce.piecesJointes)
+            _LignePieceJointe(
+              piece: piece,
+              enCours: _cheminEnCours == piece.chemin,
+              surAppui: droits.telecharger && _cheminEnCours == null
+                  ? () => _ouvrirPieceJointe(piece)
+                  : null,
+            ),
+        ],
+        const Divider(height: 32, color: Color(0xFFEEF0F2)),
+        if (annonce.estPubliee) ...[
+          BarreReactions(
+            idAnnonce: annonce.id,
+            idUtilisateur: utilisateur.id,
+            peutReagir: droits.reagir,
+          ),
+          if (droits.voirCommentaires) ...[
+            const Divider(height: 32, color: Color(0xFFEEF0F2)),
+            KeyedSubtree(key: _cleCommentaires, child: _commentaires(annonce, utilisateur, droits)),
+          ],
+        ] else
+          const Text(
+            "Réactions et commentaires disponibles une fois l'annonce publiée.",
+            style: TextStyle(fontSize: 12.5, color: Color(0xFF8D97A5)),
+          ),
+      ],
     );
   }
 

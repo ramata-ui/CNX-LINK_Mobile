@@ -61,6 +61,7 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
     final droits = utilisateur == null ? null : DroitsAnnonces.de(utilisateur);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F6F5),
       body: Column(
         children: [
           const Entete(titre: 'Annonces', avecRetour: true),
@@ -182,25 +183,101 @@ class _EcranAnnoncesState extends ConsumerState<EcranAnnonces> {
               ),
             )
           else
-            for (final annonce in visibles)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: CibleVisite(
-                  nom: 'fil-annonces',
-                  child: CarteAnnonce(
-                    annonce: annonce,
-                    idUtilisateur: idUtilisateur,
-                    droits: droits,
-                    surOuverture: droits.ouvrir
-                        ? () => context.push(Routes.versDetailAnnonce(annonce.id))
-                        : null,
-                    surCommentaires: droits.ouvrir
-                        ? () =>
-                              context.push(Routes.versDetailAnnonce(annonce.id, commentaires: true))
-                        : null,
-                  ),
+            ..._sections(visibles, idUtilisateur, droits),
+        ],
+      ),
+    );
+  }
+
+  // « À la une » : la première annonce mise en avant, posée sur une pile si
+  // d'autres le sont aussi ; puis toutes les autres, de la plus récente à la plus ancienne.
+  List<Widget> _sections(List<Annonce> visibles, int idUtilisateur, DroitsAnnonces droits) {
+    final enAvant = visibles.where((a) => a.miseEnAvant).toList();
+    final une = enAvant.firstOrNull;
+    final suite = [
+      for (final a in visibles)
+        if (a != une) a,
+    ];
+    Widget carte(Annonce annonce) => CibleVisite(
+      nom: 'fil-annonces',
+      child: CarteAnnonce(
+        annonce: annonce,
+        idUtilisateur: idUtilisateur,
+        droits: droits,
+        surOuverture: droits.ouvrir
+            ? () => context.push(Routes.versDetailAnnonce(annonce.id))
+            : null,
+        surCommentaires: droits.ouvrir
+            ? () => context.push(Routes.versDetailAnnonce(annonce.id, commentaires: true))
+            : null,
+      ),
+    );
+    return [
+      if (une != null) ...[
+        _TitreSection(titre: 'À la une', compte: '${visibles.length} annonces'),
+        _Pile(epaisseur: enAvant.length > 1 ? 2 : 0, child: carte(une)),
+        if (suite.isNotEmpty) const _TitreSection(titre: 'Toutes les annonces'),
+      ] else
+        _TitreSection(titre: 'Toutes les annonces', compte: '${visibles.length} annonces'),
+      for (final annonce in suite)
+        Padding(padding: const EdgeInsets.only(bottom: 14), child: carte(annonce)),
+    ];
+  }
+}
+
+class _TitreSection extends StatelessWidget {
+  const _TitreSection({required this.titre, this.compte});
+
+  final String titre;
+  final String? compte;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 6, 2, 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Expanded(
+            child: Text(titre, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          ),
+          if (compte != null)
+            Text(compte!, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
+        ],
+      ),
+    );
+  }
+}
+
+// Carte posée sur une pile de cartes plus étroites, comme un paquet.
+class _Pile extends StatelessWidget {
+  const _Pile({required this.epaisseur, required this.child});
+
+  final int epaisseur;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 18, top: epaisseur * 10.0),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (var i = epaisseur; i > 0; i--)
+            Positioned(
+              left: 14.0 * i,
+              right: 14.0 * i,
+              top: -10.0 * i,
+              height: 40,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: i == 1 ? 0.85 : 0.6),
+                  borderRadius: BorderRadius.circular(22),
                 ),
               ),
+            ),
+          child,
         ],
       ),
     );
@@ -289,12 +366,11 @@ class _Pilule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final couleur = actif ? CouleursCnx.primaire : CouleursCnx.texte;
+    // Comme la maquette : pilule blanche, noire quand un filtre est choisi.
+    final couleur = actif ? Colors.white : CouleursCnx.texte;
     return Material(
-      color: actif ? CouleursCnx.primaireClair : CouleursCnx.surface,
-      shape: StadiumBorder(
-        side: BorderSide(color: actif ? CouleursCnx.primaireVif : const Color(0xFFE5E7EB)),
-      ),
+      color: actif ? const Color(0xFF231F20) : CouleursCnx.surface,
+      shape: const StadiumBorder(),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: () {
