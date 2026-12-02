@@ -6,10 +6,11 @@ import '../../noyau/format/format_cnx.dart';
 // pendant le chargement ou si l'image ne vient pas. Couleur fixe pour une même
 // personne (mêmes couleurs que la messagerie du site web).
 class AvatarInitiales extends StatelessWidget {
-  const AvatarInitiales({super.key, required this.nom, this.photo});
+  const AvatarInitiales({super.key, required this.nom, this.photo, this.taille = 46});
 
   final String nom;
   final String? photo;
+  final double taille;
 
   static const _couleurs = [
     Color(0xFF077A44),
@@ -33,13 +34,13 @@ class AvatarInitiales extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CircleAvatar(
-      radius: 23,
+      radius: taille / 2,
       backgroundColor: _couleur(nom),
       foregroundImage: photo == null ? null : NetworkImage(photo!),
       onForegroundImageError: photo == null ? null : (_, _) {},
       child: Text(
         FormatCnx.initiales(nom),
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+        style: TextStyle(fontSize: taille * 0.33, fontWeight: FontWeight.w700, color: Colors.white),
       ),
     );
   }

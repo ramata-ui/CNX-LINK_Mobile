@@ -12,12 +12,12 @@ import '../../noyau/fichiers/gestion_fichiers.dart';
 import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
-import 'carte_requete.dart';
 import 'conversation_requete.dart';
 import 'depot_support.dart';
 import 'menu_actions_requete.dart';
 import 'modeles_support.dart';
 import 'regles_support.dart';
+import 'widgets/entete_conversation_requete.dart';
 
 // Conversation d'une requête en plein écran, comme la messagerie du site web sur
 // téléphone : la requête ouvre le fil au nom de son auteur, puis les messages.
@@ -72,32 +72,28 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
     final requete = ref.watch(requeteProvider(widget.idRequete));
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
     final chargee = requete.value;
-    // Comme le site web : le nom de l'interlocuteur en titre, pas le numéro de ticket.
-    final titre = chargee == null || utilisateur == null
-        ? 'Conversation'
-        : interlocuteurRequete(chargee, utilisateur);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F6F5),
       body: Column(
         children: [
-          Entete(
-            titre: titre,
-            avecRetour: true,
-            afficherNotifications: false,
-            action: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BoutonRond(
-                  icone: Icons.info_outline_rounded,
-                  libelle: 'Détail de la requête',
-                  surAppui: () => context.push(Routes.versConversation(widget.idRequete)),
-                ),
-                if (chargee != null && utilisateur != null) ...[
-                  const SizedBox(width: 8),
-                  MenuActionsRequete(requete: chargee, moi: utilisateur),
-                ],
+          EnteteConversationRequete(
+            requete: chargee,
+            interlocuteur: chargee == null || utilisateur == null
+                ? null
+                : interlocuteurRequete(chargee, utilisateur),
+            surRetour: () => context.canPop() ? context.pop() : context.go(Routes.requetes),
+            actions: [
+              BoutonRond(
+                icone: Icons.info_outline_rounded,
+                libelle: 'Détail de la requête',
+                surAppui: () => context.push(Routes.versConversation(widget.idRequete)),
+              ),
+              if (chargee != null && utilisateur != null) ...[
+                const SizedBox(width: 8),
+                MenuActionsRequete(requete: chargee, moi: utilisateur),
               ],
-            ),
+            ],
           ),
           Expanded(
             child: AffichageAsynchrone(
@@ -121,7 +117,7 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
 
                 return Column(
                   children: [
-                    _Bandeau(requete: requete),
+                    if (requete.nomProjet != null) _Projet(nom: requete.nomProjet!),
                     Expanded(
                       child: commentaires.isLoading && !commentaires.hasValue
                           ? const AffichageChargement(forme: FormeSquelette.conversation)
@@ -136,13 +132,32 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
                               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                               itemCount: fil.length,
                               itemBuilder: (_, index) {
-                                final message = fil[fil.length - 1 - index];
-                                return BulleCommentaire(
-                                  commentaire: message,
-                                  estMoi:
-                                      message.idAuteur != null &&
-                                      message.idAuteur == utilisateur.id,
-                                  surPiece: droits.telecharger ? _ouvrirPiece : null,
+                                final rang = fil.length - 1 - index;
+                                final message = fil[rang];
+                                final precedent = rang > 0 ? fil[rang - 1] : null;
+                                final jour = message.date;
+                                // Nouveau jour : séparateur ; nouvel auteur ou nouveau jour : son nom.
+                                final nouveauJour =
+                                    jour != null &&
+                                    (precedent?.date == null ||
+                                        !DateUtils.isSameDay(precedent!.date, jour));
+                                final nouvelAuteur =
+                                    precedent == null ||
+                                    precedent.idAuteur != message.idAuteur ||
+                                    precedent.nomAuteur != message.nomAuteur;
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (nouveauJour) SeparateurJour(jour: jour),
+                                    BulleCommentaire(
+                                      commentaire: message,
+                                      estMoi:
+                                          message.idAuteur != null &&
+                                          message.idAuteur == utilisateur.id,
+                                      avecAuteur: nouvelAuteur || nouveauJour,
+                                      surPiece: droits.telecharger ? _ouvrirPiece : null,
+                                    ),
+                                  ],
                                 );
                               },
                             ),
@@ -168,46 +183,41 @@ class _EcranConversationRequeteState extends ConsumerState<EcranConversationRequ
   }
 }
 
-// Objet, projet et statut de la requête, au-dessus du fil.
-class _Bandeau extends StatelessWidget {
-  const _Bandeau({required this.requete});
+// Projet de la requête, en petite pastille sous l'en-tête.
+class _Projet extends StatelessWidget {
+  const _Projet({required this.nom});
 
-  final RequeteSupport requete;
+  final String nom;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      decoration: const BoxDecoration(
-        color: CouleursCnx.surface,
-        border: Border(bottom: BorderSide(color: CouleursCnx.bordure)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  requete.sujet.isEmpty ? 'Sans objet' : requete.sujet,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(
+          color: CouleursCnx.primaireClair,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.work_outline_rounded, size: 14, color: Color(0xFF0F5B36)),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                'Projet $nom',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF0F5B36),
                 ),
-                if (requete.nomProjet != null)
-                  Text(
-                    'Projet ${requete.nomProjet}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
-                  ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          PastilleStatutRequete(statut: requete.statut),
-        ],
+          ],
+        ),
       ),
     );
   }

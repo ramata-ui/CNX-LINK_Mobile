@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/theme/couleurs.dart';
 import 'avatar_initiales.dart';
-import 'carte_requete.dart';
 import 'depot_support.dart';
 import 'modeles_support.dart';
 import 'regles_support.dart';
@@ -30,23 +29,33 @@ class ListeConversations extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final triees = [...requetes]..sort((a, b) => _activite(b).compareTo(_activite(a)));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final requete in triees)
-          InkWell(
-            onTap: () => surAppui(requete),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: _LigneConversation(
-                requete: requete,
-                nom: interlocuteurRequete(requete, moi),
-                idPhoto: idPhotoInterlocuteur(requete, moi),
-                date: dateListeRequete(_activite(requete)),
+    // Maquette « 16 » : un bloc blanc d'un bord à l'autre, une ligne fine entre
+    // les requêtes, fond vert très pâle sur celles qui ont des non-lus.
+    return Material(
+      color: CouleursCnx.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, requete) in triees.indexed) ...[
+            if (index > 0) const Divider(height: 1, color: Color(0xFFEEF0F3)),
+            Ink(
+              color: requete.nonLus > 0 ? const Color(0xFFF7FBF9) : CouleursCnx.surface,
+              child: InkWell(
+                onTap: () => surAppui(requete),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  child: _LigneConversation(
+                    requete: requete,
+                    nom: interlocuteurRequete(requete, moi),
+                    idPhoto: idPhotoInterlocuteur(requete, moi),
+                    date: dateListeRequete(_activite(requete)),
+                  ),
+                ),
               ),
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }
@@ -69,69 +78,66 @@ class _LigneConversation extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nonLu = requete.nonLus > 0;
-    final objet = [
-      requete.sujet.isEmpty ? 'Sans objet' : requete.sujet,
-      ?requete.nomProjet,
-    ].join(' · ');
     final photo = idPhoto == null ? null : ref.watch(photoCompteProvider(idPhoto!)).value;
+    final (_, couleurStatut) = couleursStatut(requete.statut);
 
+    // Objet en titre, puis l'interlocuteur et le statut (en couleur), et le
+    // projet s'il y en a un ; l'heure et les non-lus à droite.
     return Row(
       children: [
-        AvatarInitiales(nom: nom, photo: photo),
+        AvatarInitiales(nom: nom, photo: photo, taille: 48),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      nom,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: CouleursCnx.texte,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    date,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: nonLu ? FontWeight.w700 : FontWeight.w400,
-                      color: nonLu ? CouleursCnx.primaireVif : const Color(0xFF8D97A5),
-                    ),
-                  ),
-                ],
+              Text(
+                requete.sujet.isEmpty ? 'Sans objet' : requete.sujet,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: nonLu ? FontWeight.w700 : FontWeight.w500,
+                  color: CouleursCnx.texte,
+                ),
               ),
               const SizedBox(height: 3),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      objet,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: nonLu ? FontWeight.w600 : FontWeight.w400,
-                        color: nonLu ? CouleursCnx.texte : CouleursCnx.texteSecondaire,
-                      ),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: '$nom · '),
+                    TextSpan(
+                      text: libelleStatut(requete.statut),
+                      style: TextStyle(color: couleurStatut, fontWeight: FontWeight.w600),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (nonLu)
-                    _NonLusVert(nombre: requete.nonLus)
-                  else
-                    PastilleStatutRequete(statut: requete.statut),
-                ],
+                    if (requete.nomProjet != null) TextSpan(text: ' · ${requete.nomProjet}'),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  color: nonLu ? const Color(0xFF3B4256) : CouleursCnx.texteSecondaire,
+                ),
               ),
             ],
           ),
+        ),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              date,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: nonLu ? FontWeight.w600 : FontWeight.w400,
+                color: nonLu ? CouleursCnx.primaire : CouleursCnx.texteSecondaire,
+              ),
+            ),
+            const SizedBox(height: 6),
+            if (nonLu) _NonLusVert(nombre: requete.nonLus) else const SizedBox(height: 22),
+          ],
         ),
       ],
     );
