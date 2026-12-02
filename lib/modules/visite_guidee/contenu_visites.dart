@@ -224,11 +224,11 @@ final listeVisites = <VisiteGuidee>[
             'Donnez un titre, choisissez « En ligne » ou « Présentiel », puis un jour et un horaire parmi les créneaux ouverts.',
       ),
       EtapeVisite(
-        id: 'filtres',
-        cible: 'filtres-rendez-vous',
-        titre: 'Période et statut',
+        id: 'jours',
+        cible: 'jours-rendez-vous',
+        titre: 'Vos jours',
         texte:
-            'Choisissez la période (Aujourd’hui, À venir, Passés…) et le statut des rendez-vous affichés.',
+            'Touchez un jour pour voir ses rendez-vous. « Voir le mois » ouvre le calendrier complet ; dessous, vos rendez-vous à venir puis l’historique.',
       ),
     ],
   ),

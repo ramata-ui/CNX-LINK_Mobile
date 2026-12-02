@@ -245,3 +245,74 @@ String libelleHoraire(RendezVous rendezVous) {
       '${d.hour.toString().padLeft(2, '0')}h${d.minute.toString().padLeft(2, '0')}';
   return '${FormatCnx.jourComplet(rendezVous.debut)}, ${heure(rendezVous.debut)} – ${heure(rendezVous.fin)}';
 }
+
+// ----- Historique -----
+
+// Comme le site web : rendez-vous passés, ou terminés avant leur heure de fin.
+bool estDansHistorique(RendezVous rendezVous, {DateTime? maintenant}) =>
+    rendezVous.statut == 'completed' ||
+    correspondALaPeriode(rendezVous, PeriodeRendezVous.passes, maintenant: maintenant);
+
+// Filtre « Statut » du panneau Historique du site web.
+enum FiltreHistorique {
+  tous('Tous les statuts'),
+  termines('Terminés'),
+  annules('Annulés'),
+  nonClotures('Passés non clôturés');
+
+  const FiltreHistorique(this.libelle);
+
+  final String libelle;
+}
+
+bool correspondAuFiltreHistorique(RendezVous rendezVous, FiltreHistorique filtre) =>
+    switch (filtre) {
+      FiltreHistorique.tous => true,
+      FiltreHistorique.termines => rendezVous.statut == 'completed',
+      FiltreHistorique.annules => rendezVous.statut == 'cancelled',
+      FiltreHistorique.nonClotures =>
+        rendezVous.statut != 'completed' && rendezVous.statut != 'cancelled',
+    };
+
+// Membres d'un rendez-vous : organisateur puis invités, sans doublon.
+List<String> membresRendezVous(RendezVous rendezVous) => {
+  ?rendezVous.nomOrganisateur,
+  for (final invite in rendezVous.invites) invite.nomAffiche,
+}.toList();
+
+// Recherche du site web : objet, projet ou membre, sans tenir compte des accents.
+bool correspondALaRechercheHistorique(RendezVous rendezVous, String recherche) {
+  final terme = _sansAccents(recherche.trim());
+  if (terme.isEmpty) return true;
+  return [
+    rendezVous.titre,
+    rendezVous.nomProjet ?? '',
+    ...membresRendezVous(rendezVous),
+  ].any((valeur) => _sansAccents(valeur).contains(terme));
+}
+
+String _sansAccents(String texte) => texte
+    .toLowerCase()
+    .replaceAll(RegExp('[éèêë]'), 'e')
+    .replaceAll(RegExp('[àâä]'), 'a')
+    .replaceAll(RegExp('[îï]'), 'i')
+    .replaceAll(RegExp('[ôö]'), 'o')
+    .replaceAll(RegExp('[ùûü]'), 'u')
+    .replaceAll('ç', 'c');
+
+// ----- Google Meet -----
+
+// Comme le site web : Google Meet impossible si l'organisateur du créneau (ou,
+// sans organisateur connu, tous) n'a pas connecté son Google Agenda. Sans la
+// liste des organisateurs, rien n'est bloqué.
+bool estMeetIndisponible({
+  required bool enLigne,
+  required String outilVisio,
+  required int? idOrganisateur,
+  required Map<int, bool>? agendas,
+}) {
+  if (!enLigne || outilVisio != 'google_meet' || agendas == null) return false;
+  final agenda = idOrganisateur == null ? null : agendas[idOrganisateur];
+  if (agenda != null) return !agenda;
+  return agendas.isNotEmpty && agendas.values.every((connecte) => !connecte);
+}
