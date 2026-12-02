@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../composants/boutons.dart';
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
 import '../../composants/messages.dart';
@@ -14,8 +13,13 @@ import '../../noyau/theme/couleurs.dart';
 import '../visite_guidee/cible_visite.dart';
 import 'depot_profil.dart';
 import 'feuilles_securite.dart';
+import 'widgets/elements_parametres.dart';
 
-// Paramètres, comme les paramètres du site web : notifications et sécurité.
+// Notifications & sécurité (maquette « 29 »), mêmes réglages que le site : cartes
+// Notifications (push avec la notification de test, e-mail), Sécurité (mot de
+// passe, adresse e-mail, double authentification, codes de récupération) et Mon
+// compte (statut, dernière connexion). Pas de bouton « Enregistrer » : chaque
+// interrupteur s'enregistre tout de suite, comme sur le site.
 class EcranParametres extends ConsumerWidget {
   const EcranParametres({super.key});
 
@@ -24,14 +28,36 @@ class EcranParametres extends ConsumerWidget {
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
 
     return Scaffold(
-      backgroundColor: CouleursCnx.fondEcran,
+      backgroundColor: const Color(0xFFF4F6F5),
       body: Column(
         children: [
           const Entete(titre: 'Notifications & sécurité', avecRetour: true),
           Expanded(
             child: utilisateur == null
                 ? const AffichageChargement(forme: FormeSquelette.fiche)
-                : _Securite(utilisateur: utilisateur),
+                : RefreshIndicator(
+                    color: CouleursCnx.primaire,
+                    onRefresh: () async {
+                      ref.invalidate(preferenceEmailProvider);
+                      ref.invalidate(doubleAuthentificationProvider);
+                      await ref.read(utilisateurConnecteProvider.notifier).recharger();
+                    },
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                      children: [
+                        const TitreSectionParametres('Notifications'),
+                        const CibleVisite(nom: 'parametres-notifications', child: _Notifications()),
+                        const TitreSectionParametres('Sécurité'),
+                        CibleVisite(
+                          nom: 'parametres-securite',
+                          child: _Securite(utilisateur: utilisateur),
+                        ),
+                        const TitreSectionParametres('Mon compte'),
+                        _MonCompte(utilisateur: utilisateur),
+                      ],
+                    ),
+                  ),
           ),
         ],
       ),
@@ -39,163 +65,7 @@ class EcranParametres extends ConsumerWidget {
   }
 }
 
-class _Carte extends StatelessWidget {
-  const _Carte({required this.enfants});
-
-  final List<Widget> enfants;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: CouleursCnx.surface,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFFEDEFF2)),
-    ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: enfants),
-  );
-}
-
-const _styleTitre = TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
-const _styleTexte = TextStyle(fontSize: 13, height: 1.4, color: CouleursCnx.texteSecondaire);
-
-class _BoutonChanger extends StatelessWidget {
-  const _BoutonChanger({required this.surAppui, this.libelle = 'Changer'});
-
-  final VoidCallback surAppui;
-  final String libelle;
-
-  @override
-  Widget build(BuildContext context) => OutlinedButton(
-    onPressed: surAppui,
-    style: OutlinedButton.styleFrom(
-      foregroundColor: CouleursCnx.texte,
-      minimumSize: const Size(0, 44),
-      side: const BorderSide(color: Color(0xFFE5E7EB)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      textStyle: Theme.of(
-        context,
-      ).textTheme.labelLarge?.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
-    ),
-    child: Text(libelle),
-  );
-}
-
-// ----- Notifications & sécurité -----
-
-class _Securite extends ConsumerWidget {
-  const _Securite({required this.utilisateur});
-
-  final Utilisateur utilisateur;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final u = utilisateur;
-    return RefreshIndicator(
-      color: CouleursCnx.primaire,
-      onRefresh: () async {
-        ref.invalidate(preferenceEmailProvider);
-        ref.invalidate(doubleAuthentificationProvider);
-        await ref.read(utilisateurConnecteProvider.notifier).recharger();
-      },
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-        children: [
-          const CibleVisite(nom: 'parametres-notifications', child: _Notifications()),
-          const SizedBox(height: 12),
-          CibleVisite(
-            nom: 'parametres-securite',
-            child: _Carte(
-              enfants: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Mot de passe', style: _styleTitre),
-                          Text(
-                            u.motDePasseModifieLe == null
-                                ? 'Jamais modifié'
-                                : 'Modifié le ${FormatCnx.dateLongue(u.motDePasseModifieLe!)}',
-                            style: _styleTexte,
-                          ),
-                        ],
-                      ),
-                    ),
-                    _BoutonChanger(surAppui: () => ouvrirChangementMotDePasse(context)),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Adresse email', style: _styleTitre),
-                          Text(
-                            u.email,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _styleTexte,
-                          ),
-                        ],
-                      ),
-                    ),
-                    _BoutonChanger(surAppui: () => ouvrirChangementEmail(context, u.email)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          const _DoubleAuthentification(),
-          const SizedBox(height: 12),
-          _Carte(
-            enfants: [
-              const Text('Informations de sécurité', style: _styleTitre),
-              const SizedBox(height: 12),
-              _Information(libelle: 'Statut du compte', valeur: u.estActif ? 'Actif' : 'Inactif'),
-              if (u.derniereConnexion != null)
-                _Information(
-                  libelle: 'Dernière connexion',
-                  valeur:
-                      '${FormatCnx.dateLongue(u.derniereConnexion!)} à ${FormatCnx.heure(u.derniereConnexion!)}',
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Information extends StatelessWidget {
-  const _Information({required this.libelle, required this.valeur});
-
-  final String libelle;
-  final String valeur;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Row(
-      children: [
-        Expanded(child: Text(libelle, style: _styleTexte)),
-        Text(
-          valeur,
-          style: const TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-            color: CouleursCnx.texteCorps,
-          ),
-        ),
-      ],
-    ),
-  );
-}
+// ----- Notifications -----
 
 class _Notifications extends ConsumerStatefulWidget {
   const _Notifications();
@@ -276,144 +146,204 @@ class _NotificationsState extends ConsumerState<_Notifications> {
     final valeurPush = _pushEnCours ?? _pushActif ?? utilisateur?.pushAcceptes ?? false;
     // Android seulement : l'iPhone attend la clé APNs du compte Apple de CNX 4.0.
     final pushPossible = pushDisponible && utilisateur != null;
-    return _Carte(
-      enfants: [
-        Row(
-          children: [
-            const Expanded(child: Text('Notifications Push', style: _styleTitre)),
-            Switch(
-              value: valeurPush,
-              activeTrackColor: CouleursCnx.primaire,
-              onChanged: pushPossible && _pushEnCours == null
-                  ? (activer) => _basculerPush(utilisateur.id, activer)
-                  : null,
-            ),
-          ],
-        ),
-        Text(
-          pushPossible
-              ? 'Alertes sur ce téléphone, même quand CNX Link est fermée.'
-              : 'Disponibles sur les téléphones Android.',
-          style: _styleTexte,
-        ),
-        if (pushPossible && valeurPush) ...[
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _testEnCours ? null : _envoyerTest,
-              style: TextButton.styleFrom(
-                foregroundColor: CouleursCnx.primaire,
-                padding: EdgeInsets.zero,
-              ),
-              icon: _testEnCours
-                  ? const SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.notifications_active_outlined, size: 18),
-              label: const Text(
-                'Envoyer une notification de test',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
+
+    return CarteParametres(
+      lignes: [
+        LigneParametre(
+          icone: Icons.phone_android_rounded,
+          titre: 'Notifications push',
+          precision: Text(
+            pushPossible
+                ? 'Alertes sur ce téléphone, même appli fermée'
+                : 'Disponibles sur les téléphones Android',
           ),
-        ],
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            const Expanded(child: Text('Notifications Email', style: _styleTitre)),
-            Switch(
-              value: valeurEmail,
-              activeTrackColor: CouleursCnx.primaire,
-              onChanged: email.hasValue && _emailEnCours == null ? _basculerEmail : null,
-            ),
-          ],
+          droite: InterrupteurParametre(
+            valeur: valeurPush,
+            enCours: _pushEnCours != null,
+            surChangement: pushPossible
+                ? (activer) => _basculerPush(utilisateur.id, activer)
+                : null,
+          ),
+          dessous: pushPossible && valeurPush
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: _testEnCours ? null : _envoyerTest,
+                    style: TextButton.styleFrom(
+                      foregroundColor: CouleursCnx.primaire,
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 36),
+                    ),
+                    child: Text(
+                      _testEnCours ? 'Envoi…' : 'Envoyer une notification de test',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                )
+              : null,
         ),
-        const Text(
-          'Messages de projet, requêtes, rendez-vous et mises à jour importantes.',
-          style: _styleTexte,
+        LigneParametre(
+          icone: Icons.mail_outline_rounded,
+          titre: 'Notifications e-mail',
+          precision: const Text('Projets, requêtes, rendez-vous et mises à jour importantes'),
+          droite: InterrupteurParametre(
+            valeur: valeurEmail,
+            enCours: _emailEnCours != null,
+            surChangement: email.hasValue ? _basculerEmail : null,
+          ),
         ),
       ],
     );
   }
 }
 
-class _DoubleAuthentification extends ConsumerWidget {
-  const _DoubleAuthentification();
+// ----- Sécurité -----
+
+class _Securite extends ConsumerWidget {
+  const _Securite({required this.utilisateur});
+
+  final Utilisateur utilisateur;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final u = utilisateur;
     final statut = ref.watch(doubleAuthentificationProvider);
     final activee = statut.value?.activee ?? false;
     final enAttente = statut.value?.enAttenteConfirmation ?? false;
-    final (fond, texte, libelle) = activee
-        ? (const Color(0xFFF2F8F5), CouleursCnx.primaire, 'Activée')
-        : (const Color(0xFFFDECEA), CouleursCnx.erreur, 'Désactivée');
 
-    return _Carte(
-      enfants: [
-        Row(
-          children: [
-            const Expanded(child: Text('Double authentification', style: _styleTitre)),
-            if (statut.hasValue)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(12)),
-                child: Text(
-                  libelle,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: texte),
-                ),
-              ),
-          ],
+    // Interrupteur de la double authentification : l'allumer ouvre l'activation
+    // (QR code puis code), l'éteindre demande le mot de passe.
+    void basculerDoubleAuthentification(bool activer) => activer
+        ? ouvrirActivationDoubleAuthentification(context, reprise: enAttente)
+        : ouvrirDesactivationDoubleAuthentification(context);
+
+    return CarteParametres(
+      lignes: [
+        LigneParametre(
+          icone: Icons.lock_outline_rounded,
+          titre: 'Mot de passe',
+          precision: Text(
+            u.motDePasseModifieLe == null
+                ? 'Jamais modifié'
+                : 'Modifié le ${FormatCnx.dateLongue(u.motDePasseModifieLe!)}',
+          ),
+          droite: const FlecheParametre(),
+          surAppui: () => ouvrirChangementMotDePasse(context),
         ),
-        const SizedBox(height: 6),
-        Text(
-          activee
-              ? 'Un code de votre application vous est demandé à chaque connexion.'
-              : 'Ajoutez une couche de sécurité avec un code à usage unique.',
-          style: _styleTexte,
+        LigneParametre(
+          icone: Icons.alternate_email_rounded,
+          titre: 'Adresse e-mail',
+          precision: Text(u.email, maxLines: 1, overflow: TextOverflow.ellipsis),
+          droite: const FlecheParametre(),
+          surAppui: () => ouvrirChangementEmail(context, u.email),
         ),
-        const SizedBox(height: 12),
-        if (statut.isLoading && !statut.hasValue)
-          const Center(
-            child: SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          )
-        else if (statut.hasError)
-          TextButton(
-            onPressed: () => ref.invalidate(doubleAuthentificationProvider),
-            child: const Text('Réessayer'),
-          )
-        else if (activee)
-          Row(
-            children: [
-              Expanded(
-                child: _BoutonChanger(
-                  libelle: 'Codes de récupération',
-                  surAppui: () => ouvrirCodesRecuperation(context),
+        LigneParametre(
+          icone: Icons.verified_user_outlined,
+          titre: 'Double authentification',
+          precision: statut.hasError
+              ? GestureDetector(
+                  onTap: () => ref.invalidate(doubleAuthentificationProvider),
+                  child: const Text(
+                    'Statut indisponible · Réessayer',
+                    style: TextStyle(color: CouleursCnx.erreur),
+                  ),
+                )
+              : Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: activee
+                            ? 'Activée'
+                            : enAttente
+                            ? 'Activation à terminer'
+                            : 'Désactivée',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: activee ? const Color(0xFF077A44) : CouleursCnx.erreur,
+                        ),
+                      ),
+                      TextSpan(
+                        text: activee ? ' · code à chaque connexion' : ' · code à usage unique',
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              TextButton(
-                onPressed: () => ouvrirDesactivationDoubleAuthentification(context),
-                style: TextButton.styleFrom(
-                  foregroundColor: CouleursCnx.erreur,
-                  minimumSize: const Size(0, 44),
-                ),
-                child: const Text('Désactiver', style: TextStyle(fontWeight: FontWeight.w600)),
-              ),
-            ],
-          )
-        else
-          BoutonPrincipal(
-            libelle: enAttente ? "Reprendre l'activation" : 'Activer',
-            surAppui: () => ouvrirActivationDoubleAuthentification(context, reprise: enAttente),
+          droite: InterrupteurParametre(
+            valeur: activee,
+            enCours: statut.isLoading && !statut.hasValue,
+            surChangement: statut.hasValue ? basculerDoubleAuthentification : null,
+          ),
+        ),
+        if (activee)
+          LigneParametre(
+            icone: Icons.key_outlined,
+            titre: 'Codes de récupération',
+            precision: const Text('Voir ou régénérer les 8 codes'),
+            droite: const FlecheParametre(),
+            surAppui: () => ouvrirCodesRecuperation(context),
           ),
       ],
     );
   }
+}
+
+// ----- Mon compte -----
+
+class _MonCompte extends StatelessWidget {
+  const _MonCompte({required this.utilisateur});
+
+  final Utilisateur utilisateur;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = utilisateur;
+    final connexion = u.derniereConnexion;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: CouleursCnx.surface,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _Valeur(
+              libelle: 'Statut du compte',
+              valeur: u.estActif ? 'Actif' : 'Inactif',
+              couleur: u.estActif ? const Color(0xFF077A44) : CouleursCnx.erreur,
+            ),
+          ),
+          if (connexion != null)
+            Expanded(
+              flex: 3,
+              child: _Valeur(
+                libelle: 'Dernière connexion',
+                valeur: '${FormatCnx.dateLongue(connexion)} à ${FormatCnx.heure(connexion)}',
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Valeur extends StatelessWidget {
+  const _Valeur({required this.libelle, required this.valeur, this.couleur = CouleursCnx.texte});
+
+  final String libelle;
+  final String valeur;
+  final Color couleur;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(libelle, style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire)),
+      Text(
+        valeur,
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: couleur),
+      ),
+    ],
+  );
 }
