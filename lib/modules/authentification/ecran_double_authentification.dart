@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../composants/linky.dart';
 import '../../composants/marque_landing.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
@@ -13,7 +12,7 @@ import 'modeles_authentification.dart';
 import 'style_acces.dart';
 
 // Deuxième étape de connexion pour un compte avec double authentification.
-// Même cadre que la connexion (Linky qui écrit en haut), mêmes textes que le site web.
+// Même cadre que la connexion (Linky qui salue en haut), mêmes textes que le site web.
 class EcranDoubleAuthentification extends ConsumerStatefulWidget {
   const EcranDoubleAuthentification({
     super.key,
@@ -85,7 +84,7 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
   @override
   Widget build(BuildContext context) {
     return EcranAcces(
-      linky: ExpressionLinky.ecrit,
+      animation: 'assets/images/linky/presentation/salue.webp',
       surRetour: () => context.pop(),
       carte: CarteAcces(
         enfants: [

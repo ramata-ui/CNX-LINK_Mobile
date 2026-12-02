@@ -6,16 +6,19 @@ import '../../../composants/marque_landing.dart';
 
 // En-tête des écrans d'accès : Linky au centre, posé sur une ellipse vert doux,
 // avec le logo et le nom « CNX Link » en haut à gauche (connexion) ou le bouton
-// retour rond à leur place.
+// retour rond à leur place. Avec `animation`, Linky est l'animation de la
+// présentation (son rond et son ombre compris, sans bonnet de Noël).
 class EnteteAcces extends StatelessWidget {
   const EnteteAcces({
     super.key,
     required this.linky,
+    this.animation,
     this.surRetour,
     this.avecNom = false,
   });
 
   final ExpressionLinky linky;
+  final String? animation;
   final VoidCallback? surRetour;
   final bool avecNom;
 
@@ -26,13 +29,23 @@ class EnteteAcces extends StatelessWidget {
       height: haut + 290,
       child: Stack(
         children: [
-          const Positioned(left: 0, right: 0, bottom: 8, child: Center(child: _Ellipse())),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 24,
-            child: Center(child: LinkyGrand(linky, taille: 220)),
-          ),
+          if (animation != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: haut + 40,
+              bottom: 0,
+              child: Center(child: ImageLinky.fichier(animation!, taille: 250)),
+            )
+          else ...[
+            const Positioned(left: 0, right: 0, bottom: 8, child: Center(child: _Ellipse())),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 24,
+              child: Center(child: LinkyGrand(linky, taille: 220)),
+            ),
+          ],
           if (avecNom) Positioned(left: 24, top: haut + 18, child: const _Marque()),
           if (surRetour != null)
             Positioned(left: 20, top: haut + 12, child: _BoutonRetour(surAppui: surRetour!)),

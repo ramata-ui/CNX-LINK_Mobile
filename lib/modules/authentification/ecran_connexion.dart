@@ -75,6 +75,8 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
   Widget build(BuildContext context) {
     return EcranAcces(
       avecNom: true,
+      // Même Linky qui salue que sur la première page de la présentation.
+      animation: 'assets/images/linky/presentation/salue.webp',
       carte: CarteAcces(
         enfants: [
           const EnteteCarteAcces(titre: 'Bon retour,\nconnectez-vous.'),

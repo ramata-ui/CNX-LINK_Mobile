@@ -23,6 +23,7 @@ class EcranAcces extends StatelessWidget {
     super.key,
     required this.carte,
     this.linky = ExpressionLinky.coucou,
+    this.animation,
     this.surRetour,
     this.sousCarte,
     this.avecNom = false,
@@ -30,6 +31,9 @@ class EcranAcces extends StatelessWidget {
 
   final Widget carte;
   final ExpressionLinky linky;
+
+  // Animation de la présentation à montrer à la place de `linky` (connexion).
+  final String? animation;
 
   // Texte affiché sous le formulaire.
   final Widget? sousCarte;
@@ -55,7 +59,12 @@ class EcranAcces extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                EnteteAcces(linky: linky, surRetour: surRetour, avecNom: avecNom),
+                EnteteAcces(
+                  linky: linky,
+                  animation: animation,
+                  surRetour: surRetour,
+                  avecNom: avecNom,
+                ),
                 Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 440),

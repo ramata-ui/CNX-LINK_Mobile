@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../composants/linky.dart';
 import '../../composants/marque_landing.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
@@ -61,7 +60,7 @@ class _EcranMotDePasseOublieState extends ConsumerState<EcranMotDePasseOublie> {
   @override
   Widget build(BuildContext context) {
     return EcranAcces(
-      linky: ExpressionLinky.reflechit,
+      animation: 'assets/images/linky/presentation/reflechit.webp',
       surRetour: _retourConnexion,
       carte: CarteAcces(enfants: _envoye ? _confirmation() : _formulaireSaisie()),
     );
