@@ -22,7 +22,8 @@ class CarteActiviteSemaine extends StatelessWidget {
       height: 178,
       padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
       decoration: BoxDecoration(color: _vert, borderRadius: BorderRadius.circular(22)),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,35 +37,37 @@ class CarteActiviteSemaine extends StatelessWidget {
               _PictoCourbe(),
             ],
           ),
-          Positioned(
-            left: 0,
-            bottom: 0,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$total',
-                  style: const TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w600,
-                    height: 1,
-                    color: Colors.white,
-                  ),
+          const Spacer(),
+          // Le chiffre et sa phrase à gauche, la mini-courbe à droite : jamais l'un sur l'autre.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$total',
+                      style: const TextStyle(
+                        fontSize: 40,
+                        fontWeight: FontWeight.w600,
+                        height: 1,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'élément${total > 1 ? 's' : ''} ces 7 derniers jours',
+                      style: const TextStyle(fontSize: 13.5, color: Color(0xE0FFFFFF)),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  'élément${total > 1 ? 's' : ''} ces 7 derniers jours',
-                  style: const TextStyle(fontSize: 13.5, color: Color(0xE0FFFFFF)),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            right: 0,
-            bottom: 0,
-            child: ExcludeSemantics(
-              child: CustomPaint(size: const Size(130, 74), painter: _MiniCourbe(valeurs)),
-            ),
+              ),
+              const SizedBox(width: 12),
+              ExcludeSemantics(
+                child: CustomPaint(size: const Size(110, 64), painter: _MiniCourbe(valeurs)),
+              ),
+            ],
           ),
         ],
       ),
