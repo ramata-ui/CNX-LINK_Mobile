@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../composants/linky.dart';
 import '../../noyau/format/format_cnx.dart';
@@ -11,14 +10,13 @@ import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
-import 'bulle_linky.dart';
 import 'conversation_linky.dart';
 import 'modeles_linky.dart';
 import 'regles_linky.dart';
 import 'texte_linky.dart';
-
-// Ligne du support, la même que celle du pied du menu.
-const _telephoneSupport = '+241 76 40 28 86';
+import 'widgets/accueil_linky.dart';
+import 'widgets/entete_linky.dart';
+import 'widgets/saisie_linky.dart';
 
 // Onglets de la barre du bas : un lien vers eux change d'onglet au lieu d'empiler une page.
 const _onglets = {
@@ -77,14 +75,6 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
     final routeur = GoRouter.of(context);
     _fermer();
     _onglets.contains(route) ? routeur.go(route) : routeur.push(route);
-  }
-
-  void _contacter(bool voitSupport) {
-    if (voitSupport) {
-      _fermerPuisOuvrir(Routes.requetes);
-    } else {
-      launchUrl(Uri.parse('tel:${_telephoneSupport.replaceAll(' ', '')}'));
-    }
   }
 
   @override
@@ -146,179 +136,55 @@ class _EcranLinkyState extends ConsumerState<EcranLinky> {
     ];
 
     return Scaffold(
-      backgroundColor: _fondConversation,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _EnteteLinky(
-              surNouvelle: messages.any((m) => !m.deLinky) ? _conversation.reinitialiser : null,
-              surFermer: _fermer,
-              surTerminer: () {
-                _conversation.reinitialiser();
-                _fermer();
-              },
-            ),
-            Expanded(
-              child: messages.isEmpty
-                  ? const _Accueil()
-                  // Inversée : la conversation part du bas et le dernier message reste visible.
-                  : ListView(
-                      controller: _defilement,
-                      reverse: true,
-                      padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
-                      children: [
-                        for (final element in elements.reversed)
-                          Padding(padding: const EdgeInsets.only(bottom: 10), child: element),
-                      ],
-                    ),
-            ),
-            // Questions proposées, au-dessus de la saisie, tant que rien n'a été demandé.
-            if (messages.isEmpty && questions.isNotEmpty)
-              SizedBox(
-                height: 44,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  children: [
-                    for (final q in questions)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8, bottom: 6),
-                        child: ActionChip(
-                          avatar: Icon(q.icone, size: 18, color: CouleursCnx.primaire),
-                          label: Text(q.texte),
-                          labelStyle: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: CouleursCnx.texte,
-                          ),
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: Color(0xFFE2E5E9)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                          onPressed: () => _envoyer(q.texte),
-                        ),
+      backgroundColor: const Color(0xFFF7FAF8),
+      body: DecoratedBox(
+        decoration: const BoxDecoration(gradient: _fondLinky),
+        child: SafeArea(
+          child: Column(
+            children: [
+              EnteteLinky(
+                enConversation: messages.isNotEmpty,
+                surNouvelle: messages.any((m) => !m.deLinky) ? _conversation.reinitialiser : null,
+                surFermer: _fermer,
+                surTerminer: () {
+                  _conversation.reinitialiser();
+                  _fermer();
+                },
+              ),
+              Expanded(
+                child: messages.isEmpty
+                    ? AccueilLinky(
+                        prenom: utilisateur?.prenom,
+                        questions: questions,
+                        surQuestion: _envoyer,
+                      )
+                    // Inversée : la conversation part du bas et le dernier message reste visible.
+                    : ListView(
+                        controller: _defilement,
+                        reverse: true,
+                        padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+                        children: [
+                          for (final element in elements.reversed)
+                            Padding(padding: const EdgeInsets.only(bottom: 12), child: element),
+                        ],
                       ),
-                  ],
-                ),
               ),
-            _Saisie(
-              controleur: _saisie,
-              enAttente: etat.enAttente,
-              surEnvoi: _envoyer,
-              surContact: () => _contacter(utilisateur?.peut('client.support') ?? false),
-            ),
-          ],
+              SaisieLinky(controleur: _saisie, enAttente: etat.enAttente, surEnvoi: _envoyer),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// Fond gris clair de la conversation, les réponses de Linky en bulles blanches.
-const _fondConversation = Color(0xFFF0F2F5);
-
-// En-tête d'une conversation, comme dans WhatsApp : retour, avatar, nom, menu.
-class _EnteteLinky extends StatelessWidget {
-  const _EnteteLinky({
-    required this.surNouvelle,
-    required this.surFermer,
-    required this.surTerminer,
-  });
-
-  final VoidCallback? surNouvelle;
-
-  // Retour : la conversation est gardée. Croix : elle est terminée, comme « Fermer » sur le site.
-  final VoidCallback surFermer;
-  final VoidCallback surTerminer;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: CouleursCnx.surface,
-      elevation: 0.5,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-        child: Row(
-          children: [
-            IconButton(
-              tooltip: 'Retour',
-              onPressed: surFermer,
-              icon: const Icon(Icons.arrow_back_rounded),
-            ),
-            const BouleLinky(taille: 40),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Linky', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                  Text(
-                    'Assistant IA · CNX LINK',
-                    style: TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire),
-                  ),
-                ],
-              ),
-            ),
-            PopupMenuButton<void>(
-              tooltip: 'Plus d’options',
-              icon: const Icon(Icons.more_vert_rounded),
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  enabled: surNouvelle != null,
-                  onTap: surNouvelle,
-                  child: const Row(
-                    children: [
-                      Icon(Icons.add_comment_outlined, size: 20),
-                      SizedBox(width: 12),
-                      Text('Nouvelle conversation'),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            IconButton(
-              tooltip: 'Fermer la conversation',
-              onPressed: surTerminer,
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Conversation vide : Linky salue et se présente au milieu de l'écran.
-class _Accueil extends StatelessWidget {
-  const _Accueil();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ImageLinky(ExpressionLinky.coucou, taille: 120, description: 'Linky vous salue'),
-            SizedBox(height: 10),
-            Text('Linky', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            SizedBox(height: 2),
-            Text(
-              'Assistant IA de CNX LINK',
-              style: TextStyle(fontSize: 13.5, color: CouleursCnx.texteSecondaire),
-            ),
-            SizedBox(height: 14),
-            Text(
-              messageAccueilLinky,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14.5, height: 1.45, color: CouleursCnx.texte),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+// Fond très clair aux taches vertes douces, comme la maquette.
+const _fondLinky = RadialGradient(
+  center: Alignment(0.85, -0.95),
+  radius: 1.2,
+  colors: [Color(0xFFCDEBDB), Color(0xFFF7FAF8)],
+  stops: [0, 0.55],
+);
 
 class _Bulle extends StatelessWidget {
   const _Bulle({
@@ -351,9 +217,9 @@ class _Bulle extends StatelessWidget {
                 decoration: const BoxDecoration(
                   color: CouleursCnx.primaire,
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
-                    bottomLeft: Radius.circular(16),
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                    bottomLeft: Radius.circular(20),
                     bottomRight: Radius.circular(4),
                   ),
                 ),
@@ -391,9 +257,9 @@ class _Bulle extends StatelessWidget {
                   border: erreur ? Border.all(color: const Color(0xFFF5C2BE)) : null,
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(4),
-                    topRight: Radius.circular(16),
-                    bottomLeft: Radius.circular(16),
-                    bottomRight: Radius.circular(16),
+                    topRight: Radius.circular(20),
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
                   ),
                 ),
                 child: erreur
@@ -490,107 +356,6 @@ class _CopierState extends State<_Copier> {
         await Future<void>.delayed(const Duration(milliseconds: 1500));
         if (mounted) setState(() => _copie = false);
       },
-    );
-  }
-}
-
-class _Saisie extends StatelessWidget {
-  const _Saisie({
-    required this.controleur,
-    required this.enAttente,
-    required this.surEnvoi,
-    required this.surContact,
-  });
-
-  final TextEditingController controleur;
-  final bool enAttente;
-  final VoidCallback surEnvoi;
-  final VoidCallback surContact;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: CouleursCnx.bordure)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: controleur,
-                    enabled: !enAttente,
-                    minLines: 1,
-                    maxLines: 5,
-                    maxLength: longueurMaxMessage,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => surEnvoi(),
-                    decoration: InputDecoration(
-                      hintText: 'Écrivez votre question',
-                      counterText: '',
-                      isDense: true,
-                      filled: true,
-                      fillColor: const Color(0xFFF3F4F6),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(22),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ValueListenableBuilder(
-                  valueListenable: controleur,
-                  builder: (context, valeur, _) {
-                    final actif = !enAttente && valeur.text.trim().isNotEmpty;
-                    return IconButton.filled(
-                      tooltip: 'Envoyer',
-                      onPressed: actif ? surEnvoi : null,
-                      style: IconButton.styleFrom(
-                        backgroundColor: CouleursCnx.primaire,
-                        disabledBackgroundColor: const Color(0xFFD1D5DB),
-                        fixedSize: const Size(46, 46),
-                      ),
-                      icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-                    );
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Text(
-                  'Ne saisissez pas de données personnelles ou confidentielles. ',
-                  style: TextStyle(fontSize: 11.5, color: CouleursCnx.texteSecondaire),
-                ),
-                GestureDetector(
-                  onTap: surContact,
-                  child: const Text(
-                    "Contacter l'équipe CNX",
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: CouleursCnx.primaire,
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
