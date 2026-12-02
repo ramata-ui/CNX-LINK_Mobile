@@ -83,6 +83,7 @@ class AffichageAsynchrone<T> extends StatelessWidget {
     required this.contenu,
     this.surReessai,
     this.formeChargement = FormeSquelette.liste,
+    this.chargement,
   });
 
   final AsyncValue<T> valeur;
@@ -90,11 +91,14 @@ class AffichageAsynchrone<T> extends StatelessWidget {
   final VoidCallback? surReessai;
   final FormeSquelette formeChargement;
 
+  // Squelette propre à l'écran, à la place de la forme générique.
+  final Widget? chargement;
+
   @override
   Widget build(BuildContext context) {
     return valeur.when(
       data: contenu,
-      loading: () => AffichageChargement(forme: formeChargement),
+      loading: () => chargement ?? AffichageChargement(forme: formeChargement),
       error: (erreur, _) => AffichageErreur(message: '$erreur', surReessai: surReessai),
     );
   }

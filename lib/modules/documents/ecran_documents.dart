@@ -20,6 +20,7 @@ import 'vues_documents.dart';
 import 'widgets/entete_niveau.dart';
 import 'widgets/feuille_depot.dart';
 import 'widgets/feuille_document.dart';
+import 'widgets/squelettes_documents.dart';
 
 // Onglet Documents, comme le module Documents du site web côté client :
 //   Mes documents
@@ -131,10 +132,11 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
           children: [
             Column(
               children: [
-                if (_chemin.isEmpty) const Entete(titre: 'Documents'),
+                // L'en-tête de l'appli reste en haut à tous les niveaux (il gère la barre d'état).
+                const Entete(titre: 'Documents'),
                 Expanded(
                   child: utilisateur == null || droits == null
-                      ? const AffichageChargement()
+                      ? const SqueletteRacineDocuments()
                       : _contenu(utilisateur, droits),
                 ),
               ],

@@ -12,6 +12,7 @@ import 'donnees_documents.dart';
 import 'regles_documents.dart';
 import 'widgets/chemise_dossier.dart';
 import 'widgets/documents_recents.dart';
+import 'widgets/squelettes_documents.dart';
 
 // Racine de l'onglet : « Mes documents » et ses grandes chemises,
 // Opportunités, Offres, Projets puis Autres, selon les droits du compte.
@@ -42,7 +43,7 @@ class RacineDocuments extends ConsumerWidget {
     }
     final pipeline = etapes.isEmpty ? null : ref.watch(elementsParEtapeProvider);
     final racine = modules.isEmpty ? null : ref.watch(noeudDocumentsProvider(''));
-    if (pipeline?.isLoading ?? false) return const AffichageChargement();
+    if (pipeline?.isLoading ?? false) return const SqueletteRacineDocuments();
     if (pipeline?.error case final erreur?) {
       return AffichageErreur(
         message: '$erreur',

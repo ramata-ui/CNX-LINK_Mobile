@@ -10,6 +10,7 @@ import 'modeles_documents.dart';
 import 'regles_documents.dart';
 import 'widgets/chemise_dossier.dart';
 import 'widgets/contenu_niveau.dart';
+import 'widgets/squelettes_documents.dart';
 
 // Ce que chaque niveau ouvert reçoit de l'écran : droits, affichage choisi,
 // en-tête (construit avec le nombre d'éléments) et ouverture d'un document.
@@ -43,6 +44,12 @@ class ContexteNiveau {
     return liste;
   }
 
+  // Squelette d'un dossier qui charge, sous son en-tête.
+  Widget get chargement => page(
+    compte: '',
+    contenu: SqueletteNiveauDocuments(enGrille: enGrille),
+  );
+
   Widget page({required String compte, required Widget contenu}) => Column(
     children: [
       entete(compte),
@@ -67,6 +74,7 @@ class VueZone extends ConsumerWidget {
     return AffichageAsynchrone(
       valeur: ref.watch(elementsParEtapeProvider),
       surReessai: () => ref.invalidate(elementsParEtapeProvider),
+      chargement: contexte.chargement,
       contenu: (parEtape) {
         final elements = parEtape[etape] ?? const <ElementPipeline>[];
         final dossiers = [
@@ -131,6 +139,7 @@ class VueElement extends ConsumerWidget {
     return AffichageAsynchrone(
       valeur: ref.watch(groupesElementProvider(cle)),
       surReessai: () => ref.invalidate(documentsElementProvider(cle)),
+      chargement: contexte.chargement,
       contenu: (groupes) {
         final visibles = [
           for (final groupe in groupes)
@@ -195,6 +204,7 @@ class VueCategorie extends ConsumerWidget {
     return AffichageAsynchrone(
       valeur: ref.watch(groupesElementProvider(cleElement)),
       surReessai: () => ref.invalidate(documentsElementProvider(cleElement)),
+      chargement: contexte.chargement,
       contenu: (groupes) {
         final documents = contexte.trierDocuments(
           (groupes.where((g) => g.cle == cle).firstOrNull?.documents ?? const <DocumentEspace>[])
@@ -234,6 +244,7 @@ class VueAutres extends ConsumerWidget {
     return AffichageAsynchrone(
       valeur: ref.watch(noeudDocumentsProvider('')),
       surReessai: () => ref.invalidate(noeudDocumentsProvider('')),
+      chargement: contexte.chargement,
       contenu: (racine) => contexte.page(
         compte: _pluriel(modules.length, 'dossier'),
         contenu: ContenuNiveau(
@@ -273,6 +284,7 @@ class VueNoeud extends ConsumerWidget {
     return AffichageAsynchrone(
       valeur: ref.watch(noeudDocumentsProvider(cle)),
       surReessai: () => ref.invalidate(noeudDocumentsProvider(cle)),
+      chargement: contexte.chargement,
       contenu: (noeud) {
         final vide = noeud.dossiers.isEmpty && noeud.documents.isEmpty;
         return contexte.page(
