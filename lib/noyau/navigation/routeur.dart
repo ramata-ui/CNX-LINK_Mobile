@@ -26,6 +26,7 @@ import '../../modules/profil/ecran_mes_informations.dart';
 import '../../modules/profil/ecran_parametres.dart';
 import '../../modules/profil/ecran_profil.dart';
 import '../../modules/rendez_vous/ecran_detail_rendez_vous.dart';
+import '../../modules/rendez_vous/ecran_historique_rendez_vous.dart';
 import '../../modules/rendez_vous/ecran_prendre_rendez_vous.dart';
 import '../../modules/rendez_vous/ecran_rendez_vous.dart';
 import '../../modules/rendez_vous/ecran_salle_visio.dart';
@@ -134,6 +135,10 @@ final routeurProvider = Provider<GoRouter>((ref) {
           idProjet: int.tryParse(etat.uri.queryParameters['projet'] ?? ''),
           idReferent: int.tryParse(etat.uri.queryParameters['referent'] ?? ''),
         ),
+      ),
+      GoRoute(
+        path: Routes.historiqueRendezVous,
+        builder: (_, _) => const EcranHistoriqueRendezVous(),
       ),
       GoRoute(
         path: Routes.salleVisio,

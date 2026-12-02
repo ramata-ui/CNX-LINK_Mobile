@@ -24,6 +24,7 @@ abstract final class Routes {
   // Pages ouvertes par-dessus les onglets
   static const ficheProjet = '/pipeline/:id';
   static const prendreRendezVous = '/rendez-vous/nouveau';
+  static const historiqueRendezVous = '/rendez-vous/historique';
   static const detailRendezVous = '/rendez-vous/:id';
   static const salleVisio = '/rendez-vous/:id/visio';
   static const requetes = '/requetes';

@@ -12,7 +12,7 @@ import 'modeles_authentification.dart';
 import 'style_acces.dart';
 
 // Deuxième étape de connexion pour un compte avec double authentification.
-// Même cadre que la connexion (bandeau vert, formulaire sur fond blanc), mêmes textes que le site web.
+// Même cadre que la connexion (Linky qui salue en haut), mêmes textes que le site web.
 class EcranDoubleAuthentification extends ConsumerStatefulWidget {
   const EcranDoubleAuthentification({
     super.key,
@@ -84,22 +84,24 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
   @override
   Widget build(BuildContext context) {
     return EcranAcces(
+      animation: 'assets/images/linky/presentation/salue.webp',
       surRetour: () => context.pop(),
       carte: CarteAcces(
         enfants: [
           EnteteCarteAcces(
-            titre: 'Vérification en deux étapes',
+            titre: 'Vérification\nen deux étapes',
             texte: _codeRecuperation
                 ? 'Saisissez un de vos codes de récupération (à usage unique).'
                 : "Ouvrez votre application d'authentification et saisissez le code à 6 chiffres.",
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
           Form(
             key: _formulaire,
             child: _codeRecuperation
                 ? ChampAcces(
                     key: const ValueKey('recuperation'),
                     libelle: 'Code de récupération',
+                    icone: Icons.key_rounded,
                     controleur: _code,
                     actionClavier: TextInputAction.done,
                     validation: (valeur) => valeur == null || valeur.trim().isEmpty
@@ -110,7 +112,7 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
                 : _ChampCode(controleur: _code, surValidation: _valider),
           ),
           const SizedBox(height: 18),
-          BoutonMarque(libelle: 'Vérifier', enChargement: _enCours, surAppui: _valider),
+          BoutonAcces(libelle: 'Vérifier', enChargement: _enCours, surAppui: _valider),
           const SizedBox(height: 8),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -145,7 +147,7 @@ class _EcranDoubleAuthentificationState extends ConsumerState<EcranDoubleAuthent
   }
 }
 
-// Champ du code à 6 chiffres, en gros caractères espacés.
+// Champ du code à 6 chiffres, chiffres espacés, avec l'icône bouclier.
 class _ChampCode extends StatelessWidget {
   const _ChampCode({required this.controleur, required this.surValidation});
 
@@ -154,24 +156,24 @@ class _ChampCode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChampAvecLibelle(
-      libelle: 'Code de vérification',
-      enfant: TextFormField(
-        key: const ValueKey('code'),
-        controller: controleur,
-        autofocus: true,
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        maxLength: 6,
-        autofillHints: const [AutofillHints.oneTimeCode],
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        cursorColor: CouleursMarque.vertCnx,
-        style: styleOutfit(taille: 20, graisse: 700, couleur: CouleursMarque.encre, espacement: 10),
-        decoration: decorationAcces(indication: '123456').copyWith(counterText: ''),
-        validator: (valeur) =>
-            valeur == null || valeur.length != 6 ? 'Le code contient 6 chiffres.' : null,
-        onFieldSubmitted: (_) => surValidation(),
-      ),
+    final decoration = decorationAcces(
+      indication: 'Code à 6 chiffres',
+      icone: Icons.verified_user_outlined,
+    );
+    return TextFormField(
+      key: const ValueKey('code'),
+      controller: controleur,
+      autofocus: true,
+      keyboardType: TextInputType.number,
+      maxLength: 6,
+      autofillHints: const [AutofillHints.oneTimeCode],
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      cursorColor: CouleursMarque.vertCnx,
+      style: styleOutfit(taille: 17, graisse: 600, couleur: CouleursMarque.encre, espacement: 6),
+      decoration: decoration.copyWith(counterText: ''),
+      validator: (valeur) =>
+          valeur == null || valeur.length != 6 ? 'Le code contient 6 chiffres.' : null,
+      onFieldSubmitted: (_) => surValidation(),
     );
   }
 }

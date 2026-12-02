@@ -108,6 +108,7 @@ class DepotRendezVous {
     required bool enLigne,
     required String adresse,
     required List<int> rappels,
+    String outilVisio = 'livekit',
     int? idProjet,
   }) => appelerApi(() async {
     final reponse = await _dio.post<dynamic>(
@@ -121,7 +122,7 @@ class DepotRendezVous {
         'end_at': creneau.fin.toUtc().toIso8601String(),
         'location_type': enLigne ? 'online' : 'physical',
         'physical_address': enLigne ? null : adresse.trim(),
-        'online_provider': enLigne ? 'livekit' : null,
+        'online_provider': enLigne ? outilVisio : null,
         'appointment_slot_id': creneau.idCreneau,
         'invitees': <Object>[],
         'reminder_offsets': rappels,
@@ -129,6 +130,48 @@ class DepotRendezVous {
       },
     );
     return RendezVous.depuisJson(_objet(reponse.data));
+  });
+
+  // GET /google-calendar/status : le compte a-t-il connecté son Google Agenda ?
+  Future<Resultat<bool>> googleAgendaConnecte() => appelerApi(() async {
+    final reponse = await _dio.get<dynamic>('/google-calendar/status');
+    final donnees = reponse.data is Map ? (reponse.data as Map)['data'] : null;
+    return donnees is Map && donnees['connected'] == true;
+  });
+
+  // GET /google-calendar/connect : adresse Google où connecter l'agenda (l'API ne redirige pas).
+  Future<Resultat<String>> adresseConnexionGoogle() => appelerApi(() async {
+    final reponse = await _dio.get<dynamic>('/google-calendar/connect');
+    final donnees = reponse.data is Map ? (reponse.data as Map)['data'] : null;
+    final adresse = donnees is Map ? donnees['auth_url'] : null;
+    if (adresse is! String || adresse.isEmpty) {
+      throw DioException(
+        requestOptions: reponse.requestOptions,
+        type: DioExceptionType.badResponse,
+        response: Response(
+          requestOptions: reponse.requestOptions,
+          statusCode: 500,
+          data: {'message': 'Connexion à Google Calendar impossible pour le moment.'},
+        ),
+      );
+    }
+    return adresse;
+  });
+
+  // GET /appointments/organizers?kind=client : organisateurs et état de leur
+  // Google Agenda (sans lui, pas de lien Google Meet). Identifiant → agenda connecté.
+  Future<Resultat<Map<int, bool>>> agendasOrganisateurs() => appelerApi(() async {
+    final reponse = await _dio.get<dynamic>(
+      '/appointments/organizers',
+      queryParameters: {'kind': 'client'},
+    );
+    final brut = reponse.data;
+    final liste = brut is List ? brut : (brut is Map ? brut['data'] : null);
+    return {
+      if (liste is List)
+        for (final o in liste.whereType<Map>())
+          if (o['id'] is int) o['id'] as int: o['google_calendar_connected'] == true,
+    };
   });
 
   // Décliner exige une raison.
@@ -172,6 +215,18 @@ class DepotRendezVous {
 final depotRendezVousProvider = Provider<DepotRendezVous>(
   (ref) => DepotRendezVous(ref.read(dioProvider)),
 );
+
+// Google Agenda du compte connecté ; en cas d'échec, considéré comme non connecté.
+final googleAgendaConnecteProvider = FutureProvider.autoDispose<bool>((ref) async {
+  final resultat = await ref.read(depotRendezVousProvider).googleAgendaConnecte();
+  return resultat is Succes<bool> && resultat.donnee;
+});
+
+// Agendas des organisateurs ; null si la liste est indisponible (pas de blocage alors).
+final agendasOrganisateursProvider = FutureProvider.autoDispose<Map<int, bool>?>((ref) async {
+  final resultat = await ref.read(depotRendezVousProvider).agendasOrganisateurs();
+  return resultat is Succes<Map<int, bool>> ? resultat.donnee : null;
+});
 
 final rendezVousProvider = FutureProvider<List<RendezVous>>((ref) async {
   return (await ref.read(depotRendezVousProvider).rendezVous()).deballer();

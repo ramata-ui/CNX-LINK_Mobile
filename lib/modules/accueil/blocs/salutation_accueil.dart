@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../composants/linky.dart';
 import '../../../noyau/theme/couleurs.dart';
 
-// Titre du tableau de bord : « Bonjour, Awa » et une phrase grise en dessous.
+// Titre du tableau de bord : « Bonjour, Awa » avec Linky qui fait coucou,
+// et une phrase grise en dessous.
 class SalutationAccueil extends StatelessWidget {
   const SalutationAccueil({super.key, required this.prenom});
 
@@ -14,16 +16,26 @@ class SalutationAccueil extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          nom.isEmpty ? 'Bonjour' : 'Bonjour, $nom',
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            height: 1.2,
-            color: CouleursCnx.texte,
-          ),
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                nom.isEmpty ? 'Bonjour' : 'Bonjour, $nom',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                  color: CouleursCnx.texte,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            const ImageLinky(ExpressionLinky.coucou),
+          ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         const Text(
           'Voici l’essentiel de votre activité.',
           style: TextStyle(fontSize: 14, color: CouleursCnx.texteSecondaire),

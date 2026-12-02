@@ -32,6 +32,12 @@ class _GraphiqueActiviteState extends State<GraphiqueActivite> {
     final choisi = points[(_pointChoisi ?? points.length - 1).clamp(0, points.length - 1)];
     final indexChoisi = points.indexOf(choisi);
 
+    return CarteTableau(
+      enfant: _contenu(points, total, choisi, indexChoisi),
+    );
+  }
+
+  Widget _contenu(List<PointActivite> points, int total, PointActivite choisi, int indexChoisi) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -168,9 +174,9 @@ class _Bascule extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          bouton('Semaine', surSemaine, true),
+          bouton('7 j', surSemaine, true),
           const SizedBox(width: 4),
-          bouton('Mois', !surSemaine, false),
+          bouton('30 j', !surSemaine, false),
         ],
       ),
     );

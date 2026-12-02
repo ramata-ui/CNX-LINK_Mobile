@@ -67,8 +67,22 @@ class DepotProfil {
     return valeur == null || valeur == true || valeur == 1;
   });
 
+  // PUT /preferences, comme le site web : seule une réponse « success » vaut
+  // enregistrement ; sinon l'erreur du serveur est affichée.
   Future<Resultat<void>> modifierPreferenceEmail(bool activer) => appelerApi(() async {
-    await _dio.put<dynamic>('/preferences', data: {'notif_mail': activer});
+    final reponse = await _dio.put<dynamic>('/preferences', data: {'notif_mail': activer});
+    final donnees = reponse.data;
+    if (donnees is Map && donnees['status'] != null && donnees['status'] != 'success') {
+      throw DioException(
+        requestOptions: reponse.requestOptions,
+        type: DioExceptionType.badResponse,
+        response: Response(
+          requestOptions: reponse.requestOptions,
+          statusCode: 400,
+          data: {'message': donnees['message'] ?? 'Erreur lors de la mise à jour.'},
+        ),
+      );
+    }
   });
 
   // Demande de changement d'e-mail en attente du compte, ou null.

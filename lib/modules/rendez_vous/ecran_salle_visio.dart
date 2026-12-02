@@ -6,13 +6,17 @@ import 'package:livekit_client/livekit_client.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/format/format_cnx.dart';
 import '../../noyau/theme/couleurs.dart';
+import 'barre_commandes_visio.dart';
 import 'depot_rendez_vous.dart';
+import 'vignette_visio.dart';
 
 // Salle de visio CNX-LINK d'un rendez-vous. Comme sur le site web, l'API donne un
 // jeton (POST /appointments/{id}/livekit-token) et le téléphone se connecte
 // directement au serveur LiveKit : l'API ne relaie jamais le son ni l'image.
 // Caméra frontale et micro activés à l'entrée ; une caméra ou un micro
-// indisponible n'empêche pas d'entrer dans la réunion.
+// indisponible n'empêche pas d'entrer dans la réunion. Affichage clair : titre du
+// rendez-vous et participants en haut, grande vignette de la personne qui parle,
+// les autres en dessous, commandes dans une pilule flottante.
 class EcranSalleVisio extends ConsumerStatefulWidget {
   const EcranSalleVisio({super.key, required this.idRendezVous});
 
@@ -146,7 +150,10 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
   @override
   Widget build(BuildContext context) {
     final local = _salle.localParticipant;
-    final participants = <Participant>[?local, ..._salle.remoteParticipants.values];
+    final distants = _salle.remoteParticipants.values.toList();
+    final participants = <Participant>[?local, ...distants];
+    final titre =
+        ref.watch(detailRendezVousProvider(widget.idRendezVous)).value?.titre ?? 'Visio CNX-LINK';
 
     return PopScope(
       canPop: false,
@@ -154,40 +161,33 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
         if (!aQuitte) _quitter();
       },
       child: Scaffold(
-        backgroundColor: CouleursCnx.nuit,
+        backgroundColor: const Color(0xFFE9EDF1),
         body: SafeArea(
-          child: Column(
+          child: Stack(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.videocam_rounded, color: Colors.white),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Visio CNX-LINK · ${participants.length} participant${participants.length > 1 ? 's' : ''}',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ],
-                ),
+              Column(
+                children: [
+                  _EnTete(titre: titre, participants: participants, surRetour: _quitter),
+                  if (_avertissement != null) _Avertissement(texte: _avertissement!),
+                  Expanded(child: _contenu(local, distants)),
+                ],
               ),
-              if (_avertissement != null)
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0x33F5A524),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    _avertissement!,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              if (_erreur == null && !_connexionEnCours)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 16,
+                  child: Center(
+                    child: BarreCommandesVisio(
+                      micro: local?.isMicrophoneEnabled() ?? false,
+                      camera: local?.isCameraEnabled() ?? false,
+                      surMicro: _basculerMicro,
+                      surCamera: _basculerCamera,
+                      surRetourner: (local?.isCameraEnabled() ?? false) ? _retournerCamera : null,
+                      surQuitter: _quitter,
+                    ),
                   ),
                 ),
-              Expanded(child: _contenu(participants)),
-              if (_erreur == null && !_connexionEnCours) _barreCommandes(local),
             ],
           ),
         ),
@@ -195,15 +195,15 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
     );
   }
 
-  Widget _contenu(List<Participant> participants) {
+  Widget _contenu(LocalParticipant? local, List<RemoteParticipant> distants) {
     if (_connexionEnCours) {
       return const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: Colors.white),
+            CircularProgressIndicator(color: CouleursCnx.primaire),
             SizedBox(height: 14),
-            Text('Connexion à la réunion…', style: TextStyle(color: Colors.white)),
+            Text('Connexion à la réunion…', style: TextStyle(color: CouleursCnx.texte)),
           ],
         ),
       );
@@ -215,20 +215,17 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.videocam_off_rounded, color: Colors.white70, size: 48),
+              const Icon(Icons.videocam_off_rounded, color: CouleursCnx.texteSecondaire, size: 48),
               const SizedBox(height: 12),
               Text(
                 _erreur!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: const TextStyle(color: CouleursCnx.texte, fontSize: 15),
               ),
               const SizedBox(height: 20),
-              OutlinedButton(
+              FilledButton(
                 onPressed: () => context.pop(),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white54),
-                ),
+                style: FilledButton.styleFrom(backgroundColor: CouleursCnx.primaire),
                 child: const Text('Retour au rendez-vous'),
               ),
             ],
@@ -236,197 +233,163 @@ class _EcranSalleVisioState extends ConsumerState<EcranSalleVisio> {
         ),
       );
     }
-    // Une colonne jusqu'à deux personnes, puis une grille de deux colonnes.
-    final colonnes = participants.length <= 2 ? 1 : 2;
-    final lignes = (participants.length / colonnes).ceil();
-    return LayoutBuilder(
-      builder: (context, contraintes) => GridView.builder(
-        padding: const EdgeInsets.all(12),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: colonnes,
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: participants.length <= 4
-              ? ((contraintes.maxWidth - 24 - 10 * (colonnes - 1)) / colonnes) /
-                    ((contraintes.maxHeight - 24 - 10 * (lignes - 1)) / lignes)
-              : 3 / 4,
-        ),
-        itemCount: participants.length,
-        itemBuilder: (_, index) => _Vignette(participant: participants[index], estMoi: index == 0),
-      ),
-    );
-  }
-
-  Widget _barreCommandes(LocalParticipant? local) {
-    final micro = local?.isMicrophoneEnabled() ?? false;
-    final camera = local?.isCameraEnabled() ?? false;
+    // En grand : la personne qui parle, sinon le premier participant distant,
+    // sinon soi-même. Les autres en dessous, deux par ligne.
+    final vedette = distants.where((p) => p.isSpeaking).firstOrNull ?? distants.firstOrNull;
+    final Participant? grand = vedette ?? local;
+    final autres = <Participant>[
+      if (vedette != null) ?local,
+      ...distants.where((p) => p != vedette),
+    ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 92),
+      child: Column(
         children: [
-          _BoutonCommande(
-            icone: micro ? Icons.mic_rounded : Icons.mic_off_rounded,
-            libelle: micro ? 'Couper le micro' : 'Activer le micro',
-            actif: micro,
-            surAppui: _basculerMicro,
+          Expanded(
+            flex: 3,
+            child: grand == null
+                ? const SizedBox.shrink()
+                : VignetteVisio(participant: grand, estMoi: grand == local, grande: true),
           ),
-          _BoutonCommande(
-            icone: camera ? Icons.videocam_rounded : Icons.videocam_off_rounded,
-            libelle: camera ? 'Couper la caméra' : 'Activer la caméra',
-            actif: camera,
-            surAppui: _basculerCamera,
-          ),
-          _BoutonCommande(
-            icone: Icons.cameraswitch_rounded,
-            libelle: 'Changer de caméra',
-            actif: true,
-            surAppui: camera ? _retournerCamera : null,
-          ),
-          _BoutonCommande(
-            icone: Icons.call_end_rounded,
-            libelle: 'Quitter la réunion',
-            actif: true,
-            danger: true,
-            surAppui: _quitter,
-          ),
+          if (autres.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Expanded(
+              flex: 2,
+              child: LayoutBuilder(
+                builder: (context, contraintes) => GridView.builder(
+                  padding: EdgeInsets.zero,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: autres.length <= 2
+                        ? ((contraintes.maxWidth - 10) / 2) / contraintes.maxHeight
+                        : 3 / 4,
+                  ),
+                  itemCount: autres.length,
+                  itemBuilder: (_, i) =>
+                      VignetteVisio(participant: autres[i], estMoi: autres[i] == local),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _Vignette extends StatelessWidget {
-  const _Vignette({required this.participant, required this.estMoi});
+// Bouton retour rond blanc, titre du rendez-vous et participants en pastilles.
+class _EnTete extends StatelessWidget {
+  const _EnTete({required this.titre, required this.participants, required this.surRetour});
 
-  final Participant participant;
-  final bool estMoi;
+  final String titre;
+  final List<Participant> participants;
+  final VoidCallback surRetour;
 
   @override
   Widget build(BuildContext context) {
-    final publication = participant.videoTrackPublications
-        .where((p) => p.source == TrackSource.camera && p.track != null && !p.muted)
-        .firstOrNull;
-    final piste = publication?.track;
-    final nom = estMoi
-        ? 'Vous'
-        : (participant.name.isNotEmpty ? participant.name : participant.identity);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF1F2A3C),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: participant.isSpeaking ? CouleursCnx.primaireVif : Colors.transparent,
-          width: 2,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.expand,
+    final nombre = participants.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
         children: [
-          if (piste is VideoTrack)
-            VideoTrackRenderer(
-              piste,
-              fit: VideoViewFit.cover,
-              mirrorMode: estMoi ? VideoViewMirrorMode.mirror : VideoViewMirrorMode.off,
-            )
-          else
-            Center(
-              child: CircleAvatar(
-                radius: 34,
-                backgroundColor: CouleursCnx.primaire,
-                child: Text(
-                  FormatCnx.initiales(estMoi ? participant.name : nom),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+          Material(
+            color: Colors.white,
+            shape: const CircleBorder(),
+            child: IconButton(
+              tooltip: 'Quitter la réunion',
+              onPressed: surRetour,
+              icon: const Icon(Icons.arrow_back_rounded, color: CouleursCnx.texte),
             ),
-          Positioned(
-            left: 8,
-            bottom: 8,
-            right: 8,
-            child: Row(
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (participant.isMuted) ...[
-                          const Icon(Icons.mic_off_rounded, size: 14, color: Colors.white),
-                          const SizedBox(width: 4),
-                        ],
-                        Flexible(
-                          child: Text(
-                            nom,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                Text(
+                  titre,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  'Visio CNX-LINK · $nombre participant${nombre > 1 ? 's' : ''}',
+                  style: const TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire),
                 ),
               ],
             ),
           ),
+          _Pastilles(participants: participants),
         ],
       ),
     );
   }
 }
 
-class _BoutonCommande extends StatelessWidget {
-  const _BoutonCommande({
-    required this.icone,
-    required this.libelle,
-    required this.actif,
-    required this.surAppui,
-    this.danger = false,
-  });
+// Initiales des trois premiers participants, qui se chevauchent, puis le nombre restant.
+class _Pastilles extends StatelessWidget {
+  const _Pastilles({required this.participants});
 
-  final IconData icone;
-  final String libelle;
-  final bool actif;
-  final VoidCallback? surAppui;
-  final bool danger;
+  final List<Participant> participants;
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: libelle,
-      child: Material(
-        color: danger
-            ? const Color(0xFFDC2626)
-            : actif
-            ? const Color(0x33FFFFFF)
-            : Colors.white,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: surAppui,
-          child: SizedBox(
-            width: 56,
-            height: 56,
-            child: Icon(icone, color: danger || actif ? Colors.white : CouleursCnx.texte, size: 26),
-          ),
-        ),
+    final montres = participants.take(3).toList();
+    final reste = participants.length - montres.length;
+    final pastilles = [
+      for (final p in montres) FormatCnx.initiales(p.name.isNotEmpty ? p.name : p.identity),
+      if (reste > 0) '+$reste',
+    ];
+    return SizedBox(
+      width: 22.0 * pastilles.length + 14,
+      height: 36,
+      child: Stack(
+        children: [
+          for (var i = 0; i < pastilles.length; i++)
+            Positioned(
+              left: 22.0 * i,
+              child: Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: i == montres.length ? CouleursCnx.texte : CouleursCnx.primaireClair,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFE9EDF1), width: 2),
+                ),
+                child: Text(
+                  pastilles[i],
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: i == montres.length ? Colors.white : CouleursCnx.primaire,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
+    );
+  }
+}
+
+class _Avertissement extends StatelessWidget {
+  const _Avertissement({required this.texte});
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF4E5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(texte, style: const TextStyle(color: CouleursCnx.texte, fontSize: 12.5)),
     );
   }
 }

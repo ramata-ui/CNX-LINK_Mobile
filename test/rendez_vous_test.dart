@@ -191,4 +191,54 @@ void main() {
     );
     expect(avec.invites, isEmpty);
   });
+
+  group('historique', () {
+    test('passés, et terminés avant leur heure de fin', () {
+      final passe = rendezVous({'end_at': '2026-11-03T09:30:00'});
+      final termineEnAvance = rendezVous({'status': 'completed'});
+      final aVenir = rendezVous({});
+      expect(estDansHistorique(passe, maintenant: maintenant), isTrue);
+      expect(estDansHistorique(termineEnAvance, maintenant: maintenant), isTrue);
+      expect(estDansHistorique(aVenir, maintenant: maintenant), isFalse);
+    });
+
+    test('filtre de statut, comme le site web', () {
+      final termine = rendezVous({'status': 'completed'});
+      final annule = rendezVous({'status': 'cancelled'});
+      final nonCloture = rendezVous({'status': 'confirmed'});
+      expect(correspondAuFiltreHistorique(termine, FiltreHistorique.termines), isTrue);
+      expect(correspondAuFiltreHistorique(annule, FiltreHistorique.annules), isTrue);
+      expect(correspondAuFiltreHistorique(nonCloture, FiltreHistorique.nonClotures), isTrue);
+      expect(correspondAuFiltreHistorique(termine, FiltreHistorique.nonClotures), isFalse);
+      expect(correspondAuFiltreHistorique(annule, FiltreHistorique.tous), isTrue);
+    });
+
+    test('recherche par objet, projet ou membre, sans accents', () {
+      final r = rendezVous({
+        'title': 'Revue des écarts',
+        'organizer': {'full_name': 'Awa Ndiaye'},
+        'project': {'id': 3, 'name': 'Portail RH'},
+        'invitees': [
+          {'id': 1, 'response_status': 'accepted', 'name': 'Kévin Mba'},
+        ],
+      });
+      expect(membresRendezVous(r), ['Awa Ndiaye', 'Kévin Mba']);
+      expect(correspondALaRechercheHistorique(r, 'ecarts'), isTrue);
+      expect(correspondALaRechercheHistorique(r, 'portail'), isTrue);
+      expect(correspondALaRechercheHistorique(r, 'kevin'), isTrue);
+      expect(correspondALaRechercheHistorique(r, 'inconnu'), isFalse);
+      expect(correspondALaRechercheHistorique(r, '  '), isTrue);
+    });
+  });
+
+  test('Google Meet indisponible sans agenda connecté chez l’organisateur', () {
+    bool indispo(int? id, Map<int, bool>? agendas, {String outil = 'google_meet'}) =>
+        estMeetIndisponible(enLigne: true, outilVisio: outil, idOrganisateur: id, agendas: agendas);
+    expect(indispo(5, {5: false, 6: true}), isTrue);
+    expect(indispo(6, {5: false, 6: true}), isFalse);
+    expect(indispo(null, {5: false, 6: false}), isTrue);
+    expect(indispo(null, {5: false, 6: true}), isFalse);
+    expect(indispo(5, null), isFalse);
+    expect(indispo(5, {5: false}, outil: 'livekit'), isFalse);
+  });
 }

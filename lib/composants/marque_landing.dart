@@ -24,6 +24,10 @@ abstract final class CouleursMarque {
   // Gris clairs des écrans d'accueil et d'accès : le vert reste pour les accents.
   static const grisFond = Color(0xFFF3F4F6);
   static const grisBulle = Color(0xFFF1F3F5);
+
+  // Présentation : fond vert très clair (celui des vidéos de Linky), bouton secondaire.
+  static const fondPresentation = Color(0xFFEDF4F0);
+  static const vertDoux = Color(0xFFDCE9E1);
 }
 
 // Symbole CNX Link dans un rond blanc, posé sur les panneaux gris clair.

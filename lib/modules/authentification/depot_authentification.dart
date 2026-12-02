@@ -48,11 +48,14 @@ class DepotAuthentification {
   // POST /forgot-password : le serveur envoie un lien de réinitialisation par e-mail.
   Future<Resultat<void>> demanderReinitialisation(String email) {
     return appelerApi(() async {
-      final reponse = await _dio.post<Map<String, dynamic>>(
-        '/forgot-password',
-        data: {'email': email},
+      // Réponse lue telle quelle : un corps qui n'est pas un objet JSON (texte,
+      // vide) ne doit pas être pris pour une coupure de réseau.
+      final reponse = await _dio.post<dynamic>('/forgot-password', data: {'email': email});
+      final donnees = reponse.data;
+      _verifierSucces(
+        donnees is Map<String, dynamic> ? donnees : null,
+        'Impossible d\'envoyer le lien. Réessayez plus tard.',
       );
-      _verifierSucces(reponse.data, 'Impossible d\'envoyer le lien. Réessayez plus tard.');
     });
   }
 

@@ -81,7 +81,7 @@ void main() {
   group('Navigation au démarrage', () {
     testWidgets('première ouverture sans session : présentation', (tester) async {
       await _lancer(tester);
-      expect(find.text('BIENVENUE'), findsOneWidget);
+      expect(find.text('Suivant'), findsOneWidget);
       expect(find.text('Passer'), findsOneWidget);
     });
 
@@ -157,6 +157,17 @@ void main() {
         ),
       );
       expect(erreur, isA<SansConnexionException>());
+    });
+
+    test('réponse illisible : pas prise pour une coupure de réseau', () {
+      final erreur = convertirErreurDio(
+        DioException(
+          requestOptions: RequestOptions(path: '/forgot-password'),
+          error: const FormatException('corps illisible'),
+        ),
+      );
+      expect(erreur, isA<ServeurException>());
+      expect(erreur, isNot(isA<SansConnexionException>()));
     });
   });
 }
