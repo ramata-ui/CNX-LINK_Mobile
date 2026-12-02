@@ -72,6 +72,8 @@ class RendezVous {
     this.nomProjet,
     this.approuveLe,
     this.approuvePar,
+    this.idCoAnimateur,
+    this.estProlonge = false,
   });
 
   final int id;
@@ -110,6 +112,11 @@ class RendezVous {
 
   // Membre du cabinet qui a approuvé la demande (`approved_by`), en tête des invités.
   final int? approuvePar;
+
+  // Visio : co-animateur désigné par l'organisateur, et réunion déjà prolongée
+  // (une seule prolongation possible).
+  final int? idCoAnimateur;
+  final bool estProlonge;
 
   bool get enLigne => typeLieu == 'online';
 
@@ -157,6 +164,8 @@ class RendezVous {
       nomProjet: _texte(projet['name']),
       approuveLe: _date(json['approved_at']),
       approuvePar: _entier(json['approved_by']),
+      idCoAnimateur: _entier(json['delegated_host_user_id']),
+      estProlonge: json['was_extended'] == true || json['was_extended'] == 1,
     );
   }
 }
