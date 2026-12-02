@@ -8,14 +8,32 @@ import 'package:path_provider/path_provider.dart';
 // Recadrage d'une photo avant envoi, comme sur WhatsApp : fond noir, cadre rond,
 // la photo se déplace et s'agrandit au doigt, un bouton la fait pivoter d'un quart
 // de tour. « Valider » renvoie le carré recadré (512 px), « Annuler » rien.
-Future<File?> recadrerPhoto(BuildContext context, File photo) => Navigator.of(context).push<File>(
-  MaterialPageRoute(fullscreenDialog: true, builder: (_) => _EcranRecadrage(photo: photo)),
+// Après la caméra, les libellés deviennent « Aperçu », « Reprendre » et « Utiliser cette photo ».
+Future<File?> recadrerPhoto(
+  BuildContext context,
+  File photo, {
+  String titre = 'Recadrer la photo',
+  String annuler = 'Annuler',
+  String valider = 'Valider',
+}) => Navigator.of(context).push<File>(
+  MaterialPageRoute(
+    fullscreenDialog: true,
+    builder: (_) => _EcranRecadrage(photo: photo, titre: titre, annuler: annuler, valider: valider),
+  ),
 );
 
 class _EcranRecadrage extends StatefulWidget {
-  const _EcranRecadrage({required this.photo});
+  const _EcranRecadrage({
+    required this.photo,
+    required this.titre,
+    required this.annuler,
+    required this.valider,
+  });
 
   final File photo;
+  final String titre;
+  final String annuler;
+  final String valider;
 
   @override
   State<_EcranRecadrage> createState() => _EcranRecadrageState();
@@ -147,10 +165,10 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded, color: Colors.white),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Recadrer la photo',
-                      style: TextStyle(
+                      widget.titre,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -225,7 +243,7 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
                         foregroundColor: Colors.white,
                         minimumSize: const Size.fromHeight(48),
                       ),
-                      child: const Text('Annuler', style: TextStyle(fontSize: 15.5)),
+                      child: Text(widget.annuler, style: const TextStyle(fontSize: 15.5)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -245,9 +263,9 @@ class _EcranRecadrageState extends State<_EcranRecadrage> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              'Valider',
-                              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
+                          : Text(
+                              widget.valider,
+                              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
                             ),
                     ),
                   ),
