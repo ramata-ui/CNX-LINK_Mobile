@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../noyau/theme/couleurs.dart';
 import '../modeles_cnx_brand.dart';
 import 'vignette_brand.dart';
 
-// Carte de la vitrine « Mis en avant » : grande vignette, nom et catégorie.
+// Carte de la vitrine « En avant » (maquette « 20 · CNX Brand ») : la vignette
+// remplit la carte arrondie, le nom et la catégorie sont posés dessus en blanc,
+// sur un dégradé sombre pour rester lisibles.
 class CarteVitrine extends StatelessWidget {
   const CarteVitrine({
     super.key,
@@ -19,42 +20,54 @@ class CarteVitrine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final details = [
+      ?document.categorie?.nom,
+      if (document.extension.isNotEmpty) document.extension.toUpperCase(),
+      tailleBrand(document.taille),
+    ].join(' · ');
     return Material(
-      color: CouleursCnx.surface,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: CouleursCnx.bordure),
-      ),
+      borderRadius: BorderRadius.circular(26),
       child: InkWell(
         onTap: surAppui,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
-              child: Vignette(document: document, estNouveau: estNouveau),
+            Vignette(document: document, estNouveau: estNouveau),
+            const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.45, 1],
+                    colors: [Color(0x00000000), Color(0xB3111928)],
+                  ),
+                ),
+              ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 14,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    details,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 12.5),
+                  ),
                   Text(
                     document.nom,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: CouleursCnx.texte,
-                      fontSize: 14,
+                      color: Colors.white,
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [?document.categorie?.nom, tailleBrand(document.taille)].join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: CouleursCnx.texteSecondaire, fontSize: 12),
                   ),
                 ],
               ),

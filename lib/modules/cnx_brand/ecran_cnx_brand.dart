@@ -169,17 +169,12 @@ class _EcranCnxBrandState extends ConsumerState<EcranCnxBrand> {
     final enAvant = ref.watch(misEnAvantBrandProvider).value ?? const <DocumentBrand>[];
     final vus = ref.watch(documentsBrandVusProvider).value ?? const <int>{};
     final categories = ref.watch(categoriesBrandProvider).value ?? const <CategorieBrand>[];
-    final titreBibliotheque = _chargement ? 'Tous les documents' : 'Tous les documents ($_total)';
-
+    // Maquette « 20 · CNX Brand » : recherche, catégories, « En avant » puis la
+    // bibliothèque en grille de deux.
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
       children: [
-        const Text(
-          'Flyers, brochures et visuels officiels CNX, prêts à télécharger.',
-          style: TextStyle(color: CouleursCnx.texteSecondaire, fontSize: 13.5),
-        ),
-        const SizedBox(height: 12),
         CibleVisite(
           nom: 'cnx-brand-bibliotheque',
           child: ChampRecherche(
@@ -188,25 +183,36 @@ class _EcranCnxBrandState extends ConsumerState<EcranCnxBrand> {
             surChangement: _surSaisie,
           ),
         ),
-        if (enAvant.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          const TitreSection('Mis en avant'),
-          const SizedBox(height: 10),
-          CibleVisite(
-            nom: 'cnx-brand-vitrine',
-            child: RangeeVitrine(documents: enAvant, vus: vus, surAppui: _apercu),
-          ),
-        ],
-        const SizedBox(height: 22),
-        TitreSection(titreBibliotheque),
         if (categories.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           BarreCategories(
             categories: categories,
             idChoisi: _idCategorie,
             surChoix: _choisirCategorie,
           ),
         ],
+        if (enAvant.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          const TitreSection('En avant'),
+          const SizedBox(height: 10),
+          CibleVisite(
+            nom: 'cnx-brand-vitrine',
+            child: RangeeVitrine(documents: enAvant, vus: vus, surAppui: _apercu),
+          ),
+        ],
+        const SizedBox(height: 20),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            const Expanded(child: TitreSection('Bibliothèque')),
+            if (!_chargement)
+              Text(
+                '$_total document${_total > 1 ? 's' : ''}',
+                style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+              ),
+          ],
+        ),
         const SizedBox(height: 12),
         BibliothequeBrand(
           documents: _documents,

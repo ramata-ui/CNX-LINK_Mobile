@@ -19,10 +19,9 @@ class PastilleCategorie extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElementDefilant(
       constructeur: (reveler) => Material(
-        color: actif ? CouleursCnx.primaire : CouleursCnx.surface,
-        shape: StadiumBorder(
-          side: BorderSide(color: actif ? CouleursCnx.primaire : CouleursCnx.bordure),
-        ),
+        // Comme la maquette : pilule blanche, noire quand elle est choisie.
+        color: actif ? const Color(0xFF231F20) : CouleursCnx.surface,
+        shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: () {
@@ -30,7 +29,7 @@ class PastilleCategorie extends StatelessWidget {
             surAppui();
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Text(
               libelle,
               style: TextStyle(

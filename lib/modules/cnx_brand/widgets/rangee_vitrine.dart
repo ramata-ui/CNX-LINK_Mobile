@@ -22,7 +22,7 @@ class RangeeVitrine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 214,
+      height: 180,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
@@ -31,7 +31,9 @@ class RangeeVitrine extends StatelessWidget {
         itemBuilder: (_, rang) {
           final document = documents[rang];
           return SizedBox(
-            width: rang == 0 ? 290 : 220,
+            width: documents.length == 1
+                ? MediaQuery.sizeOf(context).width - 32
+                : (rang == 0 ? 300 : 240),
             child: CarteVitrine(
               document: document,
               estNouveau: !vus.contains(document.id),
