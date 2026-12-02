@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../modeles_documents.dart';
 
 // Couleur et sigle d'un document selon son extension (PDF rouge, Word bleu…).
-({Color couleur, Color fond, String sigle}) apparenceDocument(DocumentEspace document) {
-  final extension = document.extensionFichier;
+({Color couleur, Color fond, String sigle}) apparenceDocument(DocumentEspace document) =>
+    apparenceExtension(document.extensionFichier);
+
+({Color couleur, Color fond, String sigle}) apparenceExtension(String extension) {
   final sigle = extension.isEmpty ? 'DOC' : extension.toUpperCase();
   final couleur = switch (extension) {
     'pdf' => const Color(0xFFB42318),
@@ -27,14 +29,17 @@ String tailleDocument(int octets) {
 
 // Pastille carrée avec le sigle du type, pour les listes.
 class SigleDocument extends StatelessWidget {
-  const SigleDocument({super.key, required this.document, this.taille = 44});
+  SigleDocument({super.key, required DocumentEspace document, this.taille = 44})
+    : extension = document.extensionFichier;
 
-  final DocumentEspace document;
+  const SigleDocument.extension({super.key, required this.extension, this.taille = 44});
+
+  final String extension;
   final double taille;
 
   @override
   Widget build(BuildContext context) {
-    final apparence = apparenceDocument(document);
+    final apparence = apparenceExtension(extension);
     return Container(
       width: taille,
       height: taille,

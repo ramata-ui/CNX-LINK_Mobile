@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../composants/etats_affichage.dart';
+import '../../noyau/fichiers/drive.dart';
 import '../../noyau/theme/couleurs.dart';
 import '../pipeline/depot_pipeline.dart';
 import '../pipeline/regles_pipeline.dart';
@@ -10,6 +11,7 @@ import 'depot_documents.dart';
 import 'donnees_documents.dart';
 import 'regles_documents.dart';
 import 'widgets/chemise_dossier.dart';
+import 'widgets/documents_recents.dart';
 
 // Racine de l'onglet : « Mes documents » et ses grandes chemises,
 // Opportunités, Offres, Projets puis Autres, selon les droits du compte.
@@ -82,6 +84,7 @@ class RacineDocuments extends ConsumerWidget {
       onRefresh: () async {
         ref.invalidate(affairesProvider);
         ref.invalidate(noeudDocumentsProvider);
+        ref.invalidate(documentsDriveProvider);
         await ref.read(elementsParEtapeProvider.future);
       },
       child: ListView(
@@ -121,6 +124,7 @@ class RacineDocuments extends ConsumerWidget {
               children: chemises,
             ),
           ),
+          DocumentsRecents(peutOuvrir: droits.ouvrir),
         ],
       ),
     );
