@@ -12,7 +12,6 @@ class EnteteNiveau extends StatelessWidget {
     required this.compte,
     required this.enGrille,
     required this.triParDate,
-    required this.surRetour,
     required this.surEtape,
     required this.surGrille,
     required this.surTri,
@@ -24,7 +23,6 @@ class EnteteNiveau extends StatelessWidget {
   final String compte;
   final bool enGrille;
   final bool triParDate;
-  final VoidCallback surRetour;
   final ValueChanged<int> surEtape;
   final ValueChanged<bool> surGrille;
   final VoidCallback surTri;
@@ -36,20 +34,6 @@ class EnteteNiveau extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Material(
-            color: const Color(0xFFEEF0F3),
-            shape: const CircleBorder(),
-            child: IconButton(
-              tooltip: 'Retour',
-              onPressed: surRetour,
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 19,
-                color: CouleursCnx.texte,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Column(

@@ -132,8 +132,12 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
           children: [
             Column(
               children: [
-                // L'en-tête de l'appli reste en haut à tous les niveaux (il gère la barre d'état).
-                const Entete(titre: 'Documents'),
+                // L'en-tête de l'appli reste en haut à tous les niveaux (il gère la
+                // barre d'état) ; dans un dossier, la flèche retour prend la place du titre.
+                Entete(
+                  titre: _chemin.isEmpty ? 'Documents' : '',
+                  surRetour: _chemin.isEmpty ? null : () => _revenirA(_chemin.length - 1),
+                ),
                 Expanded(
                   child: utilisateur == null || droits == null
                       ? const SqueletteRacineDocuments()
@@ -191,7 +195,6 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
           compte: compte,
           enGrille: _enGrille,
           triParDate: _triParDate,
-          surRetour: () => _revenirA(_chemin.length - 1),
           surEtape: _revenirA,
           surGrille: (grille) => setState(() => _enGrille = grille),
           surTri: () => setState(() => _triParDate = !_triParDate),

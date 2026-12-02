@@ -20,7 +20,11 @@ class Entete extends StatelessWidget {
     this.action,
     this.afficherNotifications = true,
     this.avecMarque = false,
+    this.surRetour,
   });
+
+  // Retour interne à l'onglet (remonter d'un dossier) : flèche à gauche, le menu ☰ reste.
+  final VoidCallback? surRetour;
 
   final String titre;
 
@@ -50,12 +54,13 @@ class Entete extends StatelessWidget {
             children: [
               // Page ouverte par-dessus un onglet : retour à gauche. Un onglet n'a
               // que son titre à gauche ; le menu ☰ est à droite, comme sur l'Accueil.
-              if (avecRetour) ...[
+              if (avecRetour || surRetour != null) ...[
                 BoutonRond(
                   icone: Icons.chevron_left_rounded,
                   libelle: 'Retour',
-                  surAppui: () =>
-                      context.canPop() ? context.pop() : context.go(Routes.tableauDeBord),
+                  surAppui:
+                      surRetour ??
+                      () => context.canPop() ? context.pop() : context.go(Routes.tableauDeBord),
                 ),
                 const SizedBox(width: 8),
               ] else
