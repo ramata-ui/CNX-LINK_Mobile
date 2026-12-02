@@ -56,11 +56,19 @@ class BibliothequeBrand extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final document in documents)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: CarteDocument(document: document, surAppui: () => surAppui(document)),
-          ),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 0.86,
+          children: [
+            for (final document in documents)
+              CarteDocument(document: document, surAppui: () => surAppui(document)),
+          ],
+        ),
+        const SizedBox(height: 8),
         if (resteDesPages) _BoutonSuite(enCours: chargementSuite, surAppui: surSuite),
       ],
     );

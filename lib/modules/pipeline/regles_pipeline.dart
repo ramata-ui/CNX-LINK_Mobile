@@ -16,6 +16,20 @@ enum EtapePipeline {
 
   // Privilège qui ouvre cette étape côté client.
   final String privilege;
+
+  String get pluriel => '${libelle}s';
+}
+
+// Recherche locale, comme le site : nom de l'affaire, client, catégorie ou membre.
+bool correspondRecherche(AffairePipeline affaire, String recherche) {
+  final cherche = recherche.trim().toLowerCase();
+  if (cherche.isEmpty) return true;
+  return [
+    affaire.nom,
+    ?affaire.client,
+    ?affaire.categorie,
+    for (final membre in affaire.membres) membre.nom,
+  ].any((texte) => texte.toLowerCase().contains(cherche));
 }
 
 // Étape d'une affaire d'après son statut : opportunité, offre (en évaluation), sinon projet.

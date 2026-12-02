@@ -4,20 +4,57 @@ import 'package:livekit_client/livekit_client.dart';
 import '../../noyau/format/format_cnx.dart';
 import '../../noyau/theme/couleurs.dart';
 
-// Vignette d'un participant : sa caméra (ou ses initiales), bord vert quand il
-// parle. La grande vignette porte le nom en haut à gauche ; les petites, le nom
-// en bas avec un point vert et l'état du micro en haut à droite.
+// Écran partagé par un participant : en entier (sans rognage), avec son nom.
+class VignetteEcranVisio extends StatelessWidget {
+  const VignetteEcranVisio({super.key, required this.piste, required this.libelle});
+
+  final VideoTrack piste;
+  final String libelle;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Colors.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          VideoTrackRenderer(piste),
+          Positioned(
+            left: 12,
+            bottom: 12,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                child: Text(libelle, style: const TextStyle(color: Colors.white, fontSize: 13)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Vidéo d'un participant, ou ses initiales sur fond sombre quand sa caméra est
+// coupée. [rayon] 0 pour le plein écran ; [avecNom] ajoute son nom et l'état de
+// son micro en bas (mosaïque à plusieurs).
 class VignetteVisio extends StatelessWidget {
   const VignetteVisio({
     super.key,
     required this.participant,
     required this.estMoi,
-    this.grande = false,
+    this.rayon = 0,
+    this.avecNom = false,
   });
 
   final Participant participant;
   final bool estMoi;
-  final bool grande;
+  final double rayon;
+  final bool avecNom;
 
   String get _nom =>
       estMoi ? 'Vous' : (participant.name.isNotEmpty ? participant.name : participant.identity);
@@ -28,16 +65,17 @@ class VignetteVisio extends StatelessWidget {
         .where((p) => p.source == TrackSource.camera && p.track != null && !p.muted)
         .firstOrNull
         ?.track;
-    final rayon = BorderRadius.circular(grande ? 28 : 22);
+    final initiales = FormatCnx.initiales(
+      participant.name.isNotEmpty ? participant.name : participant.identity,
+    );
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFD9DEE5),
-        borderRadius: rayon,
-        border: Border.all(
-          color: participant.isSpeaking ? CouleursCnx.primaireVif : Colors.transparent,
-          width: 2.5,
-        ),
+        color: const Color(0xFF1F2328),
+        borderRadius: BorderRadius.circular(rayon),
+        border: avecNom && participant.isSpeaking
+            ? Border.all(color: CouleursCnx.primaireVif, width: 2.5)
+            : null,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -51,110 +89,53 @@ class VignetteVisio extends StatelessWidget {
             )
           else
             Center(
-              child: CircleAvatar(
-                radius: grande ? 42 : 28,
-                backgroundColor: CouleursCnx.primaire,
-                child: Text(
-                  FormatCnx.initiales(
-                    estMoi && participant.name.isNotEmpty ? participant.name : _nom,
-                  ),
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: grande ? 22 : 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              child: LayoutBuilder(
+                builder: (context, contraintes) {
+                  final taille = (contraintes.biggest.shortestSide * 0.32).clamp(36.0, 110.0);
+                  return CircleAvatar(
+                    radius: taille / 2,
+                    backgroundColor: CouleursCnx.primaire,
+                    child: Text(
+                      initiales,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: taille * 0.34,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
-          if (grande)
-            Positioned(left: 12, top: 12, child: _PuceNom(nom: _nom, avecInitiales: true))
-          else ...[
-            Positioned(left: 8, right: 8, bottom: 8, child: _PuceNom(nom: _nom, avecPoint: true)),
-            Positioned(top: 8, right: 8, child: _EtatMicro(coupe: participant.isMuted)),
-          ],
+          if (avecNom)
+            Positioned(
+              left: 8,
+              right: 8,
+              bottom: 8,
+              child: Row(
+                children: [
+                  if (participant.isMuted)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 4),
+                      child: Icon(Icons.mic_off_rounded, size: 16, color: Colors.white),
+                    ),
+                  Flexible(
+                    child: Text(
+                      _nom,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        shadows: [Shadow(color: Colors.black54, blurRadius: 6)],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
-      ),
-    );
-  }
-}
-
-// Nom sur une pastille blanche translucide.
-class _PuceNom extends StatelessWidget {
-  const _PuceNom({required this.nom, this.avecInitiales = false, this.avecPoint = false});
-
-  final String nom;
-  final bool avecInitiales;
-  final bool avecPoint;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: EdgeInsets.fromLTRB(avecInitiales ? 4 : 10, 4, 12, 4),
-        decoration: BoxDecoration(
-          color: const Color(0xB3FFFFFF),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (avecInitiales) ...[
-              CircleAvatar(
-                radius: 13,
-                backgroundColor: CouleursCnx.texte,
-                child: Text(
-                  FormatCnx.initiales(nom),
-                  style: const TextStyle(fontSize: 10.5, color: Colors.white),
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-            if (avecPoint) ...[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: CouleursCnx.primaireVif,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
-            ],
-            Flexible(
-              child: Text(
-                nom,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: CouleursCnx.texte,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EtatMicro extends StatelessWidget {
-  const _EtatMicro({required this.coupe});
-
-  final bool coupe;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: const BoxDecoration(color: Color(0x80FFFFFF), shape: BoxShape.circle),
-      child: Icon(
-        coupe ? Icons.mic_off_rounded : Icons.mic_none_rounded,
-        size: 18,
-        color: coupe ? CouleursCnx.erreur : CouleursCnx.texte,
       ),
     );
   }

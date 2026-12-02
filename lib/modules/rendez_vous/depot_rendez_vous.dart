@@ -6,6 +6,8 @@ import '../../noyau/api/resultat.dart';
 import '../../noyau/fournisseurs_noyau.dart';
 import 'modeles_rendez_vous.dart';
 
+typedef StatutGoogleAgenda = ({bool connecte, String? email});
+
 // Appels à l'API des rendez-vous, mêmes routes que le site web (fonctionnalites/rendez-vous/api).
 class DepotRendezVous {
   const DepotRendezVous(this._dio);
@@ -132,11 +134,26 @@ class DepotRendezVous {
     return RendezVous.depuisJson(_objet(reponse.data));
   });
 
-  // GET /google-calendar/status : le compte a-t-il connecté son Google Agenda ?
-  Future<Resultat<bool>> googleAgendaConnecte() => appelerApi(() async {
+  // GET /google-calendar/status : Google Agenda connecté, et avec quelle adresse.
+  Future<Resultat<StatutGoogleAgenda>> statutGoogleAgenda() => appelerApi(() async {
     final reponse = await _dio.get<dynamic>('/google-calendar/status');
     final donnees = reponse.data is Map ? (reponse.data as Map)['data'] : null;
-    return donnees is Map && donnees['connected'] == true;
+    final email = donnees is Map ? donnees['email'] : null;
+    return (
+      connecte: donnees is Map && donnees['connected'] == true,
+      email: email is String && email.isNotEmpty ? email : null,
+    );
+  });
+
+  // GET /google-calendar/events : relire l'agenda prouve que la connexion
+  // répond encore, c'est la « synchronisation » du site web.
+  Future<Resultat<void>> relireGoogleAgenda() => appelerApi(() async {
+    await _dio.get<dynamic>('/google-calendar/events');
+  });
+
+  // GET /google-calendar/disconnect.
+  Future<Resultat<void>> deconnecterGoogleAgenda() => appelerApi(() async {
+    await _dio.get<dynamic>('/google-calendar/disconnect');
   });
 
   // GET /google-calendar/connect : adresse Google où connecter l'agenda (l'API ne redirige pas).
@@ -206,6 +223,93 @@ class DepotRendezVous {
     return JetonSalle(jeton: '${donnees['token'] ?? ''}', adresse: '${donnees['url'] ?? ''}');
   });
 
+  // --- Contrôles de la salle de visio, mêmes routes que le site web. ---
+
+  // POST /appointments/{id}/livekit/mute : coupe la piste micro d'un participant.
+  Future<Resultat<void>> couperMicroParticipant(int id, String identite, String idPiste) =>
+      appelerApi(() async {
+        await _dio.post<dynamic>(
+          '/appointments/$id/livekit/mute',
+          data: {'participant_identity': identite, 'track_sid': idPiste, 'muted': true},
+        );
+      });
+
+  // POST /appointments/{id}/livekit/remove-participant.
+  Future<Resultat<void>> retirerParticipant(int id, String identite) => appelerApi(() async {
+    await _dio.post<dynamic>(
+      '/appointments/$id/livekit/remove-participant',
+      data: {'participant_identity': identite},
+    );
+  });
+
+  // POST /appointments/{id}/livekit/delegate-host : null reprend les droits.
+  Future<Resultat<void>> deleguerAnimation(int id, int? idUtilisateur) => appelerApi(() async {
+    await _dio.post<dynamic>(
+      '/appointments/$id/livekit/delegate-host',
+      data: {'user_id': idUtilisateur},
+    );
+  });
+
+  // POST /appointments/{id}/livekit/end : ferme la salle pour tout le monde.
+  Future<Resultat<void>> terminerPourTous(int id) => appelerApi(() async {
+    await _dio.post<dynamic>('/appointments/$id/livekit/end');
+  });
+
+  // POST /appointments/{id}/livekit/recording/start. Un 409 veut dire qu'un
+  // enregistrement tourne déjà ; 403 et 500 ont leur message, comme sur le site.
+  Future<Resultat<({String? idEnregistrement, bool dejaEnCours})>> demarrerEnregistrement(
+    int id,
+  ) async {
+    try {
+      final reponse = await _dio.post<dynamic>('/appointments/$id/livekit/recording/start');
+      final egress = _objet(reponse.data)['egress_id'];
+      return Succes((idEnregistrement: egress is String ? egress : null, dejaEnCours: false));
+    } on DioException catch (erreur) {
+      return switch (erreur.response?.statusCode) {
+        409 => const Succes((idEnregistrement: null, dejaEnCours: true)),
+        403 => const Echec(
+          AccesRefuseException(
+            "Seul l'organisateur ou un gestionnaire des rendez-vous peut enregistrer la réunion.",
+          ),
+        ),
+        500 => const Echec(
+          ServeurException(
+            "L'enregistrement n'est pas encore disponible : le stockage des enregistrements n'est pas configuré sur le serveur.",
+          ),
+        ),
+        _ => Echec(convertirErreurDio(erreur)),
+      };
+    }
+  }
+
+  // POST /appointments/{id}/livekit/recording/stop.
+  Future<Resultat<void>> arreterEnregistrement(int id, String? idEnregistrement) =>
+      appelerApi(() async {
+        await _dio.post<dynamic>(
+          '/appointments/$id/livekit/recording/stop',
+          data: {'egress_id': ?idEnregistrement},
+        );
+      });
+
+  // POST /appointments/{id}/extend : nouvelle heure de fin (une seule prolongation).
+  Future<Resultat<DateTime?>> prolonger(int id, int minutes) => appelerApi(() async {
+    final reponse = await _dio.post<dynamic>(
+      '/appointments/$id/extend',
+      data: {'minutes': minutes},
+    );
+    final fin = _objet(reponse.data)['end_at'];
+    return fin is String ? DateTime.tryParse(fin)?.toLocal() : null;
+  });
+
+  // POST /appointments/{id}/invitees : un compte, ou un e-mail externe avec son nom.
+  Future<Resultat<void>> ajouterInvite(int id, {int? idUtilisateur, String? email, String? nom}) =>
+      appelerApi(() async {
+        await _dio.post<dynamic>(
+          '/appointments/$id/invitees',
+          data: idUtilisateur != null ? {'user_id': idUtilisateur} : {'email': email, 'name': ?nom},
+        );
+      });
+
   static Map<String, dynamic> _objet(Object? corps) {
     final donnees = corps is Map && corps['data'] is Map ? corps['data'] : corps;
     return donnees is Map ? Map<String, dynamic>.from(donnees) : const {};
@@ -217,10 +321,14 @@ final depotRendezVousProvider = Provider<DepotRendezVous>(
 );
 
 // Google Agenda du compte connecté ; en cas d'échec, considéré comme non connecté.
-final googleAgendaConnecteProvider = FutureProvider.autoDispose<bool>((ref) async {
-  final resultat = await ref.read(depotRendezVousProvider).googleAgendaConnecte();
-  return resultat is Succes<bool> && resultat.donnee;
+final statutGoogleAgendaProvider = FutureProvider.autoDispose<StatutGoogleAgenda>((ref) async {
+  final resultat = await ref.read(depotRendezVousProvider).statutGoogleAgenda();
+  return resultat is Succes<StatutGoogleAgenda> ? resultat.donnee : (connecte: false, email: null);
 });
+
+final googleAgendaConnecteProvider = FutureProvider.autoDispose<bool>(
+  (ref) async => (await ref.watch(statutGoogleAgendaProvider.future)).connecte,
+);
 
 // Agendas des organisateurs ; null si la liste est indisponible (pas de blocage alors).
 final agendasOrganisateursProvider = FutureProvider.autoDispose<Map<int, bool>?>((ref) async {

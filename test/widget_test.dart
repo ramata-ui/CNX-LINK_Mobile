@@ -45,6 +45,12 @@ class _FaussesPreferences implements PreferencesLocales {
   Future<void> enregistrerDocumentsBrandVus(int idUtilisateur, Set<int> ids) async {}
 
   @override
+  Future<DateTime?> derniereSynchroGoogle(int idUtilisateur) async => null;
+
+  @override
+  Future<void> enregistrerSynchroGoogle(int idUtilisateur, DateTime moment) async {}
+
+  @override
   Future<bool> videoAnnonceVue(int idUtilisateur, int idAnnonce) async => false;
 
   @override

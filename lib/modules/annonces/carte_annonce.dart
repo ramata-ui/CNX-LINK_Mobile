@@ -10,8 +10,10 @@ import 'depot_annonces.dart';
 import 'modeles_annonces.dart';
 import 'regles_annonces.dart';
 
-// Carte d'une annonce dans le fil, comme la maquette : auteur et date, statut,
-// titre, média, puis J'aime et l'accès aux commentaires. Toucher la carte ouvre l'annonce.
+// Carte d'une annonce dans le fil (maquette « 18 · Annonces », style fil
+// d'actualité) : grande carte blanche ombrée, auteur et date avec la flèche
+// d'ouverture, titre, média arrondi (« Mise en avant » posé dessus), puis les
+// pilules J'aime, Je n'aime pas et commentaires. Toucher la carte ouvre l'annonce.
 class CarteAnnonce extends StatelessWidget {
   const CarteAnnonce({
     super.key,
@@ -30,64 +32,115 @@ class CarteAnnonce extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: CouleursCnx.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFEDEFF2)),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: const [
+          BoxShadow(color: Color(0x14111928), blurRadius: 30, offset: Offset(0, 10)),
+        ],
       ),
-      child: InkWell(
-        onTap: surOuverture,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-              child: EnteteAnnonce(annonce: annonce),
-            ),
-            if (annonce.titre.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  annonce.titre,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                ),
-              ),
-            const SizedBox(height: 12),
-            SizedBox(height: 180, child: MediaAnnonce(annonce: annonce, apercu: true)),
-            if (annonce.estPubliee)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: Row(
-                  children: [
-                    BarreReactions(
-                      idAnnonce: annonce.id,
-                      idUtilisateur: idUtilisateur,
-                      peutReagir: droits.reagir,
+      child: Material(
+        color: CouleursCnx.surface,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(26),
+        child: InkWell(
+          onTap: surOuverture,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                EnteteAnnonce(annonce: annonce, surOuverture: surOuverture),
+                if (annonce.titre.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
+                    child: Text(
+                      annonce.titre,
+                      style: const TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w600,
+                        height: 1.25,
+                      ),
                     ),
-                    if (droits.voirCommentaires) ...[
-                      const Spacer(),
-                      _BoutonCommentaires(idAnnonce: annonce.id, surAppui: surCommentaires),
+                  ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Stack(
+                    children: [
+                      MediaAnnonce(annonce: annonce, apercu: true),
+                      if (annonce.miseEnAvant)
+                        const Positioned(left: 12, top: 12, child: _BadgeMiseEnAvant()),
                     ],
-                  ],
+                  ),
                 ),
-              )
-            else
-              const SizedBox(height: 4),
-          ],
+                if (annonce.estPubliee)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Row(
+                      children: [
+                        BarreReactions(
+                          idAnnonce: annonce.id,
+                          idUtilisateur: idUtilisateur,
+                          peutReagir: droits.reagir,
+                        ),
+                        if (droits.voirCommentaires) ...[
+                          const SizedBox(width: 8),
+                          _BoutonCommentaires(idAnnonce: annonce.id, surAppui: surCommentaires),
+                        ],
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-// Auteur, date, mise en avant et statut.
+class _BadgeMiseEnAvant extends StatelessWidget {
+  const _BadgeMiseEnAvant();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 26,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      alignment: Alignment.center,
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star_rounded, size: 15, color: Color(0xFFB4531F)),
+          SizedBox(width: 4),
+          Text(
+            'Mise en avant',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF0F5B36)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Auteur, date, puis le statut s'il n'est pas « Publié » et, dans le fil, la
+// flèche ronde d'ouverture.
 class EnteteAnnonce extends StatelessWidget {
-  const EnteteAnnonce({super.key, required this.annonce, this.dateLongue = false});
+  const EnteteAnnonce({
+    super.key,
+    required this.annonce,
+    this.dateLongue = false,
+    this.surOuverture,
+  });
 
   final Annonce annonce;
   final bool dateLongue;
+  final VoidCallback? surOuverture;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +148,7 @@ class EnteteAnnonce extends StatelessWidget {
     final date = annonce.creeLe;
     return Row(
       children: [
-        AvatarPersonne(personne: annonce.auteur),
+        AvatarPersonne(personne: annonce.auteur, taille: 40),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -105,26 +158,41 @@ class EnteteAnnonce extends StatelessWidget {
                 annonce.auteur?.nom ?? 'Auteur inconnu',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
               ),
               if (date != null)
                 Text(
-                  dateLongue
-                      ? '${FormatCnx.dateLongue(date)} à ${FormatCnx.heure(date)}'
-                      : FormatCnx.date(date),
-                  style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire),
+                  [
+                    dateLongue
+                        ? '${FormatCnx.dateLongue(date)} à ${FormatCnx.heure(date)}'
+                        : FormatCnx.date(date),
+                    if (dateLongue && annonce.anciennete != null) annonce.anciennete!,
+                  ].join(' · '),
+                  style: const TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire),
                 ),
             ],
           ),
         ),
-        if (annonce.miseEnAvant) ...[
-          const Tooltip(
-            message: 'Mise en avant',
-            child: Icon(Icons.star_rounded, size: 20, color: Color(0xFFB4531F)),
+        if (!annonce.estPubliee || dateLongue)
+          PastilleStatut(libelle: annonce.statut, fond: fond, texte: texte),
+        if (surOuverture != null) ...[
+          const SizedBox(width: 8),
+          Tooltip(
+            message: "Ouvrir l'annonce",
+            child: Material(
+              shape: const CircleBorder(side: BorderSide(color: Color(0xFFE4E6EB))),
+              color: Colors.white,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: surOuverture,
+                child: const SizedBox.square(
+                  dimension: 38,
+                  child: Icon(Icons.north_east_rounded, size: 18, color: CouleursCnx.texte),
+                ),
+              ),
+            ),
           ),
-          const SizedBox(width: 6),
         ],
-        PastilleStatut(libelle: annonce.statut, fond: fond, texte: texte),
       ],
     );
   }
@@ -158,60 +226,86 @@ class AvatarPersonne extends StatelessWidget {
 }
 
 // Image de l'annonce, ou vidéo représentée par sa vignette et un bouton lecture.
+// L'image est montrée entière, à sa proportion (jamais coupée), jusqu'à
+// `hauteurMax` ; plus haute, elle est réduite avec un fond gris sur les côtés.
 // Dans le fil (apercu), une annonce sans média affiche l'image par défaut du stockage.
 class MediaAnnonce extends StatelessWidget {
-  const MediaAnnonce({super.key, required this.annonce, this.apercu = false, this.surLecture});
+  const MediaAnnonce({
+    super.key,
+    required this.annonce,
+    this.apercu = false,
+    this.surLecture,
+    this.hauteurMax = 420,
+  });
 
   final Annonce annonce;
   final bool apercu;
   final VoidCallback? surLecture;
+  final double hauteurMax;
+
+  static const _fond = Color(0xFFEEF2F1);
 
   @override
   Widget build(BuildContext context) {
-    const repli = ColoredBox(
-      color: Color(0xFFEEF2F1),
-      child: Center(child: Icon(Icons.campaign_outlined, size: 40, color: Color(0xFF9CA3AF))),
+    const repli = SizedBox(
+      height: 180,
+      child: ColoredBox(
+        color: _fond,
+        child: Center(child: Icon(Icons.campaign_outlined, size: 40, color: Color(0xFF9CA3AF))),
+      ),
     );
     Widget image(String url, BoxFit ajustement) => Image.network(
       url,
       fit: ajustement,
       width: double.infinity,
       errorBuilder: (_, _, _) => repli,
-      loadingBuilder: (_, enfant, progression) =>
-          progression == null ? enfant : const ColoredBox(color: Color(0xFFEEF2F1)),
+      // Pendant le chargement, une place grise évite que la carte saute.
+      loadingBuilder: (_, enfant, progression) => progression == null
+          ? enfant
+          : const SizedBox(height: 180, child: ColoredBox(color: _fond)),
     );
 
     if (annonce.estVideo) {
       final vignette = annonce.urlVignette;
       return GestureDetector(
         onTap: surLecture,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (vignette != null)
-              image(vignette, BoxFit.cover)
-            else
-              const ColoredBox(
-                color: Color(0xFFEEF2F1),
-                child: Center(
-                  child: Icon(Icons.videocam_outlined, size: 40, color: Color(0xFF9CA3AF)),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (vignette != null)
+                image(vignette, BoxFit.cover)
+              else
+                const ColoredBox(
+                  color: Color(0xFFEEF2F1),
+                  child: Center(
+                    child: Icon(Icons.videocam_outlined, size: 40, color: Color(0xFF9CA3AF)),
+                  ),
+                ),
+              Center(
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(color: Color(0x99000000), shape: BoxShape.circle),
+                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32),
                 ),
               ),
-            Center(
-              child: Container(
-                width: 52,
-                height: 52,
-                decoration: const BoxDecoration(color: Color(0x99000000), shape: BoxShape.circle),
-                child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }
-    final url = annonce.urlMedia ?? (apercu ? urlFichierAnnonce('default.jpg') : null);
-    if (url == null) return const SizedBox.shrink();
-    return image(url, apercu ? BoxFit.cover : BoxFit.contain);
+    final media = annonce.urlMedia;
+    if (media != null) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: hauteurMax),
+        child: ColoredBox(color: _fond, child: image(media, BoxFit.contain)),
+      );
+    }
+    // Image par défaut du fil : un simple fond, coupé sans importance.
+    if (!apercu) return const SizedBox.shrink();
+    return SizedBox(height: 180, child: image(urlFichierAnnonce('default.jpg'), BoxFit.cover));
   }
 }
 
@@ -321,7 +415,7 @@ class _BoutonReaction extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: surAppui,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: nombre > 0 ? 12 : 0),
               child: Row(
@@ -353,8 +447,8 @@ class _BoutonReaction extends StatelessWidget {
   }
 }
 
-// Bouton carré gris 💬, comme sur les annonces mises en avant du tableau de bord,
-// avec le nombre de commentaires s'il y en a ; ouvre la fiche sur les commentaires.
+// Pilule 💬 comme les réactions, avec le nombre de commentaires s'il y en a ;
+// ouvre la fiche sur les commentaires.
 class _BoutonCommentaires extends ConsumerWidget {
   const _BoutonCommentaires({required this.idAnnonce, required this.surAppui});
 
@@ -367,13 +461,13 @@ class _BoutonCommentaires extends ConsumerWidget {
     return Tooltip(
       message: nombre > 0 ? 'Commentaires ($nombre)' : 'Commentaires',
       child: Material(
-        color: const Color(0xFFE4E6EB),
-        borderRadius: BorderRadius.circular(8),
+        color: CouleursCnx.surface,
+        shape: const StadiumBorder(side: BorderSide(color: Color(0xFFE5E7EB))),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          customBorder: const StadiumBorder(),
           onTap: surAppui,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 52, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: nombre > 0 ? 12 : 0),
               child: Row(

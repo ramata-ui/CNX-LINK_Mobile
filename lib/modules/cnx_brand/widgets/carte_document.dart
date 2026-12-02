@@ -4,7 +4,8 @@ import '../../../noyau/theme/couleurs.dart';
 import '../modeles_cnx_brand.dart';
 import 'vignette_brand.dart';
 
-// Carte de la bibliothèque : vignette carrée, nom, catégorie, poids et auteur.
+// Carte de la bibliothèque, en grille de deux (maquette « 20 · CNX Brand ») :
+// vignette arrondie avec l'extension en bas à droite, nom, catégorie et poids.
 class CarteDocument extends StatelessWidget {
   const CarteDocument({super.key, required this.document, required this.surAppui});
 
@@ -15,61 +16,78 @@ class CarteDocument extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: CouleursCnx.surface,
+      borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: CouleursCnx.bordure),
-      ),
       child: InkWell(
         onTap: surAppui,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Vignette(document: document),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    document.nom,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: CouleursCnx.texte,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      height: 1.3,
-                    ),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Vignette(document: document),
+                      if (document.extension.isNotEmpty)
+                        Positioned(right: 8, bottom: 8, child: _Extension(document.extension)),
+                    ],
                   ),
-                  if (document.categorie != null) ...[
-                    const SizedBox(height: 3),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      document.categorie!.nom,
+                      document.nom,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: CouleursCnx.primaire,
-                        fontSize: 12.5,
+                        color: CouleursCnx.texte,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    Text(
+                      [?document.categorie?.nom, tailleBrand(document.taille)].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: CouleursCnx.texteSecondaire, fontSize: 12),
+                    ),
                   ],
-                  const SizedBox(height: 3),
-                  Text(
-                    [tailleBrand(document.taille), ?document.auteur].join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFF8D97A5), fontSize: 12),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _Extension extends StatelessWidget {
+  const _Extension(this.extension);
+
+  final String extension;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 22,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Text(
+        extension.toUpperCase(),
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: CouleursCnx.texte),
       ),
     );
   }

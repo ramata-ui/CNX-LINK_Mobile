@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../composants/boutons.dart';
 import '../../composants/champ_texte.dart';
+import '../../composants/feuille_confirmation.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
@@ -115,8 +116,15 @@ class _ChangementMotDePasseState extends ConsumerState<_ChangementMotDePasse> {
       case Succes():
         await ref.read(utilisateurConnecteProvider.notifier).recharger();
         if (!mounted) return;
-        Navigator.pop(context);
-        afficherMessage(context, 'Mot de passe modifié.');
+        // La feuille se ferme : la confirmation s'ouvre depuis l'écran du dessous.
+        final navigateur = Navigator.of(context)..pop();
+        await afficherConfirmation(
+          navigateur.context,
+          titre: 'Mot de passe modifié !',
+          texte:
+              'Utilisez-le dès votre prochaine connexion. '
+              'Vous pouvez le changer à nouveau quand vous voulez.',
+        );
       case Echec(erreur: ValidationException(:final erreursChamps, :final message)):
         if (erreursChamps.isEmpty) afficherMessage(context, message, erreur: true);
         setState(() => _erreurs = erreursChamps);
@@ -220,8 +228,14 @@ class _ChangementEmailState extends ConsumerState<_ChangementEmail> {
     setState(() => _enCours = false);
     switch (resultat) {
       case Succes():
-        Navigator.pop(context);
-        afficherMessage(context, "Demande envoyée : l'équipe CNX la validera avant le changement.");
+        final navigateur = Navigator.of(context)..pop();
+        await afficherConfirmation(
+          navigateur.context,
+          titre: 'Demande envoyée !',
+          texte:
+              "L'équipe CNX la validera avant le changement. "
+              "Votre adresse actuelle reste valable d'ici là.",
+        );
       case Echec(:final erreur):
         afficherMessage(context, erreur.message, erreur: true);
     }

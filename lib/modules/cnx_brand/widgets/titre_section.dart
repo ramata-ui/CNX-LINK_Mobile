@@ -10,6 +10,6 @@ class TitreSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     texte,
-    style: const TextStyle(color: CouleursCnx.texte, fontSize: 15, fontWeight: FontWeight.w700),
+    style: const TextStyle(color: CouleursCnx.texte, fontSize: 18, fontWeight: FontWeight.w700),
   );
 }

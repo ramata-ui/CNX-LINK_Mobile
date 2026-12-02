@@ -173,6 +173,9 @@ class DroitsDocuments {
 
   bool get ouvrir => _utilisateur.peut('client.documents.download');
 
+  // Déposer dans une opportunité, une offre ou un projet ouvert (rubrique « Documents »).
+  bool get deposer => _utilisateur.peut('client.pipeline.documents.upload');
+
   bool get voirDocumentsPhases => _utilisateur.peut('client.pipeline.phases.documents');
 
   // Étapes du pipeline dont l'espace est visible.

@@ -6,11 +6,13 @@ import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
 import '../../noyau/format/format_cnx.dart';
 import '../../noyau/navigation/routes.dart';
+import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
 import '../visite_guidee/cible_visite.dart';
 import 'bande_jours.dart';
+import 'carte_google_agenda.dart';
 import 'carte_rendez_vous.dart';
 import 'cartes_liste_rendez_vous.dart';
 import 'depot_rendez_vous.dart';
@@ -114,6 +116,15 @@ class _EcranRendezVousState extends ConsumerState<EcranRendezVous> {
             if (aRejoindre != null && droits.rejoindre) ...[
               const SizedBox(height: 8),
               BandeauRejoindre(rendezVous: aRejoindre),
+            ],
+            // Comme le site : seulement avec le droit de synchroniser l'agenda.
+            if (utilisateur.peut('client.appointments.calendar-sync')) ...[
+              const SizedBox(height: 10),
+              CibleVisite(
+                nom: 'agenda-google',
+                child: CarteGoogleAgenda(idUtilisateur: utilisateur.id),
+              ),
+              const SizedBox(height: 6),
             ],
             _LigneAujourdhui(surVoirLeMois: () => _voirLeMois(joursOccupes)),
             const SizedBox(height: 8),

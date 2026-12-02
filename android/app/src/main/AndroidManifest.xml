@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Notifications push (Android 13 et plus demande l'accord de l'utilisateur) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Partage d'écran pendant la visio : service au premier plan de type capture d'écran -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:label="CNX Link"
@@ -38,6 +41,12 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Service qui garde le partage d'écran actif (paquet flutter_background) -->
+        <service
+            android:name="de.julianassmann.flutter_background.IsolateHolderService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
         <!-- Notifications push reçues application fermée : canal et icône CNX (disque blanc, sans teinte). -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
