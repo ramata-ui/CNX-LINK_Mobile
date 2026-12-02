@@ -30,6 +30,16 @@ class PreferencesLocales {
   Future<void> enregistrerDocumentsBrandVus(int idUtilisateur, Set<int> ids) =>
       _preferences.setStringList('cnx_brand_vus_$idUtilisateur', [for (final id in ids) '$id']);
 
+  // Dernière synchronisation Google Agenda, par utilisateur, comme le site web
+  // qui la garde dans le navigateur.
+  Future<DateTime?> derniereSynchroGoogle(int idUtilisateur) async {
+    final valeur = await _preferences.getString('cnx_gcal_last_sync_$idUtilisateur');
+    return valeur == null ? null : DateTime.tryParse(valeur);
+  }
+
+  Future<void> enregistrerSynchroGoogle(int idUtilisateur, DateTime moment) =>
+      _preferences.setString('cnx_gcal_last_sync_$idUtilisateur', moment.toIso8601String());
+
   String _cleVideoAnnonceVue(int idUtilisateur, int idAnnonce) =>
       'annonce_video_vue_${idUtilisateur}_$idAnnonce';
 

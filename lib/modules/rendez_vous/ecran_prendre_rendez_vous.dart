@@ -83,7 +83,7 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
   @override
   void didChangeAppLifecycleState(AppLifecycleState etat) {
     if (etat != AppLifecycleState.resumed) return;
-    ref.invalidate(googleAgendaConnecteProvider);
+    ref.invalidate(statutGoogleAgendaProvider);
     if (_connexionGoogleEnCours) setState(() => _connexionGoogleEnCours = false);
   }
 
@@ -96,8 +96,7 @@ class _EcranPrendreRendezVousState extends ConsumerState<EcranPrendreRendezVous>
     final resultat = await ref.read(depotRendezVousProvider).adresseConnexionGoogle();
     if (!mounted) return;
     final adresse = resultat is Succes<String> ? Uri.tryParse(resultat.donnee) : null;
-    final ouvert =
-        adresse != null && await launchUrl(adresse, mode: LaunchMode.inAppBrowserView);
+    final ouvert = adresse != null && await launchUrl(adresse, mode: LaunchMode.inAppBrowserView);
     if (!mounted) return;
     if (!ouvert) {
       setState(() => _connexionGoogleEnCours = false);
