@@ -19,6 +19,7 @@ import 'onglets/onglet_phases.dart';
 import 'onglets/onglet_rendez_vous.dart';
 import 'onglets/onglet_taches.dart';
 import 'regles_pipeline.dart';
+import 'widgets/resume_affaire.dart';
 
 // Fiche d'une affaire (maquette « Fiche projet ») : un onglet par privilège du
 // compte, comme sur le site web. Les onglets Cycle, Phases et Tâches n'existent
@@ -35,10 +36,11 @@ class EcranFicheProjet extends ConsumerWidget {
     final utilisateur = ref.watch(utilisateurConnecteProvider).value;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F6F5),
       body: Column(
         children: [
           Entete(
-            titre: affaire.value?.nom ?? 'Fiche projet',
+            titre: 'Fiche projet',
             avecRetour: true,
             action:
                 (utilisateur?.peut('client.pipeline.general.support-request') ?? false) &&
@@ -148,25 +150,49 @@ class _Onglets extends StatelessWidget {
       );
     }
 
+    // Maquette « 22 · Fiche projet » : la carte résumé, puis les rubriques en
+    // pilules (la choisie teintée de vert) au-dessus de leur contenu.
     return DefaultTabController(
       length: onglets.length,
       child: Column(
         children: [
-          Material(
-            color: CouleursCnx.surface,
+          ResumeAffaire(affaire: affaire, voitBudget: peut('client.pipeline.general.budget')),
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 6),
             child: TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
-              labelColor: CouleursCnx.texte,
-              unselectedLabelColor: CouleursCnx.texteSecondaire,
-              labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-              indicatorColor: CouleursCnx.primaireVif,
-              indicatorWeight: 2.5,
-              dividerColor: CouleursCnx.bordure,
-              tabs: [for (final onglet in onglets) Tab(text: onglet.libelle)],
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+              labelColor: const Color(0xFF0F5B36),
+              unselectedLabelColor: CouleursCnx.texte,
+              labelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+              unselectedLabelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+              indicator: BoxDecoration(
+                color: CouleursCnx.primaireClair,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              dividerColor: Colors.transparent,
+              splashBorderRadius: BorderRadius.circular(18),
+              tabs: [
+                for (final onglet in onglets)
+                  Tab(
+                    height: 38,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(onglet.libelle),
+                    ),
+                  ),
+              ],
             ),
           ),
-          Expanded(child: TabBarView(children: [for (final onglet in onglets) onglet.contenu])),
+          Expanded(
+            child: ColoredBox(
+              color: CouleursCnx.surface,
+              child: TabBarView(children: [for (final onglet in onglets) onglet.contenu]),
+            ),
+          ),
         ],
       ),
     );
