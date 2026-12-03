@@ -65,9 +65,15 @@ abstract final class Routes {
     },
   ).toString().replaceFirst(RegExp(r'\?$'), '');
 
-  // ?onglet= : onglet ouvert d'office (« attente » depuis la carte du tableau de bord).
-  static String versRequetes({String? onglet}) =>
-      onglet == null ? requetes : '$requetes?onglet=$onglet';
+  // ?onglet= : onglet ouvert d'office (« attente » depuis la carte du tableau de bord) ;
+  // ?recherche= : liste déjà filtrée (l'offre, depuis « Voir la demande » de Mes demandes).
+  static String versRequetes({String? onglet, String? recherche}) => Uri(
+    path: requetes,
+    queryParameters: {
+      'onglet': ?onglet,
+      if (recherche != null && recherche.isNotEmpty) 'recherche': recherche,
+    },
+  ).toString().replaceFirst(RegExp(r'\?$'), '');
 
   // ?etape= : étape ouverte d'office (« projet » depuis la carte « Projets en cours »).
   static String versPipeline({String? etape}) =>

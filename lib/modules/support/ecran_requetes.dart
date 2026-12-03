@@ -22,17 +22,20 @@ import 'widgets/filtres_requetes.dart';
 // messagerie, seule vue. Le bouton « + » suit le droit de création ; un ticket CNXONE
 // n'arrive que par l'assistant, il n'a donc pas de bouton.
 class EcranRequetes extends ConsumerStatefulWidget {
-  const EcranRequetes({super.key, this.ongletInitial});
+  const EcranRequetes({super.key, this.ongletInitial, this.rechercheInitiale});
 
   // Onglet ouvert d'office (« En attente » depuis la carte du tableau de bord), s'il est visible.
   final OngletRequetes? ongletInitial;
+
+  // Recherche déjà saisie (nom de l'offre depuis Mes demandes) ; l'effacer montre les autres.
+  final String? rechercheInitiale;
 
   @override
   ConsumerState<EcranRequetes> createState() => _EcranRequetesState();
 }
 
 class _EcranRequetesState extends ConsumerState<EcranRequetes> {
-  final _champRecherche = TextEditingController();
+  late final _champRecherche = TextEditingController(text: widget.rechercheInitiale);
   late OngletRequetes? _onglet = widget.ongletInitial;
   String? _statut;
 

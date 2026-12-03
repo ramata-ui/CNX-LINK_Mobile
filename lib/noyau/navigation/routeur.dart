@@ -156,13 +156,15 @@ final routeurProvider = Provider<GoRouter>((ref) {
         builder: (_, etat) =>
             EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
-      // ?onglet= : onglet ouvert d'office (attente, soumises, recues, cnxone).
+      // ?onglet= : onglet ouvert d'office (attente, soumises, recues, cnxone) ;
+      // ?recherche= : recherche déjà saisie.
       GoRoute(
         path: Routes.requetes,
         builder: (_, etat) => EcranRequetes(
           ongletInitial: OngletRequetes.values
               .where((o) => o.name == etat.uri.queryParameters['onglet'])
               .firstOrNull,
+          rechercheInitiale: etat.uri.queryParameters['recherche'],
         ),
       ),
       // ?projet= : ouverte depuis une fiche projet, le projet est présélectionné.

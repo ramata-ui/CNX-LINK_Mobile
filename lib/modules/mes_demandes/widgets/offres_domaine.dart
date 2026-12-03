@@ -206,8 +206,13 @@ class _LigneOffreEnCours extends ConsumerWidget {
         actions: [
           BoutonLigneDemandes(
             libelle: 'Voir la demande',
-            surAppui: () =>
-                context.push(Routes.versRequetes(onglet: support.OngletRequetes.soumises.name)),
+            // Requêtes « Soumises » filtrées sur l'offre (son nom est dans le sujet).
+            surAppui: () => context.push(
+              Routes.versRequetes(
+                onglet: support.OngletRequetes.soumises.name,
+                recherche: offre.libelle,
+              ),
+            ),
           ),
         ],
       );
