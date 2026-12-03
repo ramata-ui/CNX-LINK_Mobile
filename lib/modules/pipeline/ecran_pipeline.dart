@@ -91,7 +91,7 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
                     children: [
                       ChampRecherche(
                         controleur: _recherche,
-                        indication: 'Rechercher une affaire, un client, un membre…',
+                        indication: 'Rechercher un projet, un client, un membre…',
                         surChangement: (_) => setState(() {}),
                       ),
                       const SizedBox(height: 12),
