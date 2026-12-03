@@ -36,12 +36,16 @@ Future<void> ouvrirDemandeOffre(
   switch (issue) {
     case _FormulaireComplet(:final demande):
       await demander(context, ref, demande);
-    case _Envoyee(:final priorite):
+    case _Envoyee(:final priorite, :final idRequete):
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           fullscreenDialog: true,
-          builder: (_) =>
-              EcranDemandeEnvoyee(offre: offre.libelle, domaine: domaine.nom, priorite: priorite),
+          builder: (_) => EcranDemandeEnvoyee(
+            offre: offre.libelle,
+            domaine: domaine.nom,
+            priorite: priorite,
+            idRequete: idRequete,
+          ),
         ),
       );
   }
@@ -52,9 +56,10 @@ sealed class _IssueFeuille {
 }
 
 class _Envoyee extends _IssueFeuille {
-  const _Envoyee(this.priorite);
+  const _Envoyee(this.priorite, this.idRequete);
 
   final String priorite;
+  final int? idRequete;
 }
 
 class _FormulaireComplet extends _IssueFeuille {
@@ -129,11 +134,11 @@ class _FeuilleDemandeOffreState extends ConsumerState<_FeuilleDemandeOffre> {
         );
     if (!mounted) return;
     switch (resultat) {
-      case Succes():
+      case Succes(donnee: final idRequete):
         ref.invalidate(requetesProvider);
         ref.invalidate(catalogueCapacitesProvider);
         final libelle = priorites.where((p) => p.code == priorite).firstOrNull?.libelle;
-        Navigator.of(context).pop(_Envoyee(libelle ?? priorite));
+        Navigator.of(context).pop(_Envoyee(libelle ?? priorite, idRequete));
       case Echec(:final erreur):
         setState(() {
           _envoiEnCours = false;

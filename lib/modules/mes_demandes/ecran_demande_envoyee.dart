@@ -8,19 +8,22 @@ import '../support/regles_support.dart';
 import 'widgets/elements_mes_demandes.dart';
 
 // Demande d'offre envoyée (maquette « 39 ») : Linky dans ses cercles, le
-// résumé de la demande, « Voir la requête » (onglet « Soumises » des requêtes)
-// et « Terminé ». Pas d'annulation ici : le site ne l'a pas après l'envoi.
+// résumé de la demande, « Voir la requête » (la requête créée) et « Terminé ». Pas d'annulation ici : le site ne l'a pas après l'envoi.
 class EcranDemandeEnvoyee extends StatelessWidget {
   const EcranDemandeEnvoyee({
     super.key,
     required this.offre,
     required this.domaine,
     required this.priorite,
+    this.idRequete,
   });
 
   final String offre;
   final String domaine;
   final String priorite;
+
+  // Requête créée ; sans elle, « Voir la requête » ouvre l'onglet « Soumises ».
+  final int? idRequete;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +85,11 @@ class EcranDemandeEnvoyee extends StatelessWidget {
                           onPressed: () {
                             final routeur = GoRouter.of(context);
                             fermer();
-                            routeur.push(Routes.versRequetes(onglet: OngletRequetes.soumises.name));
+                            routeur.push(
+                              idRequete == null
+                                  ? Routes.versRequetes(onglet: OngletRequetes.soumises.name)
+                                  : Routes.versConversation(idRequete!),
+                            );
                           },
                           style: OutlinedButton.styleFrom(
                             foregroundColor: CouleursCnx.texte,

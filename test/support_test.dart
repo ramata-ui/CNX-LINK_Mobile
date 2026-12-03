@@ -261,6 +261,18 @@ void main() {
     expect(estPrioriteRetiree('Planifiée / Non urgente'), isTrue);
   });
 
+  test('requête créée : identifiant lu dans data.id ou id, comme le site', () {
+    expect(
+      idRequeteCreee({
+        'data': {'id': 42},
+      }),
+      42,
+    );
+    expect(idRequeteCreee({'id': '7'}), 7);
+    expect(idRequeteCreee({'status': 'success'}), isNull);
+    expect(idRequeteCreee(null), isNull);
+  });
+
   test('messagerie : la requête ouvre la conversation, sous-titre selon le statut', () {
     final avecFichiers = requete({
       'description': '<p>Le site ne répond plus</p>',

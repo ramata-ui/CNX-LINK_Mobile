@@ -106,7 +106,8 @@ class DepotSupport {
 
   // Le client n'envoie pas de destinataires : le serveur adresse la requête à l'équipe CNX.
   // Le serveur ne garde encore qu'une pièce jointe (`attachment`).
-  Future<Resultat<void>> creer({
+  // Renvoie l'identifiant de la requête créée (`data.id` ou `id`, comme le site), s'il est donné.
+  Future<Resultat<int?>> creer({
     required String sujet,
     required int idType,
     required String priorite,
@@ -128,7 +129,8 @@ class DepotSupport {
     });
     // Fichier du téléphone avec son classement, ou document du Drive par son id.
     await fichier?.ajouterA(donnees, 'attachment');
-    await _dio.post<dynamic>('/requests', data: donnees);
+    final reponse = await _dio.post<dynamic>('/requests', data: donnees);
+    return idRequeteCreee(reponse.data);
   });
 
   // Réservé à l'auteur, dans les six heures.
