@@ -81,7 +81,7 @@ class _LigneConversation extends ConsumerWidget {
     final photo = idPhoto == null ? null : ref.watch(photoCompteProvider(idPhoto!)).value;
     final (_, couleurStatut) = couleursStatut(requete.statut);
 
-    // Objet en titre, puis l'interlocuteur et le statut (en couleur), et le
+    // Interlocuteur en titre, puis l'objet, le statut (en couleur) et le
     // projet s'il y en a un ; l'heure et les non-lus à droite.
     return Row(
       children: [
@@ -92,7 +92,7 @@ class _LigneConversation extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                requete.sujet.isEmpty ? 'Sans objet' : requete.sujet,
+                nom,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -105,7 +105,7 @@ class _LigneConversation extends ConsumerWidget {
               Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: '$nom · '),
+                    TextSpan(text: '${requete.sujet.isEmpty ? 'Sans objet' : requete.sujet} · '),
                     TextSpan(
                       text: libelleStatut(requete.statut),
                       style: TextStyle(color: couleurStatut, fontWeight: FontWeight.w600),
