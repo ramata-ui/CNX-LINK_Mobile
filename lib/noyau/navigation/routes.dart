@@ -32,6 +32,7 @@ abstract final class Routes {
   static const conversation = '/requetes/:id';
   static const messagerieRequete = '/requetes/:id/messages';
   static const mesDemandes = '/mes-demandes';
+  static const detailDomaine = '/mes-demandes/domaine/:id';
   static const annonces = '/annonces';
   static const detailAnnonce = '/annonces/:id';
   static const notifications = '/notifications';
@@ -79,6 +80,8 @@ abstract final class Routes {
   // ?section=commentaires : la fiche s'ouvre sur les commentaires.
   static String versDetailAnnonce(Object id, {bool commentaires = false}) =>
       commentaires ? '/annonces/$id?section=commentaires' : '/annonces/$id';
+
+  static String versDetailDomaine(Object id) => '/mes-demandes/domaine/$id';
 
   static String versConversation(Object id) => '/requetes/$id';
 
