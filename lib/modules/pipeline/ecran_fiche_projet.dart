@@ -19,10 +19,10 @@ import 'onglets/onglet_phases.dart';
 import 'onglets/onglet_rendez_vous.dart';
 import 'onglets/onglet_taches.dart';
 import 'regles_pipeline.dart';
-import 'widgets/resume_affaire.dart';
 
-// Fiche d'une affaire (maquette « Fiche projet ») : un onglet par privilège du
-// compte, comme sur le site web. Les onglets Cycle, Phases et Tâches n'existent
+// Fiche d'une affaire (maquette « Fiche projet ») : le nom de l'affaire en
+// titre, les onglets collés sous l'en-tête (un par privilège du compte, comme
+// sur le site web), puis leur contenu sur toute la hauteur. Les onglets Cycle, Phases et Tâches n'existent
 // que pour un projet ; une offre n'a que ses documents. Le bouton de l'en-tête
 // ouvre une nouvelle requête rattachée à l'affaire.
 class EcranFicheProjet extends ConsumerWidget {
@@ -40,7 +40,7 @@ class EcranFicheProjet extends ConsumerWidget {
       body: Column(
         children: [
           Entete(
-            titre: 'Fiche projet',
+            titre: affaire.value?.nom ?? 'Fiche projet',
             avecRetour: true,
             action:
                 (utilisateur?.peut('client.pipeline.general.support-request') ?? false) &&
@@ -150,15 +150,19 @@ class _Onglets extends StatelessWidget {
       );
     }
 
-    // Maquette « 22 · Fiche projet » : la carte résumé, puis les rubriques en
-    // pilules (la choisie teintée de vert) au-dessus de leur contenu.
+    // Rubriques en pilules (la choisie teintée de vert) sur fond blanc, collées
+    // à l'en-tête : plus de carte résumé, ses informations sont dans le premier onglet.
     return DefaultTabController(
       length: onglets.length,
       child: Column(
         children: [
-          ResumeAffaire(affaire: affaire, voitBudget: peut('client.pipeline.general.budget')),
-          Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 6),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.only(bottom: 8),
+            decoration: const BoxDecoration(
+              color: CouleursCnx.surface,
+              border: Border(bottom: BorderSide(color: Color(0xFFEEF0F3))),
+            ),
             child: TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
