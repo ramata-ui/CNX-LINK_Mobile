@@ -176,11 +176,6 @@ List<OffreCapacite> offresEnCours(
     .where((o) => idsOffresEnCours.contains(o.id) || requetes.any((r) => r.idOffre == o.id))
     .toList();
 
-// Nombre d'offres en cours sur tous les domaines (ligne de l'accueil).
-int nombreOffresEnCours(CatalogueCapacites catalogue, List<RequeteSupport> requetes) => catalogue
-    .domaines
-    .fold(0, (total, d) => total + offresEnCours(d, catalogue.idsOffresEnCours, requetes).length);
-
 // « 1 domaine », « 3 domaines ».
 String pluriel(int nombre, String mot, [String? motPluriel]) =>
     '$nombre ${nombre > 1 ? (motPluriel ?? '${mot}s') : mot}';

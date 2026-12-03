@@ -11,7 +11,6 @@ import '../../noyau/theme/couleurs.dart';
 import '../pipeline/depot_pipeline.dart';
 import '../support/depot_support.dart';
 import '../support/modeles_support.dart';
-import '../support/regles_support.dart' show OngletRequetes;
 import '../visite_guidee/cible_visite.dart';
 import 'demande_requete.dart';
 import 'depot_mes_demandes.dart';
@@ -154,7 +153,6 @@ class _Liste extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final requetes = ref.watch(requetesProvider).value ?? const <RequeteSupport>[];
     final statuts = _statutsPlateformes(ref);
     final engages = catalogue.domaines.where((d) => d.estEngage).length;
     final actives = statuts.values.where((s) => s == StatutPlateforme.actif).length;
@@ -178,13 +176,6 @@ class _Liste extends ConsumerWidget {
           child: TitreAccueilDemandes(prenom: utilisateur.prenom, ligne1: ligne1, ligne2: ligne2),
         ),
         const SizedBox(height: 18),
-        if (onglet == _Onglet.domaines) ...[
-          LigneOffresEnCours(
-            nombre: nombreOffresEnCours(catalogue, requetes),
-            surAppui: () => context.push(Routes.versRequetes(onglet: OngletRequetes.soumises.name)),
-          ),
-          const SizedBox(height: 16),
-        ],
         if (onglets.length > 1) ...[
           CibleVisite(
             nom: 'onglets-accueil',

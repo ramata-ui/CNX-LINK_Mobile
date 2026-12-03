@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../noyau/format/format_cnx.dart';
 import '../../../noyau/theme/couleurs.dart';
 import 'elements_mes_demandes.dart';
 
@@ -39,68 +38,7 @@ class TitreAccueilDemandes extends StatelessWidget {
   }
 }
 
-// Ligne « Mardi · 3 offres en cours → » : la flèche ouvre les requêtes soumises.
-class LigneOffresEnCours extends StatelessWidget {
-  const LigneOffresEnCours({super.key, required this.nombre, required this.surAppui});
-
-  final int nombre;
-  final VoidCallback surAppui;
-
-  @override
-  Widget build(BuildContext context) {
-    final jour = FormatCnx.jourSansAnnee(DateTime.now()).split(' ').first;
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: CouleursDemandes.gris,
-            border: Border.all(color: CouleursDemandes.bordure),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text(
-            jour,
-            style: const TextStyle(fontSize: 15, color: CouleursDemandes.secondaire),
-          ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(switch (nombre) {
-                0 => 'Aucune offre en cours',
-                1 => '1 offre en cours',
-                _ => '$nombre offres en cours',
-              }, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-              const Text(
-                'Suivies dans vos requêtes',
-                style: TextStyle(fontSize: 12.5, color: CouleursDemandes.secondaire),
-              ),
-            ],
-          ),
-        ),
-        Tooltip(
-          message: 'Voir mes requêtes',
-          child: Material(
-            color: CouleursDemandes.vertClair,
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: surAppui,
-              child: const SizedBox.square(
-                dimension: 44,
-                child: Icon(Icons.arrow_forward_rounded, color: CouleursCnx.primaire),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// Bouton vert « + Nouvelle requête » en haut à droite.
+// Bouton vert rond « + » en haut à droite : nouvelle requête.
 class BoutonNouvelleRequete extends StatelessWidget {
   const BoutonNouvelleRequete({super.key, required this.surAppui});
 
@@ -108,16 +46,14 @@ class BoutonNouvelleRequete extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton.icon(
+    return IconButton.filled(
       onPressed: surAppui,
-      icon: const Icon(Icons.add_rounded, size: 18),
-      label: const Text('Nouvelle requête'),
-      style: FilledButton.styleFrom(
+      tooltip: 'Nouvelle requête',
+      icon: const Icon(Icons.add_rounded, size: 24),
+      style: IconButton.styleFrom(
         backgroundColor: CouleursCnx.primaire,
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        foregroundColor: Colors.white,
+        fixedSize: const Size.square(44),
       ),
     );
   }

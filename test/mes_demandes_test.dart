@@ -120,14 +120,8 @@ void main() {
 
   test('offres en cours, résumé des cartes et accords', () {
     final requete = RequeteSupport.depuisJson({'id': 1, 'capability_domain_offer_id': 11});
-    final catalogue = CatalogueCapacites(
-      domaines: [domaine],
-      plateformes: const [],
-      idsOffresEnCours: const {10},
-    );
     expect(offresEnCours(domaine, const {}, const []), isEmpty);
     expect(offresEnCours(domaine, const {10}, [requete]).map((o) => o.id), [10, 11]);
-    expect(nombreOffresEnCours(catalogue, const []), 1);
     expect(resumeDomaine(domaine), '1 offre disponible');
     expect(pluriel(2, 'domaine'), '2 domaines');
     expect(pluriel(0, 'plateforme'), '0 plateforme');
