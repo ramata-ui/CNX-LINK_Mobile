@@ -54,6 +54,13 @@ abstract final class ThemeCnx {
           borderSide: const BorderSide(color: CouleursCnx.erreur, width: 1.5),
         ),
       ),
+      // Barres de progression d'un seul tenant : sans l'espace ni le petit point
+      // de fin que Material 3 ajoute par défaut (ils faisaient comme un « - » dans la barre).
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        trackGap: 0,
+        stopIndicatorRadius: 0,
+        stopIndicatorColor: Colors.transparent,
+      ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
           (etats) => etats.contains(WidgetState.selected) ? CouleursCnx.primaireVif : null,
