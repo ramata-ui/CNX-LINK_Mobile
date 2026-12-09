@@ -136,10 +136,10 @@ class _EcranPipelineState extends ConsumerState<EcranPipeline> {
                         Padding(
                           padding: const EdgeInsets.only(top: 30),
                           child: AffichageVide(
-                            titre: 'Aucun élément disponible',
+                            titre: etape.aucun,
                             texte: _recherche.text.trim().isEmpty
-                                ? 'Aucun élément ne vous est actuellement assigné.'
-                                : 'Aucune affaire ne correspond à votre recherche.',
+                                ? '${etape.aucun} ne vous est actuellement ${etape.accordAssigne}.'
+                                : '${etape.aucun} ne correspond à votre recherche.',
                           ),
                         )
                       else
