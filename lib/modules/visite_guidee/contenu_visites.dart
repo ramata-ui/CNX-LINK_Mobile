@@ -80,13 +80,12 @@ final listeVisites = <VisiteGuidee>[
       _onglet('profil', 'Profil', _Doc.profil),
       _menu('parametres', 'Paramètres', _Doc.parametres),
       const EtapeVisite(
-        id: 'visites-guidees',
-        cible: 'menu-visites-guidees',
+        id: 'aide',
+        cible: 'menu-aide',
         dansMenu: true,
         centrerSiAbsente: true,
-        titre: 'Revoir une visite guidée',
-        texte:
-            'Cette visite et le guide de chaque écran restent disponibles. Touchez ce menu, puis « Visites guidées ».',
+        titre: 'Besoin d’aide ?',
+        texte: 'Le guide de chaque écran reste disponible. Touchez ce menu, puis « Aide ».',
       ),
     ],
   ),
@@ -117,8 +116,7 @@ final listeVisites = <VisiteGuidee>[
         id: 'activite',
         cible: 'tableau-graphiques',
         titre: 'Les graphiques',
-        texte:
-            'L’activité du réseau, en semaine ou en mois, et la répartition de vos requêtes par statut.',
+        texte: 'La répartition de vos requêtes par statut et de vos documents par catégorie.',
       ),
       EtapeVisite(
         id: 'fil',

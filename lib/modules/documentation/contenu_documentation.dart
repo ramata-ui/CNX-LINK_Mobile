@@ -213,13 +213,8 @@ const modulesDocumentation = <ModuleDocumentation>[
       ArticleDocumentation(
         id: 'dashboard-graphes',
         titre: 'Les graphiques',
-        resume: "L'activité du réseau et la répartition de vos requêtes et de vos documents.",
+        resume: 'La répartition de vos requêtes et de vos documents.',
         etapes: [
-          EtapeDocumentation(
-            titre: 'Activité du réseau',
-            texte:
-                "Courbe du nombre d'éléments créés (requêtes, documents, annonces…) sur la période choisie — un bouton bascule entre vue Semaine et vue Mois juste au-dessus du graphique.",
-          ),
           EtapeDocumentation(
             titre: 'Requêtes par statut',
             privilege: 'client.support',

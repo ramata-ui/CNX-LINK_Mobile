@@ -251,7 +251,7 @@ const _nomsEcrans = {
   'cnx-brand': 'CNX Brand',
   'profile': 'Profil',
   'settings': 'Paramètres',
-  'documentation': 'Documentation',
+  'documentation': 'Aide',
 };
 
 // Texte d'un lien donné sans texte (adresse brute) : le nom de l'écran, ou le site.

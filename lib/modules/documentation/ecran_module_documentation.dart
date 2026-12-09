@@ -54,7 +54,7 @@ class _EcranModuleDocumentationState extends ConsumerState<EcranModuleDocumentat
       backgroundColor: CouleursCnx.fondEcran,
       body: Column(
         children: [
-          Entete(titre: module?.libelle ?? 'Documentation', avecRetour: true),
+          Entete(titre: module?.libelle ?? 'Aide', avecRetour: true),
           Expanded(
             child: chargement
                 ? const AffichageChargement(forme: FormeSquelette.texte)
