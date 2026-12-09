@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../modules/cnx_brand/depot_cnx_brand.dart';
 import '../modules/support/depot_support.dart';
 import '../modules/visite_guidee/cible_visite.dart';
+import '../modules/visite_guidee/controleur_visites.dart';
 import '../noyau/format/format_cnx.dart';
 import '../noyau/navigation/routes.dart';
 import '../noyau/session/privileges.dart';
@@ -93,6 +94,15 @@ class MenuLateral extends ConsumerWidget {
                   chemin: Routes.securite,
                 ),
               ),
+              if (utilisateur != null)
+                CibleVisite(
+                  nom: 'menu-visites-guidees',
+                  child: _EntreeMenu(
+                    icone: Icons.explore_outlined,
+                    libelle: 'Visites guidées',
+                    surAppui: ref.read(controleurVisitesProvider.notifier).ouvrirListe,
+                  ),
+                ),
               const CibleVisite(
                 nom: 'menu-aide',
                 child: _EntreeMenu(

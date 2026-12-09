@@ -43,7 +43,7 @@ void main() {
   test('droits : étapes et guides filtrés selon le rôle', () {
     bool aucun(String _) => false;
     final etapes = etapesAutorisees(_accueil, aucun).map((e) => e.id);
-    expect(etapes, containsAll(['barre', 'menu', 'profil', 'parametres', 'aide']));
+    expect(etapes, containsAll(['barre', 'menu', 'profil', 'parametres', 'visites-guidees']));
     expect(etapes, isNot(contains('pipeline')));
     final ids = visitesDisponibles(listeVisites, aucun).map((v) => v.id);
     expect(ids, containsAll([idVisiteAccueil, 'profil-client', 'parametres-client']));
