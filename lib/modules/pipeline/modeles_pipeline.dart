@@ -80,6 +80,7 @@ class AffairePipeline {
     this.idClientPrincipal,
     this.offreValideeLe,
     this.cheminCharte,
+    this.photo,
     this.cheminBusinessCase,
     this.champsBruts = const {},
     this.documentsEpingles = const [],
@@ -128,6 +129,9 @@ class AffairePipeline {
 
   // La charte et le business case ont leur propre route de téléchargement.
   final String? cheminCharte;
+
+  // Image de présentation du projet : image_url, sinon le chemin « image » du stockage, comme le site.
+  final String? photo;
   final String? cheminBusinessCase;
 
   // Réponse complète : chaque rubrique de documents est un champ nommé d'après son code.
@@ -174,6 +178,7 @@ class AffairePipeline {
       idClientPrincipal: _entier(json['client_principal_id']),
       offreValideeLe: _date(json['offer_validated_at']),
       cheminCharte: _texte(json['chart']),
+      photo: _adresseImage(json['image_url'] ?? json['image']),
       cheminBusinessCase: _texte(json['business_case_file']),
       champsBruts: json,
       documentsEpingles: _liste(
@@ -491,4 +496,10 @@ String _nomDepuisChemin(String chemin) {
   } on ArgumentError {
     return dernier;
   }
+}
+
+// Adresse complète de l'image : un chemin du stockage est complété comme urlFichier() du site.
+String? _adresseImage(Object? valeur) {
+  final texte = _texte(valeur)?.replaceAll(r'\', '/').replaceFirst(RegExp('^public/'), '');
+  return texte == null ? null : Environnement.urlFichier(texte);
 }

@@ -14,6 +14,21 @@ void main() {
     expect(etapeDe(affaire({'status': 'Rex'})), EtapePipeline.projet);
   });
 
+  test('photo du projet : chemin « image » du stockage complété, image_url prioritaire', () {
+    AffairePipeline affaire(Map<String, dynamic> champs) =>
+        AffairePipeline.depuisJson({'id': 1, 'name': 'P', 'status': 'realisation', ...champs});
+    expect(affaire({'image': 'projects/vue.jpg'}).photo, endsWith('/storage/projects/vue.jpg'));
+    expect(
+      affaire({'image': 'storage/projects/vue.jpg'}).photo,
+      endsWith('/storage/projects/vue.jpg'),
+    );
+    expect(
+      affaire({'image': 'projects/a.jpg', 'image_url': 'https://cdn.test/b.jpg'}).photo,
+      'https://cdn.test/b.jpg',
+    );
+    expect(affaire({}).photo, isNull);
+  });
+
   test('montant lisible en K et M FCFA', () {
     expect(montant(150000), '150 K FCFA');
     expect(montant('5800000'), '5,8 M FCFA');

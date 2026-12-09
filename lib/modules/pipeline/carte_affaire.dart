@@ -41,7 +41,7 @@ class CarteAffaire extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  AvatarAffaire(nom: affaire.client ?? affaire.nom),
+                  AvatarAffaire(nom: affaire.client ?? affaire.nom, photo: affaire.photo),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -101,20 +101,22 @@ class CarteAffaire extends StatelessWidget {
   }
 }
 
-// Rond teinté avec les initiales du client (ou de l'affaire).
+// Rond avec la photo du projet ; sans photo (ou pendant le chargement),
+// les initiales du client (ou de l'affaire) sur fond teinté.
 class AvatarAffaire extends StatelessWidget {
-  const AvatarAffaire({super.key, required this.nom, this.taille = 44});
+  const AvatarAffaire({super.key, required this.nom, this.photo, this.taille = 44});
 
   final String nom;
+  final String? photo;
   final double taille;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: taille,
-      height: taille,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(color: CouleursCnx.primaireClair, shape: BoxShape.circle),
+    return CircleAvatar(
+      radius: taille / 2,
+      backgroundColor: CouleursCnx.primaireClair,
+      foregroundImage: photo == null ? null : NetworkImage(photo!),
+      onForegroundImageError: photo == null ? null : (_, _) {},
       child: Text(
         FormatCnx.initiales(nom),
         style: TextStyle(

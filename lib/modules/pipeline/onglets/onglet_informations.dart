@@ -57,6 +57,7 @@ class OngletInformations extends ConsumerWidget {
         return ref.refresh(affaireProvider(affaire.id).future);
       },
       enfants: [
+        if (affaire.photo != null) _PhotoProjet(adresse: affaire.photo!),
         if (peutValiderOffre) _ValidationOffre(affaire: affaire),
         BlocFiche(
           enfant: Column(
@@ -287,6 +288,33 @@ class _ValidationOffreState extends ConsumerState<_ValidationOffre> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// Image de présentation du projet, en bandeau ; masquée si elle ne charge pas.
+class _PhotoProjet extends StatelessWidget {
+  const _PhotoProjet({required this.adresse});
+
+  final String adresse;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Image.network(
+        adresse,
+        fit: BoxFit.cover,
+        // Le cadre 16/9 n'entoure que l'image chargée : en cas d'erreur, rien ne reste.
+        frameBuilder: (_, enfant, _, _) => AspectRatio(aspectRatio: 16 / 9, child: enfant),
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        loadingBuilder: (_, enfant, progression) => progression == null
+            ? enfant
+            : const AspectRatio(
+                aspectRatio: 16 / 9,
+                child: ColoredBox(color: Color(0xFFF1F3F5)),
+              ),
       ),
     );
   }

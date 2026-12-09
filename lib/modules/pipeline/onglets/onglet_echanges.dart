@@ -209,8 +209,10 @@ class _OngletEchangesState extends ConsumerState<OngletEchanges> {
                       ],
                     )
                   : ListView.builder(
-                      // Les plus récents en bas, comme une messagerie.
+                      // Les plus récents en bas, comme une messagerie. Avec peu
+                      // de messages, le fil commence en haut, sans vide au-dessus.
                       reverse: true,
+                      shrinkWrap: true,
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                       itemCount: messages.length,
