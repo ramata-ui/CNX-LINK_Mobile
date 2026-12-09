@@ -173,9 +173,30 @@ class BouleLinky extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: const Color(0xFF099955), width: taille >= 50 ? 3 : 2),
       ),
-      clipBehavior: Clip.antiAlias,
-      alignment: Alignment.bottomCenter,
-      child: ImageLinky(expression, taille: taille * 0.84),
+      // Le bas suit le rond (le buste y disparaît), mais le haut n'est pas coupé :
+      // le bonnet de Noël et son pompon dépassent du cercle au lieu d'être tronqués.
+      child: ClipPath(
+        clipper: const _DecoupeBouleLinky(),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: ImageLinky(expression, taille: taille * 0.84),
+        ),
+      ),
     );
   }
+}
+
+// Moitié haute libre, moitié basse arrondie comme le cercle de la bulle.
+class _DecoupeBouleLinky extends CustomClipper<Path> {
+  const _DecoupeBouleLinky();
+
+  @override
+  Path getClip(Size taille) {
+    return Path()
+      ..addRect(Rect.fromLTWH(0, 0, taille.width, taille.height / 2))
+      ..addOval(Offset.zero & taille);
+  }
+
+  @override
+  bool shouldReclip(_DecoupeBouleLinky ancien) => false;
 }
