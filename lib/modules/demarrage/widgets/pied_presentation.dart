@@ -35,10 +35,14 @@ class PiedPresentation extends StatelessWidget {
           TextSpan(
             children: [
               TextSpan(text: contenu.titre),
+              // Fin du titre en vert, mais le point final reste noir.
               TextSpan(
-                text: contenu.accent,
+                text: contenu.accent.endsWith('.')
+                    ? contenu.accent.substring(0, contenu.accent.length - 1)
+                    : contenu.accent,
                 style: const TextStyle(color: CouleursMarque.vertCnx),
               ),
+              if (contenu.accent.endsWith('.')) const TextSpan(text: '.'),
             ],
           ),
           textAlign: TextAlign.center,
