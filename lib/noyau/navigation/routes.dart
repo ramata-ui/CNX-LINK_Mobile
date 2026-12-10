@@ -32,6 +32,7 @@ abstract final class Routes {
   static const conversation = '/requetes/:id';
   static const messagerieRequete = '/requetes/:id/messages';
   static const mesDemandes = '/mes-demandes';
+  static const detailDomaine = '/mes-demandes/domaine/:id';
   static const annonces = '/annonces';
   static const detailAnnonce = '/annonces/:id';
   static const notifications = '/notifications';
@@ -64,9 +65,15 @@ abstract final class Routes {
     },
   ).toString().replaceFirst(RegExp(r'\?$'), '');
 
-  // ?onglet= : onglet ouvert d'office (« attente » depuis la carte du tableau de bord).
-  static String versRequetes({String? onglet}) =>
-      onglet == null ? requetes : '$requetes?onglet=$onglet';
+  // ?onglet= : onglet ouvert d'office (« attente » depuis la carte du tableau de bord) ;
+  // ?recherche= : liste déjà filtrée (l'offre, depuis « Voir la demande » de Mes demandes).
+  static String versRequetes({String? onglet, String? recherche}) => Uri(
+    path: requetes,
+    queryParameters: {
+      'onglet': ?onglet,
+      if (recherche != null && recherche.isNotEmpty) 'recherche': recherche,
+    },
+  ).toString().replaceFirst(RegExp(r'\?$'), '');
 
   // ?etape= : étape ouverte d'office (« projet » depuis la carte « Projets en cours »).
   static String versPipeline({String? etape}) =>
@@ -79,6 +86,8 @@ abstract final class Routes {
   // ?section=commentaires : la fiche s'ouvre sur les commentaires.
   static String versDetailAnnonce(Object id, {bool commentaires = false}) =>
       commentaires ? '/annonces/$id?section=commentaires' : '/annonces/$id';
+
+  static String versDetailDomaine(Object id) => '/mes-demandes/domaine/$id';
 
   static String versConversation(Object id) => '/requetes/$id';
 

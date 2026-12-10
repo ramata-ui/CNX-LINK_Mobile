@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../composants/bouton_degrade.dart';
 import '../../composants/boutons.dart';
 import '../../composants/champ_texte.dart';
 import '../../composants/etats_affichage.dart';
@@ -338,7 +339,8 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
-            child: _BoutonMettreAJour(
+            child: BoutonDegrade(
+              libelle: 'Mettre à jour',
               enCours: _enCours,
               surAppui: _estModifie && !_enCours ? _enregistrer : null,
             ),
@@ -380,49 +382,6 @@ class _LigneMotDePasse extends StatelessWidget {
               ),
               Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3AF)),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BoutonMettreAJour extends StatelessWidget {
-  const _BoutonMettreAJour({required this.enCours, required this.surAppui});
-
-  final bool enCours;
-  final VoidCallback? surAppui;
-
-  @override
-  Widget build(BuildContext context) {
-    final actif = surAppui != null;
-    return Material(
-      shape: const StadiumBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: Ink(
-        height: 54,
-        decoration: BoxDecoration(
-          gradient: actif || enCours
-              ? const LinearGradient(colors: [Color(0xFF3FA372), Color(0xFF1D7852)])
-              : null,
-          color: actif || enCours ? null : const Color(0xFFD5D9E0),
-        ),
-        child: InkWell(
-          onTap: surAppui,
-          child: Center(
-            child: enCours
-                ? const SizedBox.square(
-                    dimension: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                  )
-                : const Text(
-                    'Mettre à jour',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
           ),
         ),
       ),

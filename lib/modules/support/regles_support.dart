@@ -97,6 +97,14 @@ String libelleStatut(String statut) => _libellesStatut[statut.toLowerCase()] ?? 
   _ => (const Color(0xFFEEF2FF), const Color(0xFF3B4BB8)),
 };
 
+// Identifiant de la requête créée, dans `data.id` ou `id` (réponse de POST /requests).
+int? idRequeteCreee(Object? reponse) {
+  if (reponse is! Map) return null;
+  final donnees = reponse['data'];
+  final id = donnees is Map ? donnees['id'] : reponse['id'];
+  return id is int ? id : int.tryParse('${id ?? ''}');
+}
+
 // Couleurs d'une priorité : les libellés usuels ont la leur, les autres un style neutre.
 (Color, Color) couleursPriorite(String? priorite) =>
     switch ((priorite ?? '').trim().toLowerCase()) {

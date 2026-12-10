@@ -18,6 +18,12 @@ enum EtapePipeline {
   final String privilege;
 
   String get pluriel => '${libelle}s';
+
+  // « Aucune opportunité », « Aucune offre », « Aucun projet ».
+  String get aucun => this == projet ? 'Aucun projet' : 'Aucune ${libelle.toLowerCase()}';
+
+  // Accord de « assigné » avec l'étape (projet au masculin, les autres au féminin).
+  String get accordAssigne => this == projet ? 'assigné' : 'assignée';
 }
 
 // Recherche locale, comme le site : nom de l'affaire, client, catégorie ou membre.

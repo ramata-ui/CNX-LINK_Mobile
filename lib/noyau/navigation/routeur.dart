@@ -16,6 +16,7 @@ import '../../modules/documentation/ecran_documentation.dart';
 import '../../modules/documentation/ecran_module_documentation.dart';
 import '../../modules/documents/ecran_documents.dart';
 import '../../modules/linky/ecran_linky.dart';
+import '../../modules/mes_demandes/ecran_detail_domaine.dart';
 import '../../modules/mes_demandes/ecran_mes_demandes.dart';
 import '../../modules/notifications/ecran_notifications.dart';
 import '../../modules/pages_legales/ecran_page_legale.dart';
@@ -155,13 +156,15 @@ final routeurProvider = Provider<GoRouter>((ref) {
         builder: (_, etat) =>
             EcranFicheProjet(idProjet: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
-      // ?onglet= : onglet ouvert d'office (attente, soumises, recues, cnxone).
+      // ?onglet= : onglet ouvert d'office (attente, soumises, recues, cnxone) ;
+      // ?recherche= : recherche déjà saisie.
       GoRoute(
         path: Routes.requetes,
         builder: (_, etat) => EcranRequetes(
           ongletInitial: OngletRequetes.values
               .where((o) => o.name == etat.uri.queryParameters['onglet'])
               .firstOrNull,
+          rechercheInitiale: etat.uri.queryParameters['recherche'],
         ),
       ),
       // ?projet= : ouverte depuis une fiche projet, le projet est présélectionné.
@@ -186,6 +189,11 @@ final routeurProvider = Provider<GoRouter>((ref) {
             EcranRequete(idRequete: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
       ),
       GoRoute(path: Routes.mesDemandes, builder: (_, _) => const EcranMesDemandes()),
+      GoRoute(
+        path: Routes.detailDomaine,
+        builder: (_, etat) =>
+            EcranDetailDomaine(idDomaine: int.tryParse(etat.pathParameters['id'] ?? '') ?? 0),
+      ),
       GoRoute(
         path: Routes.annonces,
         builder: (_, etat) =>

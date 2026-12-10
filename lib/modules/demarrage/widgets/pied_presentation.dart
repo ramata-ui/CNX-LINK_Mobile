@@ -3,14 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../composants/marque_landing.dart';
 import 'bouton_presentation.dart';
 
-typedef ContenuPresentation = ({
-  String animation,
-  String titre,
-  String accent,
-  String texte,
-});
+typedef ContenuPresentation = ({String animation, String titre, String accent, String texte});
 
-// Bas de la présentation : gros titre à gauche avec sa fin en vert, une phrase
+// Bas de la présentation : gros titre centré avec sa fin en vert, une phrase
 // grise, les points de progression puis deux boutons empilés.
 class PiedPresentation extends StatelessWidget {
   const PiedPresentation({
@@ -40,12 +35,17 @@ class PiedPresentation extends StatelessWidget {
           TextSpan(
             children: [
               TextSpan(text: contenu.titre),
+              // Fin du titre en vert, mais le point final reste noir.
               TextSpan(
-                text: contenu.accent,
+                text: contenu.accent.endsWith('.')
+                    ? contenu.accent.substring(0, contenu.accent.length - 1)
+                    : contenu.accent,
                 style: const TextStyle(color: CouleursMarque.vertCnx),
               ),
+              if (contenu.accent.endsWith('.')) const TextSpan(text: '.'),
             ],
           ),
+          textAlign: TextAlign.center,
           style: styleOutfit(
             taille: 34,
             graisse: 700,
@@ -57,15 +57,15 @@ class PiedPresentation extends StatelessWidget {
         const SizedBox(height: 14),
         Text(
           contenu.texte,
+          textAlign: TextAlign.center,
           style: styleOutfit(couleur: CouleursMarque.ardoise, hauteur: 1.5),
         ),
         const SizedBox(height: 22),
-        Center(child: PointsPresentation(page: page, total: total)),
-        const SizedBox(height: 24),
-        BoutonPresentation(
-          libelle: dernier ? 'Commencer' : 'Suivant',
-          surAppui: surSuivant,
+        Center(
+          child: PointsPresentation(page: page, total: total),
         ),
+        const SizedBox(height: 24),
+        BoutonPresentation(libelle: dernier ? 'Commencer' : 'Suivant', surAppui: surSuivant),
         const SizedBox(height: 10),
         BoutonPresentation(
           libelle: dernier ? 'Revoir la présentation' : 'Passer',

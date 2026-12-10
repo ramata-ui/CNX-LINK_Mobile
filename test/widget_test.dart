@@ -1,3 +1,4 @@
+import 'package:cnx_mobile/composants/barre_bas.dart';
 import 'package:cnx_mobile/noyau/api/exceptions_reseau.dart';
 import 'package:cnx_mobile/noyau/api/resultat.dart';
 import 'package:cnx_mobile/noyau/format/format_cnx.dart';
@@ -100,9 +101,11 @@ void main() {
       await _lancer(tester, jeton: 'jeton-test');
       // Accueil façon Facebook : le logo CNX Link à la place du titre.
       expect(find.bySemanticsLabel('CNX Link'), findsOneWidget);
-      // Barre du bas en icônes seules : les onglets se retrouvent par leur info-bulle.
-      expect(find.byTooltip('Pipeline'), findsOneWidget);
-      expect(find.byTooltip('Accueil'), findsOneWidget);
+      // Barre du bas façon WhatsApp : chaque icône a son nom en dessous.
+      Finder onglet(String nom) =>
+          find.descendant(of: find.byType(BarreBas), matching: find.text(nom));
+      expect(onglet('Pipeline'), findsOneWidget);
+      expect(onglet('Accueil'), findsOneWidget);
     });
   });
 

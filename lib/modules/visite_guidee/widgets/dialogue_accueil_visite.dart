@@ -47,10 +47,11 @@ class DialogueAccueilVisite extends StatelessWidget {
                     _Titres(textes: textes),
                     for (final point in points) _LignePointFort(point: point),
                     const SizedBox(height: 14),
-                    Text(
+                    // Sur une seule ligne : le texte rétrécit si l'écran est étroit.
+                    _UneLigne(
                       'Visite de votre espace · $nombreEtapes étapes · '
                       'environ ${minutesVisite(nombreEtapes)} min',
-                      style: const TextStyle(fontSize: 12.5, color: CouleursCnx.texteSecondaire),
+                      style: const TextStyle(fontSize: 12, color: CouleursCnx.texteSecondaire),
                     ),
                     const SizedBox(height: 14),
                     _Actions(textes: textes, surReponse: surReponse),
@@ -83,7 +84,7 @@ class _Textes {
           'Reprendre où vous en étiez ?',
           'Votre visite s’est arrêtée à l’étape $etape sur $nombreEtapes. '
               'Il ne reste que quelques instants pour en faire le tour.',
-          'Reprendre la visite',
+          'Reprendre',
           'Plus tard',
         );
       case NatureAccueil.nouveautes:
@@ -92,8 +93,8 @@ class _Textes {
           'Votre espace a évolué',
           'De nouveaux modules et de nouvelles fonctionnalités sont arrivés. '
               'Une courte visite vous les présente.',
-          'Voir les nouveautés',
-          'Explorer par moi-même',
+          'Démarrer',
+          'Explorer',
         );
       case NatureAccueil.bienvenue:
         return _Textes(
@@ -101,8 +102,8 @@ class _Textes {
           prenom.isEmpty ? 'Bienvenue sur CNX-LINK' : 'Bonjour $prenom, bienvenue sur CNX-LINK',
           'L’espace qui réunit votre entreprise et l’équipe CNX 4.0 : '
               'vos affaires, vos échanges et vos documents, au même endroit.',
-          'Démarrer la visite',
-          'Explorer par moi-même',
+          'Démarrer',
+          'Explorer',
         );
     }
   }
@@ -128,10 +129,10 @@ class _Titres extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
+        _UneLigne(
           textes.titre,
           style: const TextStyle(
-            fontSize: 18,
+            fontSize: 16,
             fontWeight: FontWeight.w700,
             color: CouleursCnx.texte,
           ),
@@ -202,7 +203,11 @@ class _Actions extends StatelessWidget {
         Expanded(
           child: TextButton(
             onPressed: () => surReponse(false),
-            style: TextButton.styleFrom(foregroundColor: CouleursCnx.texteSecondaire),
+            style: TextButton.styleFrom(
+              foregroundColor: CouleursCnx.texteSecondaire,
+              minimumSize: const Size(0, 46),
+              textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
             child: Text(textes.secondaire, textAlign: TextAlign.center),
           ),
         ),
@@ -214,11 +219,29 @@ class _Actions extends StatelessWidget {
               backgroundColor: CouleursCnx.primaire,
               minimumSize: const Size(0, 46),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
             child: Text(textes.principal, textAlign: TextAlign.center),
           ),
         ),
       ],
+    );
+  }
+}
+
+// Texte gardé sur une ligne : il rétrécit plutôt que de passer à la ligne.
+class _UneLigne extends StatelessWidget {
+  const _UneLigne(this.texte, {required this.style});
+
+  final String texte;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(texte, maxLines: 1, softWrap: false, style: style),
     );
   }
 }

@@ -186,7 +186,7 @@ class ControleurVisites extends Notifier<EtatVisites> {
     if (demarrerVisite) {
       demarrer(visite.id, etapeDepart: decision.etape);
     } else if (decision.nature != NatureAccueil.reprise) {
-      // « Explorer par moi-même » : la visite reste dans « Visites guidées ».
+      // « Explorer » : la visite reste dans « Visites guidées ».
       unawaited(_enregistrer(visite, StatutVisite.ignoree, 0));
     }
   }

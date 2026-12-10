@@ -118,6 +118,37 @@ void main() {
     expect(typeDeLaCible(categories, null), isNull);
   });
 
+  test('offres en cours, résumé des cartes et accords', () {
+    final requete = RequeteSupport.depuisJson({'id': 1, 'capability_domain_offer_id': 11});
+    expect(offresEnCours(domaine, const {}, const []), isEmpty);
+    expect(offresEnCours(domaine, const {10}, [requete]).map((o) => o.id), [10, 11]);
+    expect(resumeDomaine(domaine), '1 offre disponible');
+    expect(pluriel(2, 'domaine'), '2 domaines');
+    expect(pluriel(0, 'plateforme'), '0 plateforme');
+  });
+
+  test('demande rapide : type de la cible, priorité retrouvée, formulaire pour un projet', () {
+    final categories = [
+      CategorieSupport.depuisJson({
+        'id': 2,
+        'code': 'classique',
+        'label': 'Classique',
+        'source': 'custom',
+        'types': [
+          {'id': 6, 'code': 'technique', 'label': 'Technique'},
+        ],
+      }),
+    ];
+    final priorites = [
+      const PrioriteRequete(code: 'low', libelle: 'Basse'),
+      const PrioriteRequete(code: 'medium', libelle: 'Moyenne'),
+    ];
+    expect(typeDemandeRapide(categories, demandeEngagement(domaine))?.id, 6);
+    expect(typeDemandeRapide(const [], demandeEngagement(domaine)), isNull);
+    expect(prioriteParDefaut(priorites, 'Moyenne'), 'medium');
+    expect(prioriteParDefaut(priorites, 'inconnue'), 'low');
+  });
+
   test('accès CNX ONE et entreprises lus sur /users/me', () {
     final etat = EtatCnxOne.depuisJson({
       'status': 'success',

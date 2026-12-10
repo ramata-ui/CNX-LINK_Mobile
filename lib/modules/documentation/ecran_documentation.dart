@@ -42,7 +42,7 @@ class _EcranDocumentationState extends ConsumerState<EcranDocumentation> {
       backgroundColor: CouleursCnx.fondEcran,
       body: Column(
         children: [
-          const Entete(titre: 'Documentation', avecRetour: true),
+          const Entete(titre: 'Aide', avecRetour: true),
           Expanded(
             child: chargement
                 ? const AffichageChargement(forme: FormeSquelette.cartes)

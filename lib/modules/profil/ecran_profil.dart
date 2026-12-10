@@ -29,7 +29,8 @@ class EcranProfil extends ConsumerWidget {
       color: const Color(0xFFF4F6F5),
       child: Column(
         children: [
-          const Entete(titre: 'Mon profil'),
+          // Pas de cloche des notifications sur le profil.
+          const Entete(titre: 'Mon profil', afficherNotifications: false),
           Expanded(
             child: AffichageAsynchrone(
               formeChargement: FormeSquelette.fiche,

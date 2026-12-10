@@ -5,9 +5,9 @@ import '../modules/visite_guidee/cible_visite.dart';
 import '../noyau/navigation/routes.dart';
 import '../noyau/theme/couleurs.dart';
 
-// Barre de navigation du bas, à plat comme celle de Facebook : cinq icônes sans
-// libellé, fine ligne grise au-dessus. L'onglet actif passe en icône pleine,
-// dans la couleur principale ; les autres restent en contour gris.
+// Barre de navigation du bas, comme celle de WhatsApp : cinq icônes avec leur
+// nom en dessous, fine ligne grise au-dessus. L'onglet actif passe en icône
+// pleine sur une pilule vert clair, nom en gras ; les autres restent en gris.
 class BarreBas extends StatelessWidget {
   const BarreBas({super.key, required this.cheminActuel});
 
@@ -59,7 +59,7 @@ class BarreBas extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 56,
+            height: 66,
             child: Row(
               children: [
                 for (final onglet in _onglets)
@@ -109,26 +109,49 @@ class _Onglet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Pas de libellé visible : l'info-bulle (appui long) et le lecteur d'écran le donnent.
+    final couleur = actif ? CouleursCnx.primaire : const Color(0xFF4B5563);
     return Semantics(
       label: libelle,
       selected: actif,
       button: true,
       excludeSemantics: true,
-      child: Tooltip(
-        message: libelle,
-        child: InkResponse(
-          onTap: () => context.go(chemin),
-          radius: 28,
-          // Même case de 26 px pour les cinq icônes, actives ou non, pour qu'elles aient toutes la même taille.
-          child: Center(
-            child: SizedBox.square(
-              dimension: 26,
-              child: FittedBox(
-                child: Icon(icone, color: actif ? CouleursCnx.primaire : const Color(0xFF1C1E21)),
+      child: InkResponse(
+        onTap: () => context.go(chemin),
+        radius: 32,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Pilule vert clair derrière l'icône active.
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 56,
+              height: 30,
+              decoration: BoxDecoration(
+                color: actif ? CouleursCnx.primaireClair : Colors.transparent,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                icone,
+                size: 24,
+                color: actif ? CouleursCnx.primaire : const Color(0xFF1C1E21),
               ),
             ),
-          ),
+            const SizedBox(height: 3),
+            // Le nom rétrécit plutôt que de passer à la ligne sur un petit écran.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                libelle,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: actif ? FontWeight.w700 : FontWeight.w500,
+                  color: couleur,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

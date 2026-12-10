@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../pipeline/modeles_pipeline.dart';
 import '../pipeline/regles_pipeline.dart';
 import '../support/modeles_support.dart';
+import '../support/regles_support.dart' show estTypeProjet, typeDeLaCible, typeDeLibelle;
 import 'modeles_mes_demandes.dart';
 
 // Règles de Mes demandes, reprises de l'accueil client du site web
@@ -163,6 +164,49 @@ Map<EtapePipeline, int> repartitionDomaine(
       if (d.idProjet != null) ...affaires.where((a) => a.id == d.idProjet),
   ];
   return (demandes: demandes, elements: elements);
+}
+
+// Offres du domaine déjà demandées par le compte : requête active connue du
+// serveur, ou requête du compte qui porte l'offre.
+List<OffreCapacite> offresEnCours(
+  DomaineCapacite domaine,
+  Set<int> idsOffresEnCours,
+  List<RequeteSupport> requetes,
+) => domaine.offres
+    .where((o) => idsOffresEnCours.contains(o.id) || requetes.any((r) => r.idOffre == o.id))
+    .toList();
+
+// « 1 domaine », « 3 domaines ».
+String pluriel(int nombre, String mot, [String? motPluriel]) =>
+    '$nombre ${nombre > 1 ? (motPluriel ?? '${mot}s') : mot}';
+
+// Sous-titre d'une carte domaine : projets et offres si engagé, offres disponibles sinon.
+String resumeDomaine(DomaineCapacite domaine) {
+  final disponibles = domaine.offres.where((o) => o.disponible).length;
+  if (domaine.estEngage) {
+    return '${pluriel(domaine.nombreProjets, 'projet')} · ${pluriel(domaine.offres.length, 'offre')}';
+  }
+  if (disponibles == 0) return 'Aucune offre disponible';
+  return pluriel(disponibles, 'offre disponible', 'offres disponibles');
+}
+
+// Type de la demande rapide : celui de la cible, sinon celui du libellé
+// pré-rempli. Sans type, ou pour un type « Projet » (projet à choisir), la
+// demande passe par le formulaire complet.
+TypeSupport? typeDemandeRapide(List<CategorieSupport> categories, PreRemplissageRequete demande) {
+  final choix = typeDeLaCible(categories, demande.cible) ?? typeDeLibelle(categories, demande.type);
+  if (choix == null || estTypeProjet(choix.type)) return null;
+  return choix.type;
+}
+
+// Priorité pré-remplie retrouvée par son code ou son libellé.
+String? prioriteParDefaut(List<PrioriteRequete> priorites, String? voulue) {
+  final cle = (voulue ?? '').toLowerCase();
+  return priorites
+          .where((p) => p.code.toLowerCase() == cle || p.libelle.toLowerCase() == cle)
+          .firstOrNull
+          ?.code ??
+      priorites.firstOrNull?.code;
 }
 
 // Accès du compte à une plateforme, et l'action proposée.

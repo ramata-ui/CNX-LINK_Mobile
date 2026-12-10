@@ -1,28 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../composants/barre_bas.dart';
 import '../../composants/menu_lateral.dart';
+import '../../modules/documents/etat_dossier_documents.dart';
+import 'routes.dart';
 
 // Clé du cadre des onglets : la visite guidée ouvre et ferme le menu ☰ avec elle.
 final cleCoquille = GlobalKey<ScaffoldState>();
 
 // Cadre commun aux cinq onglets : menu ☰ à gauche et barre du bas.
 // La page de l'onglet s'affiche au milieu et place elle-même son en-tête.
-class CoquillePrincipale extends StatelessWidget {
+// Dans un dossier de Documents, la barre du bas disparaît.
+class CoquillePrincipale extends ConsumerWidget {
   const CoquillePrincipale({super.key, required this.cheminActuel, required this.enfant});
 
   final String cheminActuel;
   final Widget enfant;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dansDossier =
+        cheminActuel == Routes.documents && ref.watch(dossierDocumentsOuvertProvider);
     return Scaffold(
       key: cleCoquille,
       drawer: const MenuLateral(),
       drawerScrimColor: const Color(0x99111928),
       body: enfant,
-      bottomNavigationBar: BarreBas(cheminActuel: cheminActuel),
+      bottomNavigationBar: dansDossier ? null : BarreBas(cheminActuel: cheminActuel),
     );
   }
 }
@@ -31,17 +37,18 @@ class CoquillePrincipale extends StatelessWidget {
 // l'onglet voisin entre par le côté. Un appui sur la barre du bas fait glisser
 // jusqu'à l'onglet choisi. Une rangée qui défile sur le côté (pastilles,
 // onglets) garde son propre glissement quand il commence sur elle.
-class PagesOnglets extends StatefulWidget {
+// Dans un dossier de Documents, le glissement entre onglets est coupé.
+class PagesOnglets extends ConsumerStatefulWidget {
   const PagesOnglets({super.key, required this.coquille, required this.onglets});
 
   final StatefulNavigationShell coquille;
   final List<Widget> onglets;
 
   @override
-  State<PagesOnglets> createState() => _PagesOngletsState();
+  ConsumerState<PagesOnglets> createState() => _PagesOngletsState();
 }
 
-class _PagesOngletsState extends State<PagesOnglets> {
+class _PagesOngletsState extends ConsumerState<PagesOnglets> {
   late final _pages = PageController(initialPage: widget.coquille.currentIndex);
 
   @override
@@ -69,8 +76,10 @@ class _PagesOngletsState extends State<PagesOnglets> {
 
   @override
   Widget build(BuildContext context) {
+    final dansDossier = ref.watch(dossierDocumentsOuvertProvider);
     return PageView(
       controller: _pages,
+      physics: dansDossier ? const NeverScrollableScrollPhysics() : null,
       onPageChanged: (index) {
         if (index != widget.coquille.currentIndex) widget.coquille.goBranch(index);
       },

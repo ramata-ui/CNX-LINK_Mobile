@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../composants/boutons.dart';
+import '../../composants/bouton_degrade.dart';
 import '../../composants/champ_texte.dart';
-import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
 import '../../composants/messages.dart';
 import '../../noyau/api/resultat.dart';
 import '../../noyau/fichiers/classement_document.dart';
+import '../../noyau/navigation/routes.dart';
 import '../../noyau/session/privileges.dart';
 import '../../noyau/session/utilisateur_connecte.dart';
 import '../../noyau/theme/couleurs.dart';
@@ -18,11 +18,14 @@ import '../pipeline/regles_pipeline.dart';
 import 'depot_support.dart';
 import 'modeles_support.dart';
 import 'regles_support.dart';
+import 'widgets/champs_nouvelle_requete.dart';
+import 'widgets/feuille_requete_envoyee.dart';
 
-// Création d'une requête, comme le tiroir « Nouvelle requête » du site web :
-// catégorie puis type du catalogue, projet concerné pour le type « Projet »,
-// priorité, objet, description (facultative en catégorie « Classique ») et une
-// pièce jointe selon le droit. Ouverte depuis une fiche projet, le projet est présélectionné.
+// Création d'une requête, comme le tiroir « Nouvelle requête » du site web,
+// selon la maquette « 17b » : feuille blanche sur fond gris, catégorie puis type
+// du catalogue (chacun s'ouvre en feuille), projet concerné pour le type
+// « Projet », priorité en pilules, objet, description (facultative en catégorie
+// « Classique »), pièce jointe selon le droit. Après l'envoi, Linky confirme.
 class EcranNouvelleRequete extends ConsumerStatefulWidget {
   const EcranNouvelleRequete({super.key, this.idProjetInitial, this.preRemplissage});
 
@@ -95,29 +98,48 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
     super.dispose();
   }
 
+  void _fermer() => context.canPop() ? context.pop() : context.go(Routes.requetes);
+
   @override
   Widget build(BuildContext context) {
     final categories = ref.watch(categoriesSupportProvider);
     final priorites = ref.watch(prioritesRequeteProvider);
 
     return Scaffold(
-      body: Column(
-        children: [
-          const Entete(titre: 'Nouvelle requête', avecRetour: true, afficherNotifications: false),
-          Expanded(
-            child: AffichageAsynchrone(
-              formeChargement: FormeSquelette.fiche,
-              valeur: categories,
-              surReessai: () => ref.invalidate(categoriesSupportProvider),
-              contenu: (categories) => AffichageAsynchrone(
-                formeChargement: FormeSquelette.fiche,
-                valeur: priorites,
-                surReessai: () => ref.invalidate(prioritesRequeteProvider),
-                contenu: (priorites) => _formulaire(categories, priorites),
+      backgroundColor: const Color(0xFFE9EDEB),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _Haut(surRetour: _fermer),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                child: ColoredBox(
+                  color: CouleursCnx.surface,
+                  child: Column(
+                    children: [
+                      const _Poignee(),
+                      Expanded(
+                        child: AffichageAsynchrone(
+                          formeChargement: FormeSquelette.fiche,
+                          valeur: categories,
+                          surReessai: () => ref.invalidate(categoriesSupportProvider),
+                          contenu: (categories) => AffichageAsynchrone(
+                            formeChargement: FormeSquelette.fiche,
+                            valeur: priorites,
+                            surReessai: () => ref.invalidate(prioritesRequeteProvider),
+                            contenu: (priorites) => _formulaire(categories, priorites),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -130,97 +152,112 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
     final champProjet = estTypeProjet(_type);
     final descriptionFacultative = _categorie?.code == 'classique';
     String? requis(bool manquant) => _touche && manquant ? 'Ce champ est requis' : null;
-    const espace = SizedBox(height: 16);
+    const espace = SizedBox(height: 14);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+    return Column(
       children: [
-        _Liste<CategorieSupport>(
-          libelle: 'Catégorie',
-          indication: 'Sélectionner une catégorie',
-          valeur: _categorie,
-          options: [
-            for (final c in categories)
-              if (c.actif) (valeur: c, libelle: c.libelle),
-          ],
-          erreur: requis(_categorie == null),
-          surChoix: _envoiEnCours || _typeVerrouille
-              ? null
-              : (categorie) => setState(() {
-                  _categorie = categorie;
-                  _type = null;
-                }),
-        ),
-        espace,
-        _Liste<TypeSupport>(
-          // Nouvelle liste à chaque catégorie, pour repartir sans type choisi.
-          key: ValueKey(_categorie?.id),
-          libelle: 'Type de requête',
-          indication: _categorie == null
-              ? "Choisissez d'abord une catégorie"
-              : 'Sélectionner un type',
-          valeur: _type,
-          options: [
-            for (final t in _categorie?.types ?? const <TypeSupport>[])
-              if (t.actif) (valeur: t, libelle: t.libelle),
-          ],
-          erreur: requis(_type == null),
-          surChoix: _envoiEnCours || _typeVerrouille || _categorie == null
-              ? null
-              : (type) => setState(() => _type = type),
-        ),
-        if (champProjet) ...[
-          espace,
-          projets.isEmpty
-              ? const _Remarque("Vous n'avez aucun projet en cours pour le moment.")
-              : _Liste<int>(
-                  libelle: 'Projet concerné',
-                  indication: 'Sélectionner un projet',
-                  valeur: projets.any((p) => p.id == _idProjet) ? _idProjet : null,
-                  options: [for (final p in projets) (valeur: p.id, libelle: p.nom)],
-                  erreur: requis(!projets.any((p) => p.id == _idProjet)),
-                  surChoix: _envoiEnCours ? null : (id) => setState(() => _idProjet = id),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
+            children: [
+              ListeDouce<CategorieSupport>(
+                libelle: 'Catégorie',
+                indication: 'Sélectionner une catégorie',
+                valeur: _categorie,
+                options: [
+                  for (final c in categories)
+                    if (c.actif) (valeur: c, libelle: c.libelle),
+                ],
+                erreur: requis(_categorie == null),
+                surChoix: _envoiEnCours || _typeVerrouille
+                    ? null
+                    : (categorie) => setState(() {
+                        if (categorie != _categorie) _type = null;
+                        _categorie = categorie;
+                      }),
+              ),
+              espace,
+              ListeDouce<TypeSupport>(
+                libelle: 'Type de requête',
+                indication: _categorie == null
+                    ? "Choisissez d'abord une catégorie"
+                    : 'Sélectionner un type',
+                valeur: _type,
+                sousTitreFeuille: _categorie == null
+                    ? null
+                    : 'Catégorie « ${_categorie!.libelle} »',
+                options: [
+                  for (final t in _categorie?.types ?? const <TypeSupport>[])
+                    if (t.actif) (valeur: t, libelle: t.libelle),
+                ],
+                erreur: requis(_type == null),
+                surChoix: _envoiEnCours || _typeVerrouille || _categorie == null
+                    ? null
+                    : (type) => setState(() => _type = type),
+              ),
+              if (champProjet) ...[
+                espace,
+                projets.isEmpty
+                    ? const RemarqueChamp(
+                        libelle: 'Projet concerné',
+                        texte: "Vous n'avez aucun projet en cours pour le moment.",
+                      )
+                    : ListeDouce<int>(
+                        libelle: 'Projet concerné',
+                        indication: 'Sélectionner un projet',
+                        valeur: projets.any((p) => p.id == _idProjet) ? _idProjet : null,
+                        options: [for (final p in projets) (valeur: p.id, libelle: p.nom)],
+                        erreur: requis(!projets.any((p) => p.id == _idProjet)),
+                        surChoix: _envoiEnCours ? null : (id) => setState(() => _idProjet = id),
+                      ),
+              ],
+              espace,
+              PrioritesEnPilules(
+                priorites: priorites,
+                valeur: _priorite,
+                erreur: requis(_priorite == null),
+                surChoix: _envoiEnCours ? null : (code) => setState(() => _priorite = code),
+              ),
+              espace,
+              ChampTexte(
+                libelle: 'Objet',
+                indication: "Entrer l'objet de la requête",
+                controleur: _sujet,
+                doux: true,
+                erreur: requis(_sujet.text.trim().isEmpty),
+              ),
+              espace,
+              ChampTexte(
+                libelle: descriptionFacultative ? 'Description (optionnelle)' : 'Description',
+                indication: 'Décrivez votre besoin…',
+                controleur: _description,
+                lignes: 4,
+                doux: true,
+                erreur: requis(!descriptionFacultative && _description.text.trim().isEmpty),
+              ),
+              if (droits?.joindreCreation ?? false) ...[
+                espace,
+                ZonePieceJointe(
+                  fichier: _fichier,
+                  surChoix: _envoiEnCours ? null : _choisirFichier,
+                  surRetrait: _envoiEnCours ? null : () => setState(() => _fichier = null),
                 ),
-        ],
-        espace,
-        _Liste<String>(
-          libelle: 'Priorité',
-          indication: 'Sélectionner une priorité',
-          valeur: _priorite,
-          options: [for (final p in priorites) (valeur: p.code, libelle: p.libelle)],
-          erreur: requis(_priorite == null),
-          surChoix: _envoiEnCours ? null : (code) => setState(() => _priorite = code),
-        ),
-        espace,
-        ChampTexte(
-          libelle: 'Objet',
-          indication: "Entrer l'objet de la requête",
-          controleur: _sujet,
-          erreur: requis(_sujet.text.trim().isEmpty),
-        ),
-        espace,
-        ChampTexte(
-          libelle: descriptionFacultative ? 'Description (optionnelle)' : 'Description',
-          indication: 'Ajouter une description…',
-          controleur: _description,
-          lignes: 5,
-          erreur: requis(!descriptionFacultative && _description.text.trim().isEmpty),
-        ),
-        if (droits?.joindreCreation ?? false) ...[
-          espace,
-          _PieceJointe(
-            fichier: _fichier,
-            surChoix: _envoiEnCours ? null : _choisirFichier,
-            surRetrait: _envoiEnCours ? null : () => setState(() => _fichier = null),
+              ],
+              if (_erreur != null) ...[espace, BandeauErreur(_erreur!)],
+            ],
           ),
-        ],
-        if (_erreur != null) ...[espace, BandeauErreur(_erreur!)],
-        const SizedBox(height: 24),
-        BoutonPrincipal(
-          libelle: 'Soumettre',
-          icone: Icons.send_rounded,
-          enChargement: _envoiEnCours,
-          surAppui: () => _soumettre(projets, descriptionFacultative),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 6, 18, 14),
+            child: BoutonDegrade(
+              libelle: 'Soumettre',
+              icone: Icons.send_rounded,
+              enCours: _envoiEnCours,
+              surAppui: () => _soumettre(projets, descriptionFacultative),
+            ),
+          ),
         ),
       ],
     );
@@ -271,135 +308,93 @@ class _EcranNouvelleRequeteState extends ConsumerState<EcranNouvelleRequete> {
     if (!mounted) return;
     setState(() => _envoiEnCours = false);
     switch (resultat) {
-      case Succes():
+      case Succes(donnee: final idRequete):
         ref.invalidate(requetesProvider);
-        afficherMessage(context, 'Requête envoyée.');
-        context.pop();
+        await _confirmer(idRequete);
       case Echec(:final erreur):
         setState(() => _erreur = erreur.message);
     }
   }
+
+  // « Voir la requête » remplace le formulaire par la requête créée (ou par
+  // l'onglet « Soumises » si le serveur n'a pas donné son numéro).
+  Future<void> _confirmer(int? idRequete) async {
+    final voir = await afficherRequeteEnvoyee(context);
+    if (!mounted) return;
+    if (voir != true) return _fermer();
+    context.pushReplacement(
+      idRequete == null
+          ? Routes.versRequetes(onglet: OngletRequetes.soumises.name)
+          : Routes.versConversation(idRequete),
+    );
+  }
 }
 
-// Liste déroulante avec son libellé au-dessus, comme les champs texte.
-class _Liste<T> extends StatelessWidget {
-  const _Liste({
-    super.key,
-    required this.libelle,
-    required this.indication,
-    required this.valeur,
-    required this.options,
-    required this.surChoix,
-    this.erreur,
-  });
+class _Haut extends StatelessWidget {
+  const _Haut({required this.surRetour});
 
-  final String libelle;
-  final String indication;
-  final T? valeur;
-  final List<({T valeur, String libelle})> options;
-  final ValueChanged<T?>? surChoix;
-  final String? erreur;
+  final VoidCallback surRetour;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          libelle,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: CouleursCnx.texteCorps,
-          ),
-        ),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<T>(
-          initialValue: valeur,
-          isExpanded: true,
-          hint: Text(indication),
-          borderRadius: BorderRadius.circular(12),
-          decoration: InputDecoration(errorText: erreur),
-          items: [
-            for (final option in options)
-              DropdownMenuItem(
-                value: option.valeur,
-                child: Text(option.libelle, overflow: TextOverflow.ellipsis),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+      child: Row(
+        children: [
+          Tooltip(
+            message: 'Retour',
+            child: Material(
+              color: Colors.white.withValues(alpha: 0.7),
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: surRetour,
+                child: const SizedBox.square(
+                  dimension: 44,
+                  child: Icon(Icons.arrow_back_rounded, size: 21),
+                ),
               ),
-          ],
-          onChanged: surChoix,
-        ),
-      ],
-    );
-  }
-}
-
-class _PieceJointe extends StatelessWidget {
-  const _PieceJointe({required this.fichier, required this.surChoix, required this.surRetrait});
-
-  final FichierClasse? fichier;
-  final VoidCallback? surChoix;
-  final VoidCallback? surRetrait;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Pièce jointe',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: CouleursCnx.texteCorps,
-          ),
-        ),
-        const SizedBox(height: 6),
-        if (fichier == null)
-          OutlinedButton.icon(
-            onPressed: surChoix,
-            icon: const Icon(Icons.attach_file_rounded),
-            label: const Text('Joindre un fichier'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: CouleursCnx.primaire,
-              backgroundColor: CouleursCnx.surface,
-              minimumSize: const Size.fromHeight(46),
-              side: const BorderSide(color: CouleursCnx.bordure),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-          )
-        else
-          InputChip(
-            avatar: const Icon(Icons.insert_drive_file_outlined, size: 18),
-            label: Text(fichier!.libelle, overflow: TextOverflow.ellipsis),
-            onDeleted: surRetrait,
           ),
-      ],
+          const Expanded(
+            child: Text(
+              'Requêtes',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF8A92A6)),
+            ),
+          ),
+          const SizedBox(width: 44),
+        ],
+      ),
     );
   }
 }
 
-class _Remarque extends StatelessWidget {
-  const _Remarque(this.texte);
-
-  final String texte;
+// Poignée et titre centré en haut de la feuille.
+class _Poignee extends StatelessWidget {
+  const _Poignee();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Projet concerné',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: CouleursCnx.texteCorps,
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 16),
+      child: Column(
+        children: [
+          Container(
+            width: 44,
+            height: 4,
+            decoration: BoxDecoration(
+              color: const Color(0xFFD5D9E0),
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(texte, style: const TextStyle(fontSize: 13, color: CouleursCnx.texteSecondaire)),
-      ],
+          const SizedBox(height: 12),
+          const Text(
+            'Nouvelle requête',
+            style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
     );
   }
 }

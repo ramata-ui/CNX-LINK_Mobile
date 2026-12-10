@@ -106,12 +106,15 @@ class CarteAcces extends StatelessWidget {
   }
 }
 
-// Gros titre aligné à gauche, puis la phrase d'explication en gris.
+// Gros titre (à gauche, ou centré), puis la phrase d'explication en gris.
 class EnteteCarteAcces extends StatelessWidget {
-  const EnteteCarteAcces({super.key, required this.titre, this.texte});
+  const EnteteCarteAcces({super.key, required this.titre, this.texte, this.centre = false});
 
   final String titre;
   final String? texte;
+
+  // Titre et texte centrés (connexion).
+  final bool centre;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +123,7 @@ class EnteteCarteAcces extends StatelessWidget {
       children: [
         Text(
           titre,
+          textAlign: centre ? TextAlign.center : TextAlign.start,
           style: styleOutfit(
             taille: 30,
             graisse: 700,
@@ -132,6 +136,7 @@ class EnteteCarteAcces extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             texte!,
+            textAlign: centre ? TextAlign.center : TextAlign.start,
             style: styleOutfit(couleur: CouleursMarque.ardoise, hauteur: 1.5),
           ),
         ],

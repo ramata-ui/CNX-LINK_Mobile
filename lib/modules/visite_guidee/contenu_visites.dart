@@ -117,8 +117,7 @@ final listeVisites = <VisiteGuidee>[
         id: 'activite',
         cible: 'tableau-graphiques',
         titre: 'Les graphiques',
-        texte:
-            'L’activité du réseau, en semaine ou en mois, et la répartition de vos requêtes par statut.',
+        texte: 'La répartition de vos requêtes par statut et de vos documents par catégorie.',
       ),
       EtapeVisite(
         id: 'fil',

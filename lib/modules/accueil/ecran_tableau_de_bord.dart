@@ -15,7 +15,6 @@ import 'blocs/bandeaux_accueil.dart';
 import 'blocs/barres_repartition.dart';
 import 'blocs/carte_activite_semaine.dart';
 import 'blocs/cartes_statistiques.dart';
-import 'blocs/graphique_activite.dart';
 import 'blocs/listes_recentes.dart';
 import 'blocs/salutation_accueil.dart';
 import 'blocs/section_pipeline.dart';
@@ -179,16 +178,14 @@ class _Contenu extends StatelessWidget {
             ),
             espace,
           ],
-          CibleVisite(
-            nom: 'tableau-graphiques',
-            child: GraphiqueActivite(dates: donnees.datesActivite),
-          ),
-          espace,
           if (donnees.anneauRequetes != null) ...[
-            BarresRepartition(
-              titre: 'Requêtes par statut',
-              tranches: donnees.anneauRequetes!,
-              texteVide: 'Aucune donnée',
+            CibleVisite(
+              nom: 'tableau-graphiques',
+              child: BarresRepartition(
+                titre: 'Requêtes par statut',
+                tranches: donnees.anneauRequetes!,
+                texteVide: 'Aucune donnée',
+              ),
             ),
             espace,
           ],

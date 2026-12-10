@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../composants/defilement.dart';
+import '../../composants/champ_recherche.dart';
 import '../../composants/entete.dart';
 import '../../composants/etats_affichage.dart';
 import '../../composants/linky.dart';
@@ -15,37 +15,41 @@ import 'depot_support.dart';
 import 'liste_conversations.dart';
 import 'modeles_support.dart';
 import 'regles_support.dart';
+import 'widgets/filtres_requetes.dart';
 
 // Requêtes (module Support du site web) : un onglet par privilège (soumises, reçues,
-// en attente, CNXONE), recherche (loupe de l'en-tête) et filtre par statut, puis la
+// en attente, CNXONE), recherche et filtre par statut, puis la
 // messagerie, seule vue. Le bouton « + » suit le droit de création ; un ticket CNXONE
 // n'arrive que par l'assistant, il n'a donc pas de bouton.
 class EcranRequetes extends ConsumerStatefulWidget {
-  const EcranRequetes({super.key, this.ongletInitial});
+  const EcranRequetes({super.key, this.ongletInitial, this.rechercheInitiale});
 
   // Onglet ouvert d'office (« En attente » depuis la carte du tableau de bord), s'il est visible.
   final OngletRequetes? ongletInitial;
+
+  // Recherche déjà saisie (nom de l'offre depuis Mes demandes) ; l'effacer montre les autres.
+  final String? rechercheInitiale;
 
   @override
   ConsumerState<EcranRequetes> createState() => _EcranRequetesState();
 }
 
 class _EcranRequetesState extends ConsumerState<EcranRequetes> {
+  late final _champRecherche = TextEditingController(text: widget.rechercheInitiale);
   late OngletRequetes? _onglet = widget.ongletInitial;
   String? _statut;
-  String _recherche = '';
 
-  // La loupe de l'en-tête ouvre le champ de recherche sous l'en-tête.
-  bool _rechercheOuverte = false;
+  String get _recherche => _champRecherche.text;
+
+  @override
+  void dispose() {
+    _champRecherche.dispose();
+    super.dispose();
+  }
 
   // Onglet affiché : celui choisi s'il est visible, sinon le premier.
   OngletRequetes _ongletActif(Map<OngletRequetes, List<RequeteSupport>> classees) =>
       classees.containsKey(_onglet) ? _onglet! : classees.keys.first;
-
-  void _basculerRecherche() => setState(() {
-    _rechercheOuverte = !_rechercheOuverte;
-    if (!_rechercheOuverte) _recherche = '';
-  });
 
   // Une seule vue, la messagerie. Toucher une ligne ouvre la conversation avec son
   // droit, sinon le détail ; une requête annulée ne s'ouvre pas en détail (site web).
@@ -63,14 +67,10 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
     final requetes = ref.watch(requetesProvider);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F6F5),
       body: Column(
         children: [
-          Entete(titre: 'Requêtes', avecRetour: true, surRecherche: _basculerRecherche),
-          if (_rechercheOuverte)
-            _ChampRecherche(
-              surSaisie: (texte) => setState(() => _recherche = texte),
-              surFermeture: _basculerRecherche,
-            ),
+          const Entete(titre: 'Requêtes', avecRetour: true),
           Expanded(
             child: utilisateur == null
                 ? const AffichageChargement()
@@ -122,19 +122,45 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
       statut: avecStatut ? _statut : null,
     );
 
+    // Maquette « 16 » : recherche en pilule et bouton de filtre par statut, puis
+    // les onglets en pilules, puis la liste blanche d'un bord à l'autre.
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: ChampRecherche(
+                  controleur: _champRecherche,
+                  indication: 'Rechercher une requête',
+                  surChangement: (_) => setState(() {}),
+                ),
+              ),
+              if (avecStatut) ...[
+                const SizedBox(width: 10),
+                BoutonFiltreStatut(
+                  statut: _statut,
+                  surChoix: (statut) => setState(() => _statut = statut),
+                ),
+              ],
+            ],
+          ),
+        ),
         if (classees.length > 1)
-          CibleVisite(
-            nom: 'onglets-requetes',
-            child: _BarreOnglets(
-              onglets: classees.keys.toList(),
-              actuel: onglet,
-              comptes: {for (final entree in classees.entries) entree.key: entree.value.length},
-              surChoix: (choisi) => setState(() {
-                _onglet = choisi;
-                _statut = null;
-              }),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: CibleVisite(
+              nom: 'onglets-requetes',
+              child: OngletsRequetes(
+                onglets: classees.keys.toList(),
+                actuel: onglet,
+                comptes: {for (final entree in classees.entries) entree.key: entree.value.length},
+                surChoix: (choisi) => setState(() {
+                  _onglet = choisi;
+                  _statut = null;
+                }),
+              ),
             ),
           ),
         Expanded(
@@ -146,13 +172,6 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
               // Pas de marge sur les côtés : les listes collent aux bords.
               padding: const EdgeInsets.only(bottom: 96),
               children: [
-                if (avecStatut) ...[
-                  const SizedBox(height: 12),
-                  _FiltreStatuts(
-                    statut: _statut,
-                    surChoix: (statut) => setState(() => _statut = statut),
-                  ),
-                ],
                 const SizedBox(height: 12),
                 if (affichees.isEmpty)
                   Padding(
@@ -192,148 +211,4 @@ class _EcranRequetesState extends ConsumerState<EcranRequetes> {
     OngletRequetes.attente => 'Aucune requête en attente.',
     OngletRequetes.cnxone => 'Aucun ticket CNXONE.',
   };
-}
-
-class _BarreOnglets extends StatelessWidget {
-  const _BarreOnglets({
-    required this.onglets,
-    required this.actuel,
-    required this.comptes,
-    required this.surChoix,
-  });
-
-  final List<OngletRequetes> onglets;
-  final OngletRequetes actuel;
-  final Map<OngletRequetes, int> comptes;
-  final ValueChanged<OngletRequetes> surChoix;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: CouleursCnx.surface,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final onglet in onglets)
-              ElementDefilant(
-                constructeur: (reveler) => InkWell(
-                  onTap: () {
-                    reveler();
-                    surChoix(onglet);
-                  },
-                  child: Container(
-                    height: 48,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: onglet == actuel ? CouleursCnx.primaireVif : CouleursCnx.bordure,
-                          width: onglet == actuel ? 2.5 : 1,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      '${onglet.libelle} ${comptes[onglet]}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: onglet == actuel ? CouleursCnx.texte : CouleursCnx.texteSecondaire,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Barre de recherche blanche d'un bord à l'autre, ouverte par la loupe de l'en-tête.
-class _ChampRecherche extends StatelessWidget {
-  const _ChampRecherche({required this.surSaisie, required this.surFermeture});
-
-  final ValueChanged<String> surSaisie;
-  final VoidCallback surFermeture;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: CouleursCnx.surface,
-        border: Border(bottom: BorderSide(color: CouleursCnx.bordure)),
-      ),
-      child: TextField(
-        autofocus: true,
-        onChanged: surSaisie,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: 'Rechercher une requête',
-          prefixIcon: const Icon(Icons.search_rounded),
-          suffixIcon: IconButton(
-            tooltip: 'Fermer la recherche',
-            icon: const Icon(Icons.close_rounded),
-            onPressed: surFermeture,
-          ),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 15),
-        ),
-      ),
-    );
-  }
-}
-
-// Pastilles « Tous », « En attente », « Approuvé »… dans l'ordre du cycle.
-class _FiltreStatuts extends StatelessWidget {
-  const _FiltreStatuts({required this.statut, required this.surChoix});
-
-  final String? statut;
-  final ValueChanged<String?> surChoix;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget pastille(String libelle, String? valeur) {
-      final actif = statut == valeur;
-      return ElementDefilant(
-        constructeur: (reveler) => Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: ChoiceChip(
-            label: Text(libelle),
-            selected: actif,
-            showCheckmark: false,
-            onSelected: (_) {
-              reveler();
-              surChoix(valeur);
-            },
-            labelStyle: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: actif ? Colors.white : CouleursCnx.texte,
-            ),
-            selectedColor: CouleursCnx.texte,
-            backgroundColor: CouleursCnx.surface,
-            side: BorderSide(color: actif ? CouleursCnx.texte : CouleursCnx.bordure),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          ),
-        ),
-      );
-    }
-
-    // La marge est dans le défilement : les pastilles glissent jusqu'aux bords.
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          pastille('Tous', null),
-          for (final valeur in ordreStatuts) pastille(libelleStatut(valeur), valeur),
-        ],
-      ),
-    );
-  }
 }

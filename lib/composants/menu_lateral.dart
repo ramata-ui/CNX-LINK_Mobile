@@ -103,10 +103,13 @@ class MenuLateral extends ConsumerWidget {
                     surAppui: ref.read(controleurVisitesProvider.notifier).ouvrirListe,
                   ),
                 ),
-              const _EntreeMenu(
-                icone: Icons.menu_book_outlined,
-                libelle: 'Documentation',
-                chemin: Routes.documentation,
+              const CibleVisite(
+                nom: 'menu-aide',
+                child: _EntreeMenu(
+                  icone: Icons.help_outline,
+                  libelle: 'Aide',
+                  chemin: Routes.documentation,
+                ),
               ),
               const Spacer(),
               const Text(

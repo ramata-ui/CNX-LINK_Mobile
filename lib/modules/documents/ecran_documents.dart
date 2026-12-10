@@ -13,6 +13,7 @@ import '../pipeline/regles_pipeline.dart';
 import '../visite_guidee/cible_visite.dart';
 import 'depot_documents.dart';
 import 'donnees_documents.dart';
+import 'etat_dossier_documents.dart';
 import 'modeles_documents.dart';
 import 'racine_documents.dart';
 import 'regles_documents.dart';
@@ -78,9 +79,19 @@ class _EcranDocumentsState extends ConsumerState<EcranDocuments> {
   bool _enGrille = true;
   bool _triParDate = false;
 
-  void _ouvrirNiveau(_Niveau niveau) => setState(() => _chemin.add(niveau));
+  void _ouvrirNiveau(_Niveau niveau) {
+    setState(() => _chemin.add(niveau));
+    _signalerDossier();
+  }
 
-  void _revenirA(int longueur) => setState(() => _chemin.removeRange(longueur, _chemin.length));
+  void _revenirA(int longueur) {
+    setState(() => _chemin.removeRange(longueur, _chemin.length));
+    _signalerDossier();
+  }
+
+  // Dans un dossier, la barre du bas se cache (voir CoquillePrincipale).
+  void _signalerDossier() =>
+      ref.read(dossierDocumentsOuvertProvider.notifier).definir(_chemin.isNotEmpty);
 
   // Élément du pipeline ouvert (ou dont une catégorie est ouverte), où l'on peut déposer.
   _Element? get _elementOuvert => _chemin.whereType<_Element>().lastOrNull;

@@ -79,7 +79,7 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
       animation: 'assets/images/linky/presentation/salue.webp',
       carte: CarteAcces(
         enfants: [
-          const EnteteCarteAcces(titre: 'Bon retour,\nconnectez-vous.'),
+          const EnteteCarteAcces(titre: 'Bon retour,\nconnectez-vous.', centre: true),
           const SizedBox(height: 22),
           Form(
             key: _formulaire,
